@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use The Sarin Engine, please cite it."
+title: "The Sarin Engine"
+abstract: "An open-source pipeline to find, independently verify and report under-studied spacecraft trajectory opportunities."
+authors:
+  - family-names: Sarin
+    given-names: Taj
+    affiliation: Tempus Innovation Corp.
+license: MIT
+repository-code: "https://github.com/AstroTaj91/sarin-engine"
+version: 0.1.0
+references:
+  - type: article
+    title: "Lunar Gravity Assist Access to High-Energy Mars Launch Opportunities, 2035 to 2041"
+    authors:
+      - family-names: Sarin
+        given-names: Taj
+    year: 2026
+    doi: 10.5281/zenodo.24658264

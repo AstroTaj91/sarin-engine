@@ -1,0 +1,31 @@
+name: gmat-verify
+# Independent verification in NASA GMAT R2026a, headless, on GitHub's runners.
+# Uses the community container image ghcr.io/astro-tools/gmat (GMAT preinstalled, GMAT_ROOT=/opt/gmat).
+# No API keys are needed for this workflow.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/astro-tools/gmat:R2026a
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: pip install -e ".[dev,gmat]" || pip install --break-system-packages -e ".[dev,gmat]"
+      - name: Gate - 2035 Sarin window must pass every GMAT check
+        run: sarin verify 2035 --outdir gmat_runs
+      - name: Informational - all four Sarin windows
+        if: always()
+        continue-on-error: true
+        run: sarin verify --all --outdir gmat_runs_all
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gmat-verification
+          path: |
+            gmat_runs
+            gmat_runs_all

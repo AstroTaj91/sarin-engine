@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sarin-engine"
+version = "0.1.0"
+description = "Find, verify and report under-studied spacecraft trajectory opportunities. Bring your own keys."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Taj Sarin", email = "consult@tempusinnovation.com"}]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "scipy>=1.11", "astropy>=6.0", "jplephem>=2.21", "de421>=2008.1"]
+
+[project.optional-dependencies]
+gmat = ["gmat-run>=0.6"]
+agents = ["anthropic>=0.40"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+sarin = "sarin_engine.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/AstroTaj91/sarin-engine"
+"Sarin window preprint" = "https://doi.org/10.5281/zenodo.24658264"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sarin_engine = ["data/*.json"]
+
+[tool.pytest.ini_options]
+markers = ["integration: needs a GMAT install (GMAT_ROOT) and gmat-run"]
+testpaths = ["tests"]

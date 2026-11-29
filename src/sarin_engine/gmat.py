@@ -1,0 +1,239 @@
+"""Independent verification in NASA GMAT.
+
+write_script() turns any engine solution (post-departure-burn state) into a GMAT script.
+run_script() runs it through GMAT's Python interface (via the gmat-run package) when a
+GMAT install is available (GMAT_ROOT). check() compares GMAT's numbers with the engine's
+and applies the fixed tolerance gates. No API keys are involved anywhere in this module.
+"""
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import dataclass, asdict
+from datetime import datetime
+from importlib import resources
+from pathlib import Path
+
+MU_MARS = 42828.37
+R_MARS = 3389.5
+
+# Fixed gates (design doc, Section 3.4)
+TOL_FLYBY_TIME_S = 1.0
+TOL_FLYBY_ALT_KM = 1.0
+TOL_DEPARTURE_DV_MS = 1.0
+MAX_CORRECTION_MS = 10.0
+MARS_ALT_RANGE_KM = (200.0, 400.0)
+
+
+def solutions() -> dict:
+    return json.loads(resources.files("sarin_engine").joinpath("data/sarin_windows.json").read_text())
+
+
+def _gmat_epoch(iso: str) -> str:
+    """'2035-06-25T08:01:37.401' -> '25 Jun 2035 08:01:37.401' (GMAT TDBGregorian)."""
+    d = datetime.fromisoformat(iso)
+    return d.strftime("%d %b %Y %H:%M:%S.") + f"{d.microsecond // 1000:03d}"
+
+
+def bplane_radius(vinf_kms: float, alt_km: float = 300.0) -> float:
+    rp = R_MARS + alt_km
+    return rp * math.sqrt(1 + 2 * MU_MARS / (rp * vinf_kms**2))
+
+
+def write_script(sol: dict, path: str | Path, target_alt_km: float = 300.0, report_name: str = "results.txt") -> Path:
+    t_dep = datetime.fromisoformat(sol["tli_epoch_tdb"])
+    t_fb = datetime.fromisoformat(sol["flyby_epoch_tdb"])
+    t_arr = datetime.fromisoformat(sol["mars_arrival_tdb"])
+    cruise_days = (t_arr - t_fb).total_seconds() / 86400 - 3.0 - 1.5 - 25.0
+    B = bplane_radius(sol["arrival_vinf_kms"], target_alt_km)
+    x, y, z, vx, vy, vz = sol["state_eme2000_km_kms"]
+    text = f"""% Sarin Engine verification script, window {sol['window']}. Generated; do not edit by hand.
+% Starts from the state just after the departure burn, coasts to lunar periapsis, applies one
+% correction burn 3 days after the flyby and targets a Mars B-plane radius of {B:.0f} km
+% (periapsis about {target_alt_km:.0f} km at v_inf {sol['arrival_vinf_kms']:.2f} km/s).
+SolarSystem.EphemerisSource = 'DE421';
+
+Create Spacecraft Sat;
+Sat.DateFormat = TDBGregorian;
+Sat.Epoch = '{_gmat_epoch(sol['tli_epoch_tdb'])}';
+Sat.CoordinateSystem = EarthMJ2000Eq;
+Sat.DisplayStateType = Cartesian;
+Sat.X = {x!r};
+Sat.Y = {y!r};
+Sat.Z = {z!r};
+Sat.VX = {vx!r};
+Sat.VY = {vy!r};
+Sat.VZ = {vz!r};
+Sat.DryMass = 1000;
+
+Create ForceModel NearEarthFM;
+NearEarthFM.CentralBody = Earth;
+NearEarthFM.PointMasses = {{Earth, Luna, Sun}};
+NearEarthFM.Drag = None;
+NearEarthFM.SRP = Off;
+NearEarthFM.ErrorControl = RSSStep;
+
+Create ForceModel DeepSpaceFM;
+DeepSpaceFM.CentralBody = Sun;
+DeepSpaceFM.PointMasses = {{Sun, Earth, Luna, Mars, Jupiter, Venus}};
+DeepSpaceFM.Drag = None;
+DeepSpaceFM.SRP = Off;
+DeepSpaceFM.ErrorControl = RSSStep;
+
+Create ForceModel NearMarsFM;
+NearMarsFM.CentralBody = Mars;
+NearMarsFM.PointMasses = {{Mars, Sun}};
+NearMarsFM.Drag = None;
+NearMarsFM.SRP = Off;
+NearMarsFM.ErrorControl = RSSStep;
+
+Create Propagator NearEarthProp;
+NearEarthProp.FM = NearEarthFM;
+NearEarthProp.Type = PrinceDormand78;
+NearEarthProp.InitialStepSize = 30;
+NearEarthProp.Accuracy = 1e-12;
+NearEarthProp.MinStep = 0;
+NearEarthProp.MaxStep = 1800;
+
+Create Propagator DeepSpaceProp;
+DeepSpaceProp.FM = DeepSpaceFM;
+DeepSpaceProp.Type = PrinceDormand78;
+DeepSpaceProp.InitialStepSize = 600;
+DeepSpaceProp.Accuracy = 1e-12;
+DeepSpaceProp.MinStep = 0;
+DeepSpaceProp.MaxStep = 86400;
+
+Create Propagator NearMarsProp;
+NearMarsProp.FM = NearMarsFM;
+NearMarsProp.Type = PrinceDormand78;
+NearMarsProp.InitialStepSize = 600;
+NearMarsProp.Accuracy = 1e-12;
+NearMarsProp.MinStep = 0;
+NearMarsProp.MaxStep = 86400;
+
+Create CoordinateSystem MarsInertial;
+MarsInertial.Origin = Mars;
+MarsInertial.Axes = BodyInertial;
+
+Create ImpulsiveBurn TCM;
+TCM.CoordinateSystem = Local;
+TCM.Origin = Sun;
+TCM.Axes = VNB;
+TCM.Element1 = 0;
+TCM.Element2 = 0;
+TCM.Element3 = 0;
+TCM.DecrementMass = false;
+
+Create DifferentialCorrector DC;
+DC.ShowProgress = true;
+DC.ReportStyle = Normal;
+DC.MaximumIterations = 60;
+DC.DerivativeMethod = CentralDifference;
+
+Create ReportFile Results;
+Results.Filename = '{report_name}';
+Results.WriteHeaders = false;
+
+Create Variable vCirc dvBurn tcmSize;
+
+BeginMissionSequence;
+
+vCirc = sqrt(398600.4418 / Sat.Earth.RMAG);
+dvBurn = (Sat.EarthMJ2000Eq.VMAG - vCirc) * 1000;
+Report Results Sat.TDBGregorian Sat.Earth.Altitude Sat.EarthMJ2000Eq.INC dvBurn Sat.Earth.C3Energy;
+
+Propagate NearEarthProp(Sat) {{Sat.Luna.Periapsis}};
+Report Results Sat.TDBGregorian Sat.Luna.Altitude Sat.Luna.RMAG Sat.Earth.C3Energy;
+
+Propagate NearEarthProp(Sat) {{Sat.ElapsedDays = 3.0}};
+Report Results Sat.TDBGregorian Sat.Earth.RMAG Sat.Earth.C3Energy;
+
+Target DC {{SolveMode = Solve, ExitMode = SaveAndContinue}};
+   Vary DC(TCM.Element1 = 0, {{Perturbation = 1e-5, MaxStep = 0.02, Lower = -1, Upper = 1}});
+   Vary DC(TCM.Element2 = 0, {{Perturbation = 1e-5, MaxStep = 0.02, Lower = -1, Upper = 1}});
+   Vary DC(TCM.Element3 = 0, {{Perturbation = 1e-5, MaxStep = 0.02, Lower = -1, Upper = 1}});
+   Maneuver TCM(Sat);
+   Propagate NearEarthProp(Sat) {{Sat.ElapsedDays = 1.5}};
+   Propagate DeepSpaceProp(Sat) {{Sat.ElapsedDays = {cruise_days:.1f}}};
+   Propagate DeepSpaceProp(Sat) {{Sat.Mars.RMAG = 600000, Sat.ElapsedDays = 60}};
+   Propagate NearMarsProp(Sat) {{Sat.Mars.Periapsis, Sat.ElapsedDays = 10}};
+   Achieve DC(Sat.MarsInertial.BdotT = 0, {{Tolerance = 50}});
+   Achieve DC(Sat.MarsInertial.BdotR = {-B:.1f}, {{Tolerance = 50}});
+EndTarget;
+
+tcmSize = sqrt(TCM.Element1^2 + TCM.Element2^2 + TCM.Element3^2) * 1000;
+Report Results Sat.TDBGregorian Sat.Mars.Altitude Sat.Mars.RMAG Sat.MarsInertial.VMAG tcmSize;
+"""
+    path = Path(path)
+    path.write_text(text)
+    return path
+
+
+def run_script(script: str | Path, working_dir: str | Path) -> Path:
+    """Run a GMAT script headless; return the path of its report file. Needs GMAT + gmat-run."""
+    from gmat_run import Mission  # optional dependency: pip install "sarin-engine[gmat]"
+
+    Path(working_dir).mkdir(parents=True, exist_ok=True)
+    res = Mission.load(str(script)).run(working_dir=str(working_dir), overwrite=True)
+    return Path(res.report_paths["Results"])
+
+
+def _parse(report: str | Path) -> list[tuple[datetime, list[float]]]:
+    rows = []
+    for line in Path(report).read_text().splitlines():
+        tok = line.split()
+        if len(tok) < 5:
+            continue
+        t = datetime.strptime(" ".join(tok[:4]), "%d %b %Y %H:%M:%S.%f")
+        rows.append((t, [float(v) for v in tok[4:]]))
+    return rows
+
+
+@dataclass
+class Check:
+    window: str
+    departure_dv_ms_gmat: float
+    departure_dv_ms_engine: float
+    flyby_time_diff_s: float
+    flyby_alt_gmat_km: float
+    flyby_alt_engine_km: float
+    correction_ms: float
+    mars_alt_km: float
+    mars_arrival_gmat: str
+    gates: dict
+
+    @property
+    def passed(self) -> bool:
+        return all(self.gates.values())
+
+
+def check(sol: dict, report: str | Path) -> Check:
+    r = _parse(report)
+    if len(r) < 4:
+        raise RuntimeError(f"GMAT report has {len(r)} rows, expected 4: {report}")
+    (t0, a), (t1, b), _, (t3, d) = r[0], r[1], r[2], r[3]
+    dv_g = a[2]
+    dv_e = sol["departure_dv_kms"] * 1000
+    dt = (t1 - datetime.fromisoformat(sol["flyby_epoch_tdb"])).total_seconds()
+    alt_g, alt_e = b[0], sol["flyby_altitude_km"]
+    corr, malt = d[3], d[0]
+    gates = {
+        "departure_dv": abs(dv_g - dv_e) <= TOL_DEPARTURE_DV_MS,
+        "flyby_time": abs(dt) <= TOL_FLYBY_TIME_S,
+        "flyby_altitude": abs(alt_g - alt_e) <= TOL_FLYBY_ALT_KM,
+        "correction": corr <= MAX_CORRECTION_MS,
+        "mars_arrival": MARS_ALT_RANGE_KM[0] <= malt <= MARS_ALT_RANGE_KM[1],
+    }
+    return Check(sol["window"], round(dv_g, 3), round(dv_e, 3), round(dt, 4), round(alt_g, 3), round(alt_e, 3),
+                 round(corr, 3), round(malt, 1), t3.isoformat(), gates)
+
+
+def verify(window: str, outdir: str | Path) -> Check:
+    sol = solutions()[window]
+    outdir = Path(outdir) / window
+    outdir.mkdir(parents=True, exist_ok=True)
+    script = write_script(sol, outdir / f"sarin_{window}.script")
+    report = run_script(script, outdir)
+    c = check(sol, report)
+    (outdir / "check.json").write_text(json.dumps({**asdict(c), "passed": c.passed}, indent=2))
+    return c
