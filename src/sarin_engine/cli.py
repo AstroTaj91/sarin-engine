@@ -71,7 +71,7 @@ def _verify(a) -> int:
             print(f"{w}: ERROR {e}")
             ok = False
     (out / "summary.json").write_text(json.dumps(results, indent=2))
-    write_manifest(out / "manifest.json", command="verify", args=vars(a), outputs=[out / "summary.json"])
+    write_manifest(out / "manifest.json", command="verify", args={k: v for k, v in vars(a).items() if k != "f"}, outputs=[out / "summary.json"])
     return 0 if ok else 1
 
 
