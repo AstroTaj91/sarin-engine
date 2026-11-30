@@ -5,3 +5,4 @@ __pycache__/
 runs/
 gmat_runs/
 .pytest_cache/
+web/explorer/index.html

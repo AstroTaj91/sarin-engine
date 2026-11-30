@@ -15,6 +15,10 @@ The Sarin Engine grew out of the *Sarin window* study (lunar gravity assist acce
 
 > **Status: Phase 0 (foundations).** Stages 3 to 5 exist for Earth–Moon–Mars departures and are tested. The agent stages (1, 2, 6) are in development. See the [design and publication plan](https://claude.ai/artifact/BuiSbTVatm2EUXy2Jga8Ce).
 
+## Web explorer
+
+`web/explorer` is the Sarin Window Explorer: the animated 2035 trajectory, a "which windows can my rocket reach?" tool, and a stage-by-stage view of the first pipeline run. Build it with `python web/explorer/build.py` and host the resulting `index.html` on any static host (GitHub Pages, Vercel, Netlify). It needs no keys and no server.
+
 ## Bring your own keys
 
 **All of the physics runs with no keys at all:** surveys, optimization, baselines and GMAT verification. Keys only switch on the optional AI agent layer, and they are always *yours*.
