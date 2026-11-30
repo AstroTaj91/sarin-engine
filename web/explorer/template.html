@@ -55,7 +55,7 @@ input[type=range]{flex:1;width:100%;accent-color:var(--mars);height:44px}
 .presets button[aria-pressed=true]{border-color:var(--mars);color:var(--mars)}
 .tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .tally div{border-radius:10px;padding:10px;background:#0f1320}
-.tally b{display:block;font:800 28px Archivo}
+.tally b{display:block;font:800 28px Archivo,system-ui,sans-serif}
 .tally span{font-size:13px;color:var(--soft)}
 .rows{display:grid;gap:6px}
 .row{display:grid;grid-template-columns:52px minmax(0,1fr) 150px;gap:10px;align-items:center;font-size:14px}
@@ -83,6 +83,37 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
 .scroll{overflow-x:auto}
 footer{color:var(--soft);font-size:14px}
+
+.explain{margin-top:14px;background:#0f1320;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.explain summary{cursor:pointer;font-weight:600;min-height:28px}
+.explain ul{margin:.5em 0 0;padding-left:1.2em}
+.leftover{font-size:15px;color:var(--soft);margin:-2px 0 8px}
+.leftover b{color:var(--ink)}
+.picker{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.picker button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px Inter;cursor:pointer}
+.picker button[aria-pressed=true]{border-color:var(--mars);color:var(--mars)}
+.rk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.kv div{background:#0f1320;border-radius:10px;padding:10px}
+.kv b{display:block;font:800 22px Archivo,system-ui,sans-serif}
+.kv span{font-size:13px;color:var(--soft)}
+.eng{display:grid;gap:10px}
+.engc{background:#0f1320;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.engc h4{margin:0 0 4px;font:700 17px Archivo,system-ui,sans-serif}
+.engc .meta{font-size:13px;color:var(--soft)}
+.engc dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0 0;font-size:14px}
+.engc dt{color:var(--soft)}.engc dd{margin:0}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--soft);margin-left:6px;vertical-align:middle}
+.easy{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:16px 0}
+.easy .btn.primary{min-height:52px;font-size:17px;padding:0 22px}
+.path{counter-reset:p;display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.path li{counter-increment:p;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 56px;position:relative}
+.path li::before{content:counter(p);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--mars);color:#0c0e16;font:800 15px Archivo,system-ui,sans-serif;display:grid;place-items:center}
+.path code{background:#090b12;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13.5px}
+.qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.q .lvl{font-size:12px;font-weight:600;color:var(--wait)}
+@media(max-width:900px){.rk,.qs{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.hero,.tool{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.routes{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.fig{min-height:360px}.side{grid-template-columns:minmax(0,1fr)}.clock{top:36px;left:16px;right:auto}.phase{right:16px}.row{grid-template-columns:44px minmax(0,1fr) 108px}.limit{font-size:44px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
@@ -120,14 +151,25 @@ footer{color:var(--soft);font-size:14px}
 
 <section class="band sec" id="rocket"><div class="wrap">
   <h2>Which Mars windows can your rocket reach?</h2>
-  <p class="lede">Set the most launch energy your rocket can give your spacecraft. Windows the direct route can't reach, but the Moon flyby can, are Sarin windows.</p>
+  <p class="lede">Every rocket can only throw a spacecraft so hard. Set how hard yours can throw, and see which Mars launch windows it can make. Windows it can only make with help from the Moon are Sarin windows.</p>
   <div class="tool" style="margin-top:16px">
     <div class="panel">
       <div class="limit" id="lv">10.0 <small>km²/s²</small></div>
+      <p class="leftover" id="left"></p>
       <input type="range" id="lim" min="6" max="16" step="0.1" value="10" aria-label="Rocket launch energy limit, C3">
       <div class="presets" id="presets"></div>
       <div class="tally"><div><b id="tOpen">0</b><span>open direct</span></div><div><b id="tSarin" style="color:var(--mars)">0</b><span>Sarin windows</span></div><div><b id="tShut">0</b><span>closed</span></div></div>
-      <p class="honest">Presets are the limits used in the paper. A rocket library with published payload curves is next, so you can pick a real vehicle and see kilograms.</p>
+      <details class="explain" open>
+        <summary>What do C3 9, C3 10, C3 12 and C3 14 mean?</summary>
+        <p><b>C3 is how hard the rocket throws your spacecraft.</b> To leave Earth for good you need about 11.2 km/s. Anything faster than that is speed left over for the trip to Mars. C3 measures that leftover speed (it's the leftover speed squared, which is why the unit looks odd).</p>
+        <ul>
+          <li><b>C3 9</b>: 3.0 km/s left over, about 10,800 km/h. A tight budget.</li>
+          <li><b>C3 10</b>: 3.2 km/s, about 11,400 km/h. The main case in the paper.</li>
+          <li><b>C3 12</b>: 3.5 km/s, about 12,500 km/h.</li>
+          <li><b>C3 14</b>: 3.7 km/s, about 13,500 km/h. A roomy budget.</li>
+        </ul>
+        <p><b>Why it matters:</b> the same rocket can throw a light spacecraft hard or a heavy one gently. So a rocket's C3 depends on how heavy your spacecraft is. If a Mars window needs more C3 than your rocket can give, you either wait 26 months for the next window, shrink the spacecraft, or get help from the Moon.</p>
+      </details>
     </div>
     <div>
       <div class="rows" id="rows"></div>
@@ -135,6 +177,51 @@ footer{color:var(--soft);font-size:14px}
       <p class="honest">Direct values: the engine's own minimum C3 per window (JPL DE421, arrival v∞ ≤ 5.65 km/s); 2035 to 2041 use the full-model values from the paper. Moon-flyby values exist for 2035 to 2041 only so far.</p>
     </div>
   </div>
+</div></section>
+
+<section class="band sec" id="rockets"><div class="wrap">
+  <h2>Rockets and engines</h2>
+  <p class="lede">Pick a rocket to see what it's made of. Figures are the makers' published numbers, with sources.</p>
+  <div class="picker" id="rpick" role="group" aria-label="Choose a rocket"></div>
+  <div class="rk">
+    <div class="panel" id="rcard"></div>
+    <div class="eng" id="ecards"></div>
+  </div>
+  <details class="explain">
+    <summary>How to read engine numbers</summary>
+    <ul>
+      <li><b>Thrust</b> is how hard the engine pushes. 1 kN is roughly the push needed to hold up 100 kg against gravity.</li>
+      <li><b>Specific impulse (Isp)</b> is fuel efficiency, like miles per gallon for rockets. Higher means more speed from the same fuel.</li>
+      <li><b>Sea level vs vacuum:</b> engines push better in space, so each has two numbers. Upper-stage engines use big nozzles built for vacuum.</li>
+      <li><b>For Mars, the top stage matters most.</b> It does the final push that sets your C3, so its efficiency counts more than raw liftoff power. That's why Blue Origin's upper stage burns hydrogen, the most efficient common rocket fuel.</li>
+    </ul>
+  </details>
+  <p class="honest">Coming next: NASA's published payload-versus-C3 curves for each rocket, so you can enter your spacecraft's mass and get the exact C3, then see your Sarin windows. Until then, set the C3 directly in the tool above.</p>
+</div></section>
+
+<section class="band sec" id="students"><div class="wrap">
+  <h2>Students: put your name on a discovery</h2>
+  <p class="lede">You don't need to be an astrodynamicist. The engine does the heavy math. You ask the question, check the answer, and publish it with your name on it, with a permanent link anyone in the world can cite.</p>
+  <div class="easy">
+    <a class="btn primary" href="https://codespaces.new/AstroTaj91/sarin-engine">Open the lab in one click</a>
+    <span class="honest" style="margin:0">Runs in your browser. Free GitHub account, nothing to install. Ask a parent or teacher if you're under 13.</span>
+  </div>
+  <ol class="path">
+    <li><b>Open the lab</b> with the button above. A window opens with everything ready.</li>
+    <li><b>Check it works.</b> Type <code>sarin doctor</code> and press Enter.</li>
+    <li><b>Make the engine prove itself.</b> Type <code>sarin baseline</code>. It must match NASA's Mars handbook before you trust anything it says.</li>
+    <li><b>Ask your question.</b> Pick one below and type its command. You get a plain-English answer in a few minutes.</li>
+    <li><b>Check it in NASA's GMAT.</b> GMAT is NASA's open source mission software. Share your result as a pull request on GitHub and the engine's automatic checks run on it. The GMAT check for brand-new windows is being added now; until then, a maintainer runs it with you. Only results that pass count.</li>
+    <li><b>Get a second pair of eyes.</b> Show a teacher or mentor, or open an issue so others can try to break it.</li>
+    <li><b>Publish with your name.</b> Upload your write-up to <a href="https://zenodo.org">Zenodo</a> (free, run by CERN). You get a DOI, a permanent link like the one on our paper. Credit the earlier work, and say how AI helped.</li>
+  </ol>
+  <h3 style="margin-top:22px">Open questions nobody has confirmed yet</h3>
+  <div class="qs">
+    <div class="q"><div class="lvl">Start here</div><h4>Does the Moon help in 2043?</h4><p>A first quick survey hints it might save over 100 m/s. Nobody has checked it properly. Be the first.</p><pre><code>sarin survey 2043</code></pre></div>
+    <div class="q"><div class="lvl">Start here</div><h4>What about 2046?</h4><p>No one has run it at all. Yes or no, either answer is worth writing up.</p><pre><code>sarin survey 2046</code></pre></div>
+    <div class="q"><div class="lvl">Next step</div><h4>Easy windows too?</h4><p>The paper looked at the hard windows. Does the Moon still help in the easy ones, like 2031 or 2033?</p><pre><code>sarin survey 2031</code></pre></div>
+  </div>
+  <p class="honest">A quick survey is a lead, not a result. The engine marks it trust level T1. It becomes a result only after the full simulation and the GMAT check pass.</p>
 </div></section>
 
 <section class="band sec" id="engine"><div class="wrap">
@@ -189,7 +276,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 /* rocket tool */
 const MAXC=16;
 function renderRows(){
-  const L=+$("lim").value; $("lv").innerHTML=L.toFixed(1)+" <small>km²/s²</small>";
+  const L=+$("lim").value; $("lv").innerHTML="C3 "+L.toFixed(1)+" <small>km²/s²</small>";
+  const vi=Math.sqrt(L); $("left").innerHTML=`= <b>${vi.toFixed(2)} km/s</b> left over after escaping Earth (about ${(Math.round(vi*3600/100)*100).toLocaleString()} km/h)`;
   let o=0,s=0,c=0;
   $("rows").innerHTML=WIN.map(w=>{
     let tag,cls;
@@ -205,6 +293,35 @@ $("presets").innerHTML=PRE.map(v=>`<button type="button" data-v="${v}">C3 ${v}</
 $("presets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("lim").value=b.dataset.v;renderRows()});
 $("lim").addEventListener("input",renderRows);
 renderRows();
+
+/* rockets and engines: makers' published figures; sources listed per item */
+const ENG={
+ merlin:{n:"Merlin 1D",by:"SpaceX",fuel:"Kerosene + liquid oxygen",rows:[["Thrust","about 845 kN at sea level (Falcon 9 first stage: 7,607 kN from 9 engines)"],["Isp","282 s sea level, 311 s vacuum (older published figure)"]],src:"spacex.com/vehicles/falcon-9"},
+ mvac:{n:"Merlin Vacuum",by:"SpaceX",fuel:"Kerosene + liquid oxygen",rows:[["Thrust","981 kN in vacuum"],["Isp","348 s"]],src:"spacex.com; AIAA vehicle guide"},
+ raptor:{n:"Raptor 3",by:"SpaceX",fuel:"Methane + liquid oxygen",rows:[["Thrust","about 2,450 kN at sea level, 2,700 kN vacuum"],["Isp","about 327 s sea level; 380 s for Raptor Vacuum (published Raptor 2 figures)"],["Mass","1,525 kg"]],src:"SpaceX figures via Wikipedia"},
+ be4:{n:"BE-4",by:"Blue Origin",fuel:"Methane (LNG) + liquid oxygen",rows:[["Thrust","2,450 kN at sea level (550,000 lbf); upgrading to 2,846 kN (640,000 lbf)"],["Isp","not published by Blue Origin (about 340 s reported)"]],src:"blueorigin.com/engines/be-4"},
+ be3u:{n:"BE-3U",by:"Blue Origin",fuel:"Liquid hydrogen + liquid oxygen",rows:[["Thrust","712 kN in vacuum (160,000 lbf); upgrading to 890 kN (200,000 lbf)"],["Isp","not published by Blue Origin"]],src:"blueorigin.com/new-glenn; blueorigin.com/engines/be-3u"}
+};
+const RK=[
+ {id:"f9",n:"Falcon 9",by:"SpaceX",st:"Flying",stages:[["First stage",9,"merlin"],["Second stage",1,"mvac"]],kv:[["22,800 kg","to low Earth orbit"],["8,300 kg","to GTO"],["4,020 kg","to Mars"]],note:"Maker's maximum figures, with the first stage not recovered.",src:"spacex.com/vehicles/falcon-9"},
+ {id:"fh",n:"Falcon Heavy",by:"SpaceX",st:"Flying",stages:[["Three first-stage cores",27,"merlin"],["Second stage",1,"mvac"]],kv:[["63,800 kg","to low Earth orbit"],["26,700 kg","to GTO"],["16,800 kg","to Mars"]],note:"Maker's maximum figures, with all cores expended.",src:"spacex.com/vehicles/falcon-heavy"},
+ {id:"ss",n:"Starship",by:"SpaceX",st:"In flight testing",stages:[["Super Heavy booster",33,"raptor"],["Ship: 3 sea-level + 3 vacuum Raptors",6,"raptor"]],kv:[["100+ t","to low Earth orbit (reusable)"],["Refills","in orbit before Mars"],["n/a","single C3 figure"]],note:"Starship is meant to refuel in Earth orbit before heading to Mars, so it doesn't have one C3 number like other rockets.",src:"SpaceX; Wikipedia"},
+ {id:"ng",n:"New Glenn",by:"Blue Origin",st:"Flying",stages:[["First stage",7,"be4"],["Second stage",2,"be3u"]],kv:[["45,000 kg","to low Earth orbit"],["13,000 kg","to GTO"],["Flew","NASA's ESCAPADE to Mars, Nov 2025"]],note:"Blue Origin hasn't published a payload-to-Mars figure.",src:"blueorigin.com/new-glenn"},
+ {id:"ng94",n:"New Glenn 9×4",by:"Blue Origin",st:"Announced",stages:[["First stage",9,"be4"],["Second stage",4,"be3u"]],kv:[["70+ t","to low Earth orbit"],["14+ t","direct to GEO"],["20+ t","to the Moon (TLI)"]],note:"Announced November 2025; not yet flown.",src:"blueorigin.com news, 20 Nov 2025"}
+];
+let rk="f9";
+function renderRockets(){
+  $("rpick").innerHTML=RK.map(r=>`<button type="button" data-r="${r.id}" aria-pressed="${r.id===rk}">${esc(r.n)}</button>`).join("");
+  const r=RK.find(x=>x.id===rk);
+  $("rcard").innerHTML=`<h3>${esc(r.n)} <span class="pill">${esc(r.by)}</span><span class="pill">${esc(r.st)}</span></h3>
+   <div class="kv">${r.kv.map(k=>`<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("")}</div>
+   <p>${r.stages.map(g=>`<b>${esc(g[0])}:</b> ${g[1]} × ${esc(ENG[g[2]].n)}`).join("<br>")}</p>
+   <p class="honest">${esc(r.note)} Source: ${esc(r.src)}.</p>`;
+  const used=[...new Set(r.stages.map(g=>g[2]))];
+  $("ecards").innerHTML=used.map(k=>{const e=ENG[k];return `<div class="engc"><h4>${esc(e.n)}</h4><div class="meta">${esc(e.by)} · ${esc(e.fuel)}</div><dl>${e.rows.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join("")}</dl><div class="meta" style="margin-top:6px">Source: ${esc(e.src)}</div></div>`}).join("");
+}
+$("rpick").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rk=b.dataset.r;renderRockets()});
+renderRockets();
 
 /* pipeline */
 let open=4;

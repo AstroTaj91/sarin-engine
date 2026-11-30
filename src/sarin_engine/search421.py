@@ -9,7 +9,18 @@ def tday(s): return (Time(s,scale='tdb')-J0).jd
 TOF=np.arange(90,451,3.0); C3L=np.concatenate([np.arange(-1.75,0,0.5),np.arange(0.25,30.5,1.0)])
 PSI=np.radians(np.arange(0,360,5.0))
 OPT={'2035':'2035-06-23','2037':'2037-09-08','2039':'2039-09-26','2041':'2041-10-21'}
+# Other windows: centred on the engine's own best direct-launch date (web/explorer/cycle.json).
+# The Moon flyby has not been run for these yet. Open questions for anyone to answer.
+def _more_windows():
+    import json, pathlib
+    f = pathlib.Path(__file__).with_name('data') / 'cycle.json'
+    if f.exists():
+        for w in json.loads(f.read_text()):
+            OPT.setdefault(w['date'][:4], w['date'][:10])
+_more_windows()
 def run(wname):
+    if wname not in OPT:
+        raise SystemExit(f'Unknown window {wname}. Known: {sorted(OPT)}')
     c=tday(OPT[wname]); t0=c-75; t1=c+75
     TF=np.arange(t0,t1,0.25)
     rM,vM=eph421.moon_geo(TF)

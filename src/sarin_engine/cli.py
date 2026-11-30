@@ -85,7 +85,31 @@ def _survey(a) -> int:
     finally:
         os.chdir(cwd)
     print(f"wrote {a.outdir}/w421_{a.window}.npz")
+    print(summarise(os.path.join(a.outdir, f"w421_{a.window}.npz"), a.window))
     return 0
+
+
+def summarise(path: str, window: str) -> str:
+    """Plain-language result of a fast survey (trust level T1: patched conics, not yet full model or GMAT)."""
+    import numpy as np
+    from .core import dv_leo, muE, r0, vc
+    z = np.load(path)
+    c3_direct = float(np.min(z["C3d"]))
+    dv_direct = float(dv_leo(c3_direct))
+    dv_moon = float(np.min(z["best"]))
+    c3_equiv = (dv_moon + vc) ** 2 - 2 * muE / r0
+    saved = (dv_direct - dv_moon) * 1000
+    lines = [
+        f"Mars window {window}, fast survey (trust level T1)",
+        f"  Best direct launch:      C3 {c3_direct:5.2f} km^2/s^2, burn from Earth orbit {dv_direct*1000:6.0f} m/s",
+        f"  Best with a Moon flyby:  C3 {c3_equiv:5.2f} km^2/s^2 equivalent, burn {dv_moon*1000:6.0f} m/s",
+    ]
+    if saved > 1:
+        lines.append(f"  The Moon saves about {saved:.0f} m/s ({(1 - c3_equiv / c3_direct) * 100:.0f}% less launch energy).")
+        lines.append("  Next: check it in the full model and in GMAT before you call it a result.")
+    else:
+        lines.append("  The Moon does not help in this window. That is a result too: write it down.")
+    return "\n".join(lines)
 
 
 def main(argv=None) -> int:

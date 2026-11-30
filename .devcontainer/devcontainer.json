@@ -1,0 +1,13 @@
+{
+  "name": "Sarin Engine lab",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "postCreateCommand": "pip install -e '.[dev]' && echo 'Ready. Type: sarin doctor'",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python"]
+    },
+    "codespaces": {
+      "openFiles": ["STUDENTS.md"]
+    }
+  }
+}
