@@ -1,0 +1,41 @@
+name: Independent check (survey)
+# Someone ran a survey in the browser lab and opened an issue titled "[verify] <year>".
+# This re-runs the same survey on a clean machine and replies with the numbers.
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  rerun:
+    if: startsWith(github.event.issue.title, '[verify]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e .
+      - name: Re-run the survey
+        env:
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          W=$(printf '%s' "$TITLE" | grep -oE '[0-9]{4}' | head -1 || true)
+          if [ -z "$W" ]; then echo "Could not read a window year from the title." > reply.md; exit 0; fi
+          {
+            echo "Independent re-run on a clean machine (commit \`${GITHUB_SHA:0:7}\`):"
+            echo
+            echo '```'
+            sarin survey "$W" --outdir runs 2>/dev/null | tail -n +2
+            echo '```'
+            echo
+            echo "Compare these numbers with the ones above. If they match, the survey is reproducible (trust level T1)."
+            echo "It is still a lead, not a checked result: the full Sun, Earth and Moon simulation and the check in NASA's open source GMAT come next. A maintainer will pick this up."
+          } > reply.md
+      - name: Reply on the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file reply.md

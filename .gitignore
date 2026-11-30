@@ -6,3 +6,6 @@ runs/
 gmat_runs/
 .pytest_cache/
 web/explorer/index.html
+web/app/dist/
+runs/
+gmat_runs/

@@ -18,7 +18,7 @@ def _more_windows():
         for w in json.loads(f.read_text()):
             OPT.setdefault(w['date'][:4], w['date'][:10])
 _more_windows()
-def run(wname):
+def run(wname, progress=None):
     if wname not in OPT:
         raise SystemExit(f'Unknown window {wname}. Known: {sorted(OPT)}')
     c=tday(OPT[wname]); t0=c-75; t1=c+75
@@ -28,6 +28,7 @@ def run(wname):
     info={}
     tau=np.zeros((len(TF),K))
     for it,tf in enumerate(TF):
+        if progress is not None and it%10==0: progress(it/len(TF))
         r=rM[it]; vm=vM[it]; rn=np.linalg.norm(r); rh=r/rn
         te=tf+3.0
         pe,ve=E.earth(np.full(len(TOF),te)); pm,vmars=E.mars(te+TOF)

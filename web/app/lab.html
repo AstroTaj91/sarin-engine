@@ -1,0 +1,117 @@
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;margin-top:16px}
+.lab select{width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#0f1320;color:var(--ink);font:600 17px Inter,system-ui,sans-serif;padding:0 12px}
+.lab label{display:block;font-size:14px;color:var(--soft);margin-bottom:6px}
+.lab .go{width:100%;min-height:54px;font-size:18px;margin-top:12px;cursor:pointer}
+.lab .go[disabled]{opacity:.6;cursor:progress}
+.prog{height:8px;border-radius:99px;background:#0f1320;margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--mars);transition:width .3s}
+.labstat{font-size:14px;color:var(--soft);margin-top:8px;min-height:22px}
+.answer h3{margin:0 0 6px;font:800 26px Archivo,system-ui,sans-serif}
+.answer .big{color:var(--mars)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.pair div{background:#0f1320;border-radius:10px;padding:12px}
+.pair b{display:block;font:800 24px Archivo,system-ui,sans-serif}
+.pair span{font-size:13px;color:var(--soft)}
+#labchart{width:100%;height:220px;display:block;margin-top:6px}
+.next{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:rgba(242,193,78,.14);color:var(--wait);margin-bottom:8px}
+.pub{margin-top:14px}
+.pub textarea{width:100%;min-height:210px;background:#090b12;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:13.5px/1.5 ui-monospace,Menlo,monospace}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band sec" id="lab"><div class="wrap">
+  <h2>Discovery lab: run a real search</h2>
+  <p class="lede">Pick a Mars launch window and press the button. The engine searches hundreds of Moon flyby dates using NASA JPL's planet positions, right here on your device. Nothing to install, no account, nothing sent anywhere.</p>
+  <div class="lab">
+    <div class="panel">
+      <label for="labwin">Mars launch window</label>
+      <select id="labwin"></select>
+      <button class="btn primary go" id="labgo" type="button">Find out if the Moon helps</button>
+      <div class="prog" aria-hidden="true"><i id="labbar"></i></div>
+      <div class="labstat" id="labstat" role="status">Takes a few minutes. The first run also loads Python (about 15 MB).</div>
+      <details class="explain"><summary>What is it doing?</summary>
+        <ul>
+          <li>For each possible Moon flyby date (every 6 hours across 150 days), it works out the path from Earth orbit to the Moon, the swing past the Moon, and the path on to Mars.</li>
+          <li>It keeps the option that needs the smallest push from your rocket, and compares it with the best launch that skips the Moon.</li>
+          <li>This is a fast first look (trust level T1). It rounds launch energy to the nearest 1 km²/s², so treat the answer as a lead to check, not a final number.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="panel answer" id="labout">
+      <span class="badge">Waiting for your first run</span>
+      <h3>Your result will appear here</h3>
+      <p>Windows 2035, 2037, 2039 and 2041 are in the paper. <b>2043 and 2046 have never been published.</b> Run one and you'll be looking at something new.</p>
+    </div>
+  </div>
+</div></section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c]);
+const YEARS=[["2043","2043 (never published)"],["2046","2046 (never published)"],["2026","2026"],["2028","2028"],["2031","2031"],["2033","2033"],["2035","2035 (in the paper)"],["2037","2037 (in the paper)"],["2039","2039 (in the paper)"],["2041","2041 (in the paper)"]];
+const KNOWN=new Set(["2035","2037","2039","2041"]);
+$("labwin").innerHTML=YEARS.map(y=>`<option value="${y[0]}">${esc(y[1])}</option>`).join("");
+let worker=null,busy=false;
+function setBusy(b){busy=b;$("labgo").disabled=b;$("labgo").textContent=b?"Searching...":"Find out if the Moon helps"}
+$("labgo").addEventListener("click",()=>{
+  if(busy)return; setBusy(true); $("labbar").style.width="2%";
+  if(!worker){worker=new Worker("worker.js");worker.onmessage=onMsg;worker.onerror=e=>fail(e.message||"The search could not start")}
+  worker.postMessage({window:$("labwin").value});
+});
+function fail(t){setBusy(false);$("labbar").style.width="0";$("labstat").textContent="Something went wrong: "+t+". Try again, or use the one-click lab below."}
+function onMsg(e){
+  const m=e.data;
+  if(m.type==="status")$("labstat").textContent=m.text+"...";
+  else if(m.type==="progress"){$("labbar").style.width=Math.max(2,Math.round(m.p*100))+"%";$("labstat").textContent="Searching flyby dates: "+Math.round(m.p*100)+"%"}
+  else if(m.type==="error")fail(m.text);
+  else if(m.type==="done"){setBusy(false);$("labbar").style.width="100%";$("labstat").textContent="Done in "+m.seconds+" seconds.";show(m.result)}
+}
+function kmh(c3){return (Math.round(Math.sqrt(c3)*3600/100)*100).toLocaleString()}
+function show(r){
+  const helps=r.saving_ms>1, fresh=!KNOWN.has(r.window);
+  const title=`Sarin Engine survey: Mars ${r.window}, Moon flyby ${helps?"saves about "+r.saving_ms+" m/s":"does not help"} (T1)`;
+  const body=[`**Window:** ${r.window}`,`**Trust level:** T1 (fast survey, not yet checked in the full model or GMAT)`,``,
+   `| | Launch energy (C3) | Burn from Earth orbit | Date |`,`|---|---|---|---|`,
+   `| Best direct launch | ${r.direct.c3} km²/s² | ${r.direct.dv_ms} m/s | launch ${r.direct.launch_date} |`,
+   `| Best with one Moon flyby | ${r.moon.c3_equivalent} km²/s² equivalent | ${r.moon.dv_ms} m/s | flyby ${r.moon.flyby_date} |`,``,
+   `**Saving:** ${r.saving_ms} m/s (${r.c3_reduction_pct}% less launch energy)`,``,
+   `Run in the browser lab. Please re-run this survey independently and tell me if it holds.`,``,`My name (for credit): `].join("\n");
+  const issue="https://github.com/AstroTaj91/sarin-engine/issues/new?title="+encodeURIComponent("[verify] "+r.window)+"&body="+encodeURIComponent(body);
+  const writeup=`# Does a Moon flyby help reach Mars in ${r.window}?\n\nAuthor: YOUR NAME\nDate: ${new Date().toISOString().slice(0,10)}\n\n## Result (fast survey, trust level T1)\n- Best direct launch: C3 ${r.direct.c3} km²/s² (burn ${r.direct.dv_ms} m/s), launching around ${r.direct.launch_date}.\n- Best with one Moon flyby: C3 ${r.moon.c3_equivalent} km²/s² equivalent (burn ${r.moon.dv_ms} m/s), flyby around ${r.moon.flyby_date}.\n- ${helps?`The Moon saves about ${r.saving_ms} m/s, ${r.c3_reduction_pct}% less launch energy.`:"The Moon does not help in this window."}\n\n## How it was done\nThe Sarin Engine fast survey (patched conics, JPL DE421 positions, flyby dates every 6 hours across 150 days, 200 km parking orbit, flyby at least 100 km above the Moon, Mars arrival speed at most 5.65 km/s).\n\n## What is NOT yet done\nThis is a first look. It has not been confirmed in a full Sun, Earth and Moon simulation or in NASA's open source GMAT software. The survey rounds launch energy to the nearest 1 km²/s².\n\n## Credit\nThe Earth, Moon, Mars route is known: Nozomi (1998), Oliveira (2017), Rosa (2020). Method and software: T. Sarin, the Sarin window preprint, doi:10.5281/zenodo.24658264, and The Sarin Engine, github.com/AstroTaj91/sarin-engine.\n\n## AI disclosure\nSay here how AI tools helped you.\n`;
+  $("labout").innerHTML=`<span class="badge">Trust level T1: a lead, not yet a checked result</span>
+   <h3>${helps?`In ${esc(r.window)}, the Moon saves about <span class="big">${r.saving_ms} m/s</span>`:`In ${esc(r.window)}, the Moon doesn't help`}</h3>
+   <p>${helps?`A rocket would need about <b>${r.c3_reduction_pct}% less launch energy</b> by swinging past the Moon first.`:"The best direct launch already beats every Moon flyby the engine tried. That's a real answer too."} ${fresh?"<b>Nobody has published this window.</b>":"This window is in the paper, so you can compare."}</p>
+   <div class="pair">
+     <div><b>C3 ${r.direct.c3}</b><span>best direct launch, around ${esc(r.direct.launch_date)}<br>${kmh(r.direct.c3)} km/h left over after escaping Earth</span></div>
+     <div><b style="color:var(--mars)">C3 ${r.moon.c3_equivalent}</b><span>with one Moon flyby, around ${esc(r.moon.flyby_date)}<br>${kmh(r.moon.c3_equivalent)} km/h left over needed</span></div>
+   </div>
+   <canvas id="labchart" role="img" aria-label="Launch energy needed by date, direct and with a Moon flyby"></canvas>
+   <div class="key"><span><i style="background:#8a93ad"></i>direct launch, by launch date</span><span><i style="background:var(--mars)"></i>with Moon flyby, by flyby date</span></div>
+   <h3 style="font-size:19px;margin-top:18px">What to do next</h3>
+   <div class="next">
+     <a class="btn primary" href="${esc(issue)}" target="_blank" rel="noopener">1. Ask for an independent check</a>
+     <button class="btn" type="button" id="labpub">2. Start my write-up</button>
+   </div>
+   <p class="honest">Step 1 opens a pre-filled request on GitHub (free account). A robot re-runs your survey on a separate computer and replies with whether it matches. The deeper checks, a full Sun, Earth and Moon simulation and NASA's open source GMAT, are not yet automatic for new windows; a maintainer runs them with you.</p>
+   <div class="pub" id="labpubbox" hidden><p>Copy this, fill in your name, add what the independent check said, then upload it at <a href="https://zenodo.org/uploads/new" target="_blank" rel="noopener">zenodo.org</a> to get your own permanent DOI. Publish only after the check agrees.</p><textarea id="labtext" readonly></textarea><button class="btn copy" type="button" id="labcopy">Copy write-up</button></div>`;
+  $("labtext").value=writeup;
+  $("labpub").addEventListener("click",()=>{$("labpubbox").hidden=false;$("labpubbox").scrollIntoView({behavior:"smooth",block:"nearest"})});
+  $("labcopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(writeup);$("labcopy").textContent="Copied"}catch(_){$("labtext").select()}});
+  draw(r);
+}
+function draw(r){
+  const cv=$("labchart"),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext("2d");g.scale(dpr,dpr);
+  const all=[...new Set([...r.curve.direct_dates,...r.curve.flyby_dates])].sort();
+  const x=d=>40+(all.indexOf(d)/(all.length-1))*(W-52);
+  const lo=Math.floor(Math.min(r.direct.c3,r.moon.c3_equivalent)-1),hi=lo+16;
+  const y=v=>12+(1-(Math.min(v,hi)-lo)/(hi-lo))*(H-40);
+  g.font="12px Inter,system-ui,sans-serif";g.fillStyle="#a3abc0";g.strokeStyle="#262c3d";g.lineWidth=1;
+  for(let v=lo;v<=hi;v+=4){g.beginPath();g.moveTo(40,y(v));g.lineTo(W-12,y(v));g.stroke();g.fillText("C3 "+v,2,y(v)+4)}
+  [0,Math.floor(all.length/2),all.length-1].forEach((i,k)=>{g.textAlign=k===0?"left":k===2?"right":"center";g.fillText(all[i],x(all[i]),H-6)});g.textAlign="left";
+  const line=(ds,vs,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();let pen=false;ds.forEach((d,i)=>{const v=vs[i];if(v===null||v>hi){pen=false;return}const X=x(d),Y=y(v);pen?g.lineTo(X,Y):g.moveTo(X,Y);pen=true});g.stroke()};
+  line(r.curve.direct_dates,r.curve.direct_c3,"#8a93ad",2);line(r.curve.flyby_dates,r.curve.moon_c3,"#ff5a36",2.5);
+}
+}
+</script>
