@@ -262,7 +262,7 @@ function show(r){
   const writeup=`# Does a Moon flyby help reach Mars in ${r.window}?\n\nAuthor: YOUR NAME\nDate: ${new Date().toISOString().slice(0,10)}\n\n## Result (fast survey, trust level T1)\n- Best direct launch: C3 ${r.direct.c3} km²/s² (burn ${r.direct.dv_ms} m/s), launching around ${r.direct.launch_date}.\n- Best with one Moon flyby: C3 ${r.moon.c3_equivalent} km²/s² equivalent (burn ${r.moon.dv_ms} m/s), flyby around ${r.moon.flyby_date}.\n- ${helps?`The Moon saves about ${r.saving_ms} m/s, ${r.c3_reduction_pct}% less launch energy.`:"The Moon does not help in this window."}\n\n## How it was done\nThe Sarin Engine fast survey (patched conics, JPL DE442 positions from a NASA NAIF SPICE kernel, flyby dates every 6 hours across 150 days, 200 km parking orbit, flyby at least 100 km above the Moon, Mars arrival speed at most 5.65 km/s).\n\n## What is NOT yet done\nThis is a first look. It has not been confirmed in a full Sun, Earth and Moon simulation or in NASA's open source GMAT software. The survey rounds launch energy to the nearest 1 km²/s².\n\n## Credit\nThe Earth, Moon, Mars route is known: Nozomi (1998), Oliveira (2017), Rosa (2020). Method and software: T. Sarin, the Sarin window preprint, doi:10.5281/zenodo.24658263, and The Sarin Engine, github.com/AstroTaj91/sarin-engine.\n\n## AI disclosure\nSay here how AI tools helped you.\n`;
   $("labout").innerHTML=`<span class="badge">Trust level T1: a lead, not yet a checked result</span>
    <h3>${helps?`In ${esc(r.window)}, the Moon saves about <span class="big">${r.saving_ms} m/s</span>`:`In ${esc(r.window)}, the Moon doesn't help`}</h3>
-   <p>${helps?`A rocket would need about <b>${r.c3_reduction_pct}% less launch energy</b> by swinging past the Moon first.`:"The best direct launch already beats every Moon flyby the engine tried. That's a real answer too."} ${fresh?"<b>Nobody has published this window.</b>":"This window is in the paper, so you can compare."}</p>
+   <p>${helps?`A rocket would need about <b>${r.c3_reduction_pct}% less launch energy</b> by swinging past the Moon first.`:"The best direct launch already beats every Moon flyby the engine tried. That's a real answer too."} ${fresh?"<b>No published result for this window that we know of.</b> Treat it as a lead to check, not a discovery.":"This window is in the paper, so you can compare."}</p>
    <div class="pair">
      <div><b>C3 ${r.direct.c3}</b><span>best direct launch, around ${esc(r.direct.launch_date)}<br>${kmh(r.direct.c3)} km/h left over after escaping Earth</span></div>
      <div><b style="color:var(--mars)">C3 ${r.moon.c3_equivalent}</b><span>with one Moon flyby, around ${esc(r.moon.flyby_date)}<br>${kmh(r.moon.c3_equivalent)} km/h left over needed</span></div>
@@ -414,7 +414,7 @@ fetch("finder.json").then(r=>r.json()).then(j=>{D={n:j.n,o:j.objs.map(o=>{const 
 </script>
 
 <section class="band sec" id="students"><div class="wrap">
-  <h2>Students: put your name on a discovery</h2>
+  <h2>Students: put your name on a checked result</h2>
   <p class="lede">You don't need to be an astrodynamicist. The engine does the heavy math. You ask the question, check the answer, and publish it with your name on it, with a permanent link anyone in the world can cite.</p>
   <div class="easy">
     <a class="btn primary" href="#lab">Run a discovery right here</a> <a class="btn" href="#finder">Find an asteroid to visit</a> <a class="btn" href="https://codespaces.new/AstroTaj91/sarin-engine">Open the full lab</a>
