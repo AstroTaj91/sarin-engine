@@ -7,7 +7,7 @@ from scipy.integrate import solve_ivp
 from sarin_engine.core import J0, DAY, RM
 from sarin_engine.fullmodel import Bodies
 from sarin_engine.fb import geo_rhs_t
-from sarin_engine import eph421
+from sarin_engine import ephem
 from sarin_engine.gmat import solutions
 
 
@@ -21,7 +21,7 @@ def test_2035_flyby_reproduces_from_stored_state():
                   rtol=1e-11, atol=1e-6, dense_output=True, max_step=600)
     tt = np.linspace(0, 2.5 * DAY, 20001)
     r = s.sol(tt)[:3].T
-    rm, _ = eph421.moon_geo(tl + tt / DAY)
+    rm, _ = ephem.moon_geo(tl + tt / DAY)
     d = np.linalg.norm(r - rm, axis=1)
     k = int(np.argmin(d))
     assert abs((tl + tt[k] / DAY - tf) * 86400) < 30          # within the grid spacing

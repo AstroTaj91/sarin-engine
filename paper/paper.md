@@ -19,11 +19,11 @@ bibliography: paper.bib
 
 # Summary
 
-The Sarin Engine is an open-source Python package and set of GitHub workflows that take a spacecraft trajectory question from a first look to an independently checked, citable result. A user asks a narrow question, for example "does one flyby of the Moon lower the launch energy needed to reach Mars in the 2043 window?", and the engine answers it in three stages of increasing trust. **T1** is a fast patched-conic survey (about 20 seconds). **T2** is a full-model optimisation of both the lunar-flyby trajectory and the best direct launch, using Sun, Earth, Moon and Mars point masses and JPL DE421 ephemerides [@folkner2009]. **T3** re-flies the exact T2 trajectory in NASA's open source General Mission Analysis Tool, GMAT [@hughes2014], and applies fixed pass/fail gates. Before any campaign counts, the engine must reproduce NASA's published direct-launch minima for Mars [@burke2010].
+The Sarin Engine is an open-source Python package and set of GitHub workflows that take a spacecraft trajectory question from a first look to an independently checked, citable result. A user asks a narrow question, for example "does one flyby of the Moon lower the launch energy needed to reach Mars in the 2043 window?", and the engine answers it in three stages of increasing trust. **T1** is a fast patched-conic survey (about 20 seconds). **T2** is a full-model optimisation of both the lunar-flyby trajectory and the best direct launch, using Sun, Earth, Moon and Mars point masses and JPL's DE442 planetary ephemeris, an update of DE440 [@park2021], read from a SPICE kernel distributed by NASA's Navigation and Ancillary Information Facility [@acton1996; @acton2018]. **T3** re-flies the exact T2 trajectory in NASA's open source General Mission Analysis Tool, GMAT [@hughes2014], in SPICE mode on the same kernel, and applies fixed pass/fail gates. Before any campaign counts, the engine must reproduce NASA's published direct-launch minima for Mars [@burke2010].
 
 The engine decides the trust level itself, from saved output files, and a `publish-kit` command turns those files into a write-up, Zenodo metadata and checksums, so that a student or independent researcher can publish a result under their own name with every number traceable to code and data. The physics needs no accounts or API keys, and the whole pipeline, including GMAT, can run on GitHub's free runners from a forked repository.
 
-Version 0.2.0 covers Earth–Moon–Mars departures with a single unpowered lunar flyby in ten Mars windows from 2026 to 2046.
+Version 0.3.0 covers Earth–Moon–Mars departures with a single unpowered lunar flyby in ten Mars windows from 2026 to 2046.
 
 # Statement of need
 
@@ -68,6 +68,6 @@ Much of the code, documentation and this paper's first draft were written by Cla
 
 # Acknowledgements
 
-The author thanks the GMAT development team at NASA Goddard Space Flight Center for making GMAT open source, the maintainers of the community GMAT container image, and JPL for the DE421 ephemerides.
+The author thanks the GMAT development team at NASA Goddard Space Flight Center for making GMAT open source, the maintainers of the community GMAT container image, JPL for the DE442 ephemerides, and NASA's Navigation and Ancillary Information Facility for SPICE.
 
 # References

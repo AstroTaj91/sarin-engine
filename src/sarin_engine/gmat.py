@@ -14,6 +14,8 @@ from datetime import datetime
 from importlib import resources
 from pathlib import Path
 
+from . import ephem
+
 MU_MARS = 42828.37
 R_MARS = 3389.5
 
@@ -51,7 +53,7 @@ def write_script(sol: dict, path: str | Path, target_alt_km: float = 300.0, repo
 % Starts from the state just after the departure burn, coasts to lunar periapsis, applies one
 % correction burn 3 days after the flyby and targets a Mars B-plane radius of {B:.0f} km
 % (periapsis about {target_alt_km:.0f} km at v_inf {sol['arrival_vinf_kms']:.2f} km/s).
-SolarSystem.EphemerisSource = 'DE421';
+{ephem.gmat_solar_system()}
 
 Create Spacecraft Sat;
 Sat.DateFormat = TDBGregorian;

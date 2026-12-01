@@ -17,7 +17,7 @@ import json
 import shutil
 from pathlib import Path
 
-from . import __version__
+from . import __version__, ephem
 
 ENGINE_URL = "https://github.com/AstroTaj91/sarin-engine"
 SARIN_WINDOW_DOI = "10.5281/zenodo.24658263"
@@ -144,8 +144,8 @@ def kit(window: str, author: str, affiliation: str = "", orcid: str = "", rundir
         "## What I found", "", card(g).replace("# Mars window", "### Mars window", 1), "",
         "## How it was computed", "",
         "- Fast survey: patched conics, zero-revolution Lambert transfers (90 to 450 days), lunar flyby at least 100 km, "
-        "Mars arrival v∞ at most 5.65 km/s, JPL DE421 ephemerides.",
-        "- Full model (T2 and above): Sun, Earth, Moon and Mars point masses, DE421, impulsive burn from a 200 km "
+        f"Mars arrival v∞ at most 5.65 km/s, {ephem.LABEL} ephemerides.",
+        f"- Full model (T2 and above): Sun, Earth, Moon and Mars point masses, {ephem.LABEL}, impulsive burn from a 200 km "
         "circular parking orbit, inclination at least 28.5°, optimised with SLSQP; the direct launch is optimised in the same model.",
         "- Independent check (T3): the trajectory is re-flown in NASA's open source GMAT with fixed pass/fail gates "
         "(departure burn within 1 m/s, flyby time within 1 s, flyby altitude within 1 km, correction under 10 m/s, "
@@ -153,7 +153,7 @@ def kit(window: str, author: str, affiliation: str = "", orcid: str = "", rundir
         "- Before any campaign counts, the engine reproduces NASA's published direct-launch minima "
         "(NASA/TM-2010-216764) within 0.15 km²/s².", "",
         "## Limits", "",
-        "Impulsive burns; point masses only (no Earth oblateness or solar pressure); one local optimum; DE421 ephemerides. "
+        f"Impulsive burns; point masses only (no Earth oblateness or solar pressure); one local optimum; {ephem.LABEL} ephemerides. "
         + ("This is a fast-survey lead, not a checked result. " if lvl == "T1" else "")
         + ("It has not yet been independently checked in GMAT. " if lvl == "T2" else ""), "",
         "## Prior work", "", *[f"- {p}" for p in PRIOR_WORK], "",

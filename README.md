@@ -89,7 +89,19 @@ Every campaign must also reproduce the NASA handbook's direct-launch minima (NAS
 
 ## Model and limits
 
-Survey: patched conics, zero-revolution Lambert transfers of 90 to 450 days, lunar flyby at least 100 km, Mars arrival v∞ at most 5.65 km/s. Full model: Sun, Earth, Moon and Mars point masses with JPL DE421 ephemerides; impulsive burn from a 200 km circular parking orbit; inclination at least 28.5°; SLSQP optimisation; cruise beyond 40 days as a two-body arc with the mismatch carried as a correction burn. Not modelled: finite burns, Earth oblateness, solar radiation pressure. Each run finds one local optimum. DE421 is valid to 2050.
+Survey: patched conics, zero-revolution Lambert transfers of 90 to 450 days, lunar flyby at least 100 km, Mars arrival v∞ at most 5.65 km/s. Full model: Sun, Earth, Moon and Mars point masses with JPL DE442 ephemerides; impulsive burn from a 200 km circular parking orbit; inclination at least 28.5°; SLSQP optimisation; cruise beyond 40 days as a two-body arc with the mismatch carried as a correction burn. Not modelled: finite burns, Earth oblateness, solar radiation pressure. Each run finds one local optimum.
+
+## Planetary ephemeris (SPICE)
+
+Every stage reads planet, Moon and Sun positions from **JPL's DE442 planetary ephemeris as a SPICE SPK kernel**, the format NASA's Navigation and Ancillary Information Facility (NAIF) distributes and mission navigators use. The T3 check runs GMAT in SPICE mode on the same file, so all three trust levels fly through identical planet positions.
+
+- `src/sarin_engine/data/kernels/de442_2025_2051.bsp` is the 2025 to 2051 slice of NAIF's `de442.bsp`. It was cut only after the full file's MD5 matched the value NAIF publishes, and every segment was then read back with NAIF's own CSPICE toolkit and compared with the full file. Hashes and check results are in `de442_provenance.json`; rebuild it yourself with `python tools/make_kernels.py de442.bsp`.
+- `planet_centers_2025_2051.bsp` places the centres of Mars and the outer planets at their system barycentres, because DE files contain only the barycentres and GMAT's SPICE mode models planet centres. For Mars the real offset is under 0.3 m.
+- `tests/test_ephem_spice.py` checks the engine's positions against CSPICE on every change (agreement to under 1 mm).
+- To use another kernel (for example NAIF's full `de442.bsp` beyond 2051): `SARIN_SPK=/path/to/kernel.bsp`.
+- To reproduce results published with v0.2.0 and the Sarin window paper exactly: `SARIN_EPHEMERIS=de421`.
+
+Over 2026 to 2047, DE442 and the DE421 used before differ by at most about 1 km for Mars, 0.2 km for Earth and 9 m for the Moon, which is why published results did not move (see CHANGELOG).
 
 ## Default models (agent layer)
 

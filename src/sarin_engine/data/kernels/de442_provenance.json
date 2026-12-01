@@ -1,0 +1,23 @@
+{
+  "source_file": "de442.bsp",
+  "source_url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de442.bsp",
+  "source_md5": "446656322267e7b819a26cb08a0d8718",
+  "source_md5_matches_naif_aa_checksums": true,
+  "ephemeris": "JPL DE442 (integrated 13 May 2024; NAIF generic kernel dated 2025-02-06)",
+  "slice_file": "de442_2025_2051.bsp",
+  "slice_span_tdb": [
+    "2025-01-01",
+    "2051-01-01"
+  ],
+  "slice_segments": "all 14 DE442 segments",
+  "slice_sha256": "6d6c4b6e5e952034c0dae0e6c35ce35cae2fdd6d68babf62778244f71791acb9",
+  "slice_vs_full_worst_km": {
+    "read_by_cspice": 0.0,
+    "read_by_jplephem": 4.76837158203125e-07
+  },
+  "planet_centers_file": "planet_centers_2025_2051.bsp",
+  "planet_centers_sha256": "eb7f71ba72f3b3fef4e39fdfab3f012e3c3a3cbed07e3f4b9beb6bb8672588cf",
+  "planet_centers_note": "NAIF 499, 599, 699, 799, 899, 999 placed at their system barycentres (zero offset), for GMAT's SPICE mode. Mars offset in reality < 0.3 m.",
+  "cspice_version": "CSPICE_N0067",
+  "built_utc": "2026-12-01T21:30:47+00:00"
+}

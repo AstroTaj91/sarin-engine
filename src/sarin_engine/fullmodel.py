@@ -3,15 +3,15 @@ from scipy.integrate import solve_ivp
 from scipy.interpolate import CubicSpline
 from scipy.optimize import minimize
 from .core import *
-from . import eph421
+from . import ephem
 from .lunar import vel_for_asym, tof_from_perigee
-from .eph421 import Eph421
-E=Eph421(); RPF=RM+100.0
+from .ephem import Ephem
+E=Ephem(); RPF=RM+100.0
 TOFG=np.arange(90,451,3.0)
 class Bodies:
     def __init__(self,t0,t1,dt=1/48):
         ts=np.arange(t0,t1+dt,dt)
-        pm,_=eph421.moon_geo(ts); ps,_=eph421.sun_geo(ts)
+        pm,_=ephem.moon_geo(ts); ps,_=ephem.sun_geo(ts)
         self.m=CubicSpline(ts,pm); self.s=CubicSpline(ts,ps)
 def geo_rhs(B):
     def f(t,y):
@@ -26,7 +26,7 @@ def patched_init(npz,PSI=np.radians(np.arange(0,360,1.0))):
     it,k=np.unravel_index(np.nanargmin(best),best.shape); tf=TF[it]; c3=C3L[k]
     return refine_patched(tf,c3,PSI)
 def refine_patched(tf,c3,PSI=np.radians(np.arange(0,360,1.0))):
-    rM,vM=eph421.moon_geo(tf); rM,vM=rM[0],vM[0]; rn=np.linalg.norm(rM); rh=rM/rn
+    rM,vM=ephem.moon_geo(tf); rM,vM=rM[0],vM[0]; rn=np.linalg.norm(rM); rh=rM/rn
     te=tf+3.0; pe,ve=E.earth(np.full(len(TOFG),te)); pm,vm=E.mars(te+TOFG)
     V1,V2=lambert(pe,pm,TOFG*DAY); Vreq=V1-ve; arr=np.linalg.norm(V2-vm,axis=1)
     vel,val,rp=vel_for_asym(rM,Vreq); val&=(arr<=5.65)[:,None]
@@ -57,7 +57,7 @@ def helio_rhs(Bh):
 class HelioB:
     def __init__(self,t0,t1,dt=0.5):
         ts=np.arange(t0,t1+dt,dt)
-        pb,_=eph421._pv('earthmoon',ts); ps,_=eph421.sun_bary(ts); pmr,_=eph421._pv('mars',ts)
+        pb,_=ephem._pv('earthmoon',ts); ps,_=ephem.sun_bary(ts); pmr,_=ephem._pv('mars',ts)
         self.e=CubicSpline(ts,pb-ps); self.ma=CubicSpline(ts,pmr-ps)
 def evaluate(t0,r,v,ta,B,Bh,t_exit_days=5.0,t_helio_days=40.0,moon=True,detail=False):
     """integrate geo phase then helio phase; return correction dv needed to reach Mars at ta, plus diagnostics"""

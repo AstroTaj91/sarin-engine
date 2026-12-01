@@ -2,7 +2,7 @@
 
 Fast survey (trust level T1, patched conics):
   * asteroid states from osculating elements (JPL SBDB), two-body propagation
-  * Earth and Moon from JPL DE421
+  * Earth and Moon from JPL DE442 (SPICE kernel; DE421 in legacy mode)
   * direct launch: single burn from a 200 km circular orbit, zero-revolution Lambert arc
   * Moon route: same burn, one unpowered lunar flyby (periapsis >= 100 km), then the Lambert arc,
     using the same geocentric model as the Sarin window survey (search421)
@@ -17,10 +17,10 @@ import json
 import numpy as np
 
 from .core import DAY, EPS, J0, dv_leo, lambert, muE, muS, r0, vc, RM, muM, date
-from .eph421 import Eph421, moon_geo
+from .ephem import Ephem, moon_geo
 from .lunar import vel_for_asym, tof_from_perigee
 
-E = Eph421()
+E = Ephem()
 AU = 149597870.7
 RPF = RM + 100.0
 VINF_FLYBY_MAX = 15.0  # km/s
@@ -36,7 +36,7 @@ def c3_from_dv(dv):
 
 class Asteroid:
     """Two-body heliocentric state from SBDB osculating elements (ecliptic J2000), returned in the
-    DE421 equatorial frame. t is days since core.J0 (TDB)."""
+    ICRF/J2000 equatorial frame. t is days since core.J0 (TDB)."""
 
     def __init__(self, row: dict):
         self.name = row["pdes"]
@@ -234,14 +234,14 @@ def rideshare(ast, tli: np.ndarray, c3: float = C3_HOST, vinf_max: float = VINF_
 
 # ---------------------------------------------------------------------------------------------
 # Trust level T2: the same asteroid, but its path is integrated with the pull of the Sun, Earth,
-# Moon, Venus, Mars, Jupiter and Saturn (JPL DE421 positions). This matters most for the targets
+# Moon, Venus, Mars, Jupiter and Saturn (JPL DE442 positions via SPICE). This matters most for the targets
 # we care about, because they are reachable precisely when they pass close to Earth.
 _GM = {"earth": 398600.435, "moon": 4902.800, "venus": 324858.592, "mars": 42828.375,
        "jupiter": 126712764.8, "saturn": 37940585.2}
 
 
 def _helio(name, t):
-    from . import eph421 as e4
+    from . import ephem as e4
     if name == "earth":
         return e4.earth_helio(t)[0][0]
     if name == "moon":

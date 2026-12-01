@@ -10,9 +10,9 @@ import sys
 from importlib import metadata
 from pathlib import Path
 
-from . import __version__
+from . import __version__, ephem
 
-_PKGS = ["numpy", "scipy", "astropy", "jplephem", "de421", "gmat-run"]
+_PKGS = ["numpy", "scipy", "astropy", "jplephem", "de421", "spiceypy", "gmat-run"]
 
 
 def _git_commit() -> str | None:
@@ -47,7 +47,7 @@ def manifest(command: str, args: dict, outputs: list[str | Path] | None = None, 
         "python": sys.version.split()[0],
         "platform": platform.platform(),
         "packages": vers,
-        "ephemeris": "JPL DE421",
+        **ephem.describe(),
         "outputs": {str(o): sha256(o) for o in (outputs or []) if Path(o).is_file()},
         **(extra or {}),
     }

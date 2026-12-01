@@ -1,9 +1,9 @@
 """Build the Sarin Engine web app into web/app/dist (a static site; host anywhere).
 
 - copies the engine's survey code so it runs in the browser with Pyodide
-- slices JPL DE421 to 2025-2049 for the Sun, Earth-Moon, Moon and Mars (about 1 MB)
+- ships the engine's JPL DE442 SPICE kernel slice (2025-2051, 2.9 MB) and jplephem's SPK reader
 - inlines the 2035 trajectory and window data into the page
-Needs: pip install de421 jplephem numpy. Pyodide itself is added by fetch_pyodide.sh.
+Needs: pip install jplephem numpy. Pyodide itself is added by fetch_pyodide.sh.
 """
 import json, os, shutil
 from pathlib import Path
@@ -22,40 +22,22 @@ dist.mkdir(exist_ok=True)
 
 # 1. engine code for the browser
 py = dist / "py"
-(py / "sarin_engine" / "data").mkdir(parents=True)
+(py / "sarin_engine" / "data" / "kernels").mkdir(parents=True)
 src = root / "src" / "sarin_engine"
-for f in ["__init__.py", "core.py", "lunar.py", "eph421.py", "search421.py", "report.py"]:
+for f in ["__init__.py", "core.py", "lunar.py", "ephem.py", "eph421.py", "search421.py", "report.py"]:
     shutil.copy(src / f, py / "sarin_engine" / f)
 shutil.copy(src / "data" / "cycle.json", py / "sarin_engine" / "data" / "cycle.json")
 shutil.copytree(here / "stubs" / "astropy", py / "astropy")
-import jplephem.ephem
-(py / "jplephem").mkdir()
-(py / "jplephem" / "__init__.py").write_text("")
-shutil.copy(jplephem.ephem.__file__, py / "jplephem" / "ephem.py")
 
-# 2. sliced DE421
-import de421
-d = Path(de421.__file__).parent
-const = np.load(d / "constants.npy")
-c = {k.decode(): float(v) for k, v in const}
-ja, jo = c["jalpha"], c["jomega"]
-JD0, JD1 = 2460676.5, 2469808.5  # 2025-01-01 .. 2050-01-01
-eph = py / "de421"
-eph.mkdir()
-(eph / "__init__.py").write_text('"""JPL DE421, sliced to 2025-2049 for the browser."""\n')
-lo = int((JD0 - ja) // 32) * 32 + ja
-n32 = int(np.ceil((JD1 - lo) / 32))
-hi = lo + 32 * n32
-for name in ["earthmoon", "moon", "sun", "mars"]:
-    a = np.load(d / f"jpl-{name}.npy")
-    per = (jo - ja) / a.shape[0]
-    i0 = int(round((lo - ja) / per)); i1 = int(round((hi - ja) / per))
-    np.save(eph / f"jpl-{name}.npy", a[i0:i1])
-out = const.copy()
-for i, (k, v) in enumerate(out):
-    if k == b"jalpha": out[i] = (k, lo)
-    if k == b"jomega": out[i] = (k, hi)
-np.save(eph / "constants.npy", out)
+# 2. JPL DE442 SPICE kernel slice (2025-2051, 2.9 MB) and the pure-Python SPK reader from jplephem
+for f in ["de442_2025_2051.bsp", "de442_provenance.json"]:
+    shutil.copy(src / "data" / "kernels" / f, py / "sarin_engine" / "data" / "kernels" / f)
+import jplephem
+jp = Path(jplephem.__file__).parent
+(py / "jplephem").mkdir()
+(py / "jplephem" / "__init__.py").write_text('__version__ = "%s"\n' % jplephem.__version__)
+for f in ["spk.py", "daf.py", "names.py", "exceptions.py", "descriptorlib.py", "calendar.py"]:
+    shutil.copy(jp / f, py / "jplephem" / f)
 
 files = sorted(str(p.relative_to(py)).replace(os.sep, "/") for p in py.rglob("*") if p.is_file())
 (dist / "py-manifest.json").write_text(json.dumps(files))
