@@ -3,29 +3,41 @@ name: gmat-debug
 on:
   push:
     branches: [spice-upgrade]
-    paths: [.github/workflows/gmat-debug.yml, src/sarin_engine/gmat.py]
+    paths: [.github/workflows/gmat-debug.yml]
 jobs:
-  debug:
+  first-2037:
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/astro-tools/gmat:R2026a
     steps:
       - uses: actions/checkout@v4
-      - name: Install
-        run: pip install -e ".[dev,gmat]" || pip install --break-system-packages -e ".[dev,gmat]"
-      - name: Kernel files before
-        run: ls -la src/sarin_engine/data/kernels && sha256sum src/sarin_engine/data/kernels/*.bsp && ls -la /opt/gmat/output /opt/gmat/data/time | head -20; id; echo GMAT_ROOT=$GMAT_ROOT
-      - name: Run 1
+      - run: pip install -e ".[dev,gmat]" || pip install --break-system-packages -e ".[dev,gmat]"
+      - name: 2037 as the first GMAT run in this container
+        continue-on-error: true
+        run: sarin verify 2037 --outdir d1
+      - name: startup file
+        if: always()
+        run: ls -la /opt/gmat/bin/api_startup_file.txt; grep -n "OUTPUT\|LOG\|SPICE\|PLANETARY_EPHEM\|LSK\|SPK" /opt/gmat/bin/api_startup_file.txt | head -30
+  writable-output:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/astro-tools/gmat:R2026a
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -e ".[dev,gmat]" || pip install --break-system-packages -e ".[dev,gmat]"
+      - run: ls -la /opt/gmat; mkdir -p /opt/gmat/output && chmod 777 /opt/gmat/output; ls -la /opt/gmat/output
+      - name: run 1
         continue-on-error: true
         run: sarin verify 2035 --outdir d1
-      - name: Kernel files after run 1
-        run: ls -la src/sarin_engine/data/kernels && sha256sum src/sarin_engine/data/kernels/*.bsp; ls -la d1/2035; find / -newer pyproject.toml -name "*.bsp" -o -newer pyproject.toml -name "*.tls" 2>/dev/null | grep -v proc | head
-      - name: Run 2 (same window, new folder)
+      - name: run 2
         continue-on-error: true
         run: sarin verify 2035 --outdir d2
-      - name: Run 3 (2037)
+      - name: run 3
         continue-on-error: true
         run: sarin verify 2037 --outdir d3
-      - name: GMAT logs
+      - name: logs
         if: always()
-        run: for f in $(find d1 d2 d3 /opt/gmat/output -name "*.txt" 2>/dev/null); do echo "=== $f"; head -c 3000 "$f"; echo; done
+        run: |
+          ls -la /opt/gmat/output
+          for f in /opt/gmat/output/*.txt; do echo "=== $f"; head -c 4000 "$f"; echo; done
+          for d in d1/2035 d2/2035 d3/2037; do echo "=== $d/GmatLog.txt (tail)"; grep -v "data gaps" $d/GmatLog.txt | tail -n 40; done
