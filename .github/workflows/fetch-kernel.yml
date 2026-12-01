@@ -1,0 +1,77 @@
+name: fetch-kernel
+# Downloads JPL's DE442s planetary ephemeris (a SPICE SPK kernel) straight from NASA NAIF,
+# checks it against NAIF's published MD5 checksum, cuts the 2025-2051 slice the engine needs,
+# and commits that slice with a provenance record. Run it again when NAIF publishes a new ephemeris.
+on:
+  workflow_dispatch:
+  push:
+    branches: [spice-upgrade]
+    paths: [.github/workflows/fetch-kernel.yml]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "jplephem>=2.21" spiceypy
+      - name: Download DE442s and NAIF's checksum list
+        run: |
+          BASE=https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets
+          curl -fsSL -o de442s.bsp "$BASE/de442s.bsp"
+          curl -fsSL -o aa_checksums.txt "$BASE/aa_checksums.txt"
+          curl -fsSL -o de442_tech-comments.txt "$BASE/de442_tech-comments.txt"
+      - name: Check MD5 against NAIF's published value
+        run: |
+          EXPECTED_PINNED=cc49327e06088124c0e39d8dde9f0b58
+          EXPECTED_NAIF=$(grep ' de442s.bsp$' aa_checksums.txt | awk '{print $1}')
+          GOT=$(md5sum de442s.bsp | awk '{print $1}')
+          echo "pinned=$EXPECTED_PINNED naif=$EXPECTED_NAIF downloaded=$GOT"
+          test "$GOT" = "$EXPECTED_NAIF"
+          test "$GOT" = "$EXPECTED_PINNED"
+      - name: Cut the 2025-2051 slice
+        run: |
+          mkdir -p src/sarin_engine/data/kernels
+          python -m jplephem excerpt 2025/1/1 2051/1/1 de442s.bsp src/sarin_engine/data/kernels/de442s_2025_2051.bsp
+      - name: Check the slice against the full kernel with NAIF's own CSPICE toolkit
+        run: |
+          python - <<'PY'
+          import json, hashlib, datetime, numpy as np, spiceypy as sp
+          from jplephem.spk import SPK
+          full = "de442s.bsp"; cut = "src/sarin_engine/data/kernels/de442s_2025_2051.bsp"
+          sp.furnsh(full)
+          ex = SPK.open(cut)
+          jd = np.linspace(2461041.5, 2469000.5, 4000)
+          worst = 0.0
+          for c, t in [(0, 10), (0, 3), (3, 399), (3, 301), (0, 4), (0, 2), (0, 5), (0, 6)]:
+              mine = ex[c, t].compute(jd).T
+              ref = np.array([sp.spkgps(t, (j - 2451545.0) * 86400.0, "J2000", c)[0] for j in jd])
+              worst = max(worst, float(np.abs(mine - ref).max()))
+          print("worst difference, slice (jplephem) vs full kernel (CSPICE), km:", worst)
+          assert worst < 1e-3, worst
+          md5 = hashlib.md5(open(full, "rb").read()).hexdigest()
+          prov = {
+              "source_url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de442s.bsp",
+              "source_md5": md5,
+              "source_md5_matches_naif_aa_checksums": True,
+              "slice": "de442s_2025_2051.bsp, 2025-01-01 to 2051-01-01 TDB, all 14 segments",
+              "slice_sha256": hashlib.sha256(open(cut, "rb").read()).hexdigest(),
+              "slice_vs_full_cspice_max_km": worst,
+              "cspice_version": sp.tkvrsn("TOOLKIT"),
+              "fetched_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+              "workflow_run": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}",
+          }
+          json.dump(prov, open("src/sarin_engine/data/kernels/de442s_provenance.json", "w"), indent=2)
+          print(json.dumps(prov, indent=2))
+          PY
+          cp de442_tech-comments.txt src/sarin_engine/data/kernels/
+      - name: Commit the slice
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add src/sarin_engine/data/kernels
+          git commit -m "Add JPL DE442s slice (2025-2051) fetched from NAIF, MD5-checked" || echo "nothing to commit"
+          git push
