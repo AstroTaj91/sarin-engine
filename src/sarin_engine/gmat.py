@@ -17,6 +17,7 @@ from pathlib import Path
 from . import ephem
 
 MU_MARS = 42828.37
+R_MOON_ENGINE = 1737.4  # km, same as core.RM
 R_MARS = 3389.5
 
 # Fixed gates (design doc, Section 3.4)
@@ -217,7 +218,10 @@ def check(sol: dict, report: str | Path) -> Check:
     dv_g = a[2]
     dv_e = sol["departure_dv_kms"] * 1000
     dt = (t1 - datetime.fromisoformat(sol["flyby_epoch_tdb"])).total_seconds()
-    alt_g, alt_e = b[0], sol["flyby_altitude_km"]
+    # Compare flyby distance from the Moon's centre, expressed as altitude with the engine's lunar radius.
+    # GMAT's own Luna.Altitude uses a 1738.2 km radius, the engine 1737.4 km (IAU mean radius), which
+    # would add a constant 0.8 km to every comparison without any difference in the trajectory.
+    alt_g, alt_e = b[1] - R_MOON_ENGINE, sol["flyby_altitude_km"]
     corr, malt = d[3], d[0]
     gates = {
         "departure_dv": abs(dv_g - dv_e) <= TOL_DEPARTURE_DV_MS,
