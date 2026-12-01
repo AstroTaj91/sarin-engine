@@ -86,9 +86,19 @@ def test_card_and_kit(tmp_path):
 
 
 def test_stationary_point_accepted_when_flag_is_false():
+    import json
     from types import SimpleNamespace
     from sarin_engine.optimize import _converged
     res = SimpleNamespace(success=False, message="Positive directional derivative for linesearch")
-    assert _converged(res, J_restart=3.57050, J=3.57052, label="flyby")["ok"]       # restart gains 0.02 m/s
+    c = _converged(res, J_restart=np.float64(3.57050), J=np.float64(3.57052), label="flyby")  # optimiser returns numpy
+    assert c["ok"]                                                                  # restart gains 0.02 m/s
+    json.dumps(c)                                                                   # must be JSON-safe
     assert not _converged(res, J_restart=3.5600, J=3.5705, label="flyby")["ok"]     # restart gains 10.5 m/s
     assert _converged(SimpleNamespace(success=True, message="ok"), 3.57, 3.57, "direct")["ok"]
+
+
+def test_numpy_values_always_save():
+    import json
+    from sarin_engine.optimize import _jsonable
+    d = {"a": np.bool_(True), "b": np.float64(1.5), "c": np.arange(3)}
+    assert json.loads(json.dumps(d, default=_jsonable)) == {"a": True, "b": 1.5, "c": [0, 1, 2]}

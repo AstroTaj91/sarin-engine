@@ -127,7 +127,7 @@ def _optimize(a) -> int:
         return 2
     print(f"Full-model optimisation for {a.window}. This takes several minutes per window.")
     r = optimize(a.window, a.outdir, imin=a.imin, progress=print)
-    print(json.dumps(r, indent=2) if a.json else opt_summary(r))
+    print(json.dumps(r, indent=2, default=str) if a.json else opt_summary(r))
     print(f"wrote {a.outdir}/optimize_{a.window}.json")
     return 0 if r["trust_level"] == "T2" else 1
 

@@ -37,6 +37,15 @@ T2_PERIGEE_TOL_KM = 0.1         # perigee radius must equal the 200 km parking o
 T2_MIN_FLYBY_ALT_KM = 100.0
 
 
+def _jsonable(o):
+    """Turn numpy scalars and arrays into plain Python so results always save."""
+    if isinstance(o, np.generic):
+        return o.item()
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+
+
 def _iso_tdb(t_days: float) -> str:
     return (J0 + t_days * u.day).tdb.isot
 
@@ -95,7 +104,7 @@ def _converged(res, J_restart, J, label):
     gain_ms = (J - J_restart) * 1000
     return {"label": label, "slsqp_success": bool(res.success), "slsqp_message": str(res.message),
             "restart_gain_ms": round(float(gain_ms), 4),
-            "ok": bool(res.success) or gain_ms <= T2_STATIONARY_MS}
+            "ok": bool(res.success or gain_ms <= T2_STATIONARY_MS)}
 
 
 def _flyby_opt(base, B, Bh, x_seed, imin: float):
@@ -220,7 +229,7 @@ def optimize(window: str, outdir: str | Path = "runs", imin: float = 28.5, progr
         "runtime_s": round(time.time() - t_start),
     }
     f = out / f"optimize_{window}.json"
-    f.write_text(json.dumps(result, indent=2))
+    f.write_text(json.dumps(result, indent=2, default=_jsonable))
     from .provenance import write_manifest
     write_manifest(out / f"optimize_{window}.manifest.json", command="optimize",
                    args={"window": window, "imin": imin}, outputs=[f, npz])
