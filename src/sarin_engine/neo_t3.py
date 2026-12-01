@@ -158,6 +158,10 @@ DeepSpaceProp.Accuracy = 1e-12;
 DeepSpaceProp.MinStep = 0;
 DeepSpaceProp.MaxStep = 86400;
 
+Create CoordinateSystem SunMJ2000Eq;
+SunMJ2000Eq.Origin = Sun;
+SunMJ2000Eq.Axes = MJ2000Eq;
+
 Create ImpulsiveBurn TCM;
 TCM.CoordinateSystem = Local;
 TCM.Origin = Earth;
@@ -233,7 +237,14 @@ def main(outdir: str = "neo_gmat", sbdb: str = "data/neo/new_neos.json", run: bo
         rec = dict(asteroid=name, mode=sol["mode"], survey_cost_ms=sol["survey_cost_ms"], host_c3=round(sol["host_c3"], 3),
                    perigee_alt_km=round(sol["perigee_alt_km"], 1))
         if run:
-            rep = gmat.run_script(script, out / tag)
+            try:
+                rep = gmat.run_script(script, out / tag)
+            except Exception as e:
+                import traceback
+                (out / f"{tag}_error.txt").write_text(traceback.format_exc())
+                rec.update(error=repr(e)[:500]); summary.append(rec); print(rec, flush=True)
+                (out / "summary.json").write_text(json.dumps(summary, indent=1))
+                continue
             rows_ = gmat._parse(rep)
             (t0, a), (t1, b), _, (t3, d) = rows_[0], rows_[1], rows_[2], rows_[3]
             rec.update(gmat_host_c3=round(a[1], 3), gmat_flyby_alt_km=round(b[0], 1),
