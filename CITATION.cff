@@ -18,6 +18,13 @@ keywords:
   - reproducibility
 references:
   - type: article
+    title: "The Sarin Engine: an open, verification-gated pipeline for finding and independently checking spacecraft trajectory opportunities"
+    authors:
+      - family-names: Sarin
+        given-names: Taj
+    year: 2026
+    doi: 10.5281/zenodo.24715624
+  - type: article
     title: "Lunar Gravity Assist Access to High-Energy Mars Launch Opportunities, 2035 to 2041"
     authors:
       - family-names: Sarin

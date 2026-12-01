@@ -107,7 +107,7 @@ Taj Sarin directs the project; much of the code is written with Claude (Anthropi
 
 ## Citation
 
-See `CITATION.cff`. For the Sarin window results, cite [doi:10.5281/zenodo.24658263](https://doi.org/10.5281/zenodo.24658263).
+See `CITATION.cff`. For the software paper, cite [doi:10.5281/zenodo.24715624](https://doi.org/10.5281/zenodo.24715624). For the Sarin window results, cite [doi:10.5281/zenodo.24658263](https://doi.org/10.5281/zenodo.24658263).
 
 ## License
 
