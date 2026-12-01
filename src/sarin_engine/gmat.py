@@ -172,13 +172,30 @@ Report Results Sat.TDBGregorian Sat.Mars.Altitude Sat.Mars.RMAG Sat.MarsInertial
     return path
 
 
+_RUNNER = """
+import json, sys
+from gmat_run import Mission
+res = Mission.load(sys.argv[1]).run(working_dir=sys.argv[2], overwrite=True)
+print("SARIN_REPORT=" + json.dumps(str(res.report_paths["Results"])))
+"""
+
+
 def run_script(script: str | Path, working_dir: str | Path) -> Path:
-    """Run a GMAT script headless; return the path of its report file. Needs GMAT + gmat-run."""
-    from gmat_run import Mission  # optional dependency: pip install "sarin-engine[gmat]"
+    """Run a GMAT script headless; return the path of its report file. Needs GMAT + gmat-run.
+
+    Each script runs in a fresh Python process. In SPICE mode GMAT loads the planetary kernels when
+    a mission is built, and loading a second mission in the same process failed with
+    SPICE(FILEOPENFAILED); a clean process per script keeps every run identical to a single run."""
+    import subprocess
+    import sys
 
     Path(working_dir).mkdir(parents=True, exist_ok=True)
-    res = Mission.load(str(script)).run(working_dir=str(working_dir), overwrite=True)
-    return Path(res.report_paths["Results"])
+    p = subprocess.run([sys.executable, "-c", _RUNNER, str(script), str(working_dir)],
+                       capture_output=True, text=True)
+    lines = [ln for ln in p.stdout.splitlines() if ln.startswith("SARIN_REPORT=")]
+    if p.returncode != 0 or not lines:
+        raise RuntimeError(f"GMAT run failed for {script}:\n{p.stdout[-2000:]}\n{p.stderr[-2000:]}")
+    return Path(json.loads(lines[-1].split("=", 1)[1]))
 
 
 def _parse(report: str | Path) -> list[tuple[datetime, list[float]]]:
