@@ -1,0 +1,94 @@
+<style>
+.fnd{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;margin-top:16px}
+.fnd label{display:block;font-size:14px;color:var(--soft);margin:12px 0 6px}
+.fnd input[type=date],.fnd select{width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#0f1320;color:var(--ink);font:600 17px Inter,system-ui,sans-serif;padding:0 12px}
+.fnd input[type=range]{width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .btn{min-height:38px;font-size:13.5px;padding:0 11px}
+.chips .btn.on{border-color:var(--earth);color:#fff;background:rgba(75,155,255,.18)}
+.fval{font:800 22px Archivo,system-ui,sans-serif;color:var(--ink)}
+#fchart{width:100%;height:150px;display:block;margin-top:8px;cursor:crosshair}
+.fcount{font:800 26px Archivo,system-ui,sans-serif;margin:4px 0}
+.fcount b{color:var(--ok)}
+.ftab{max-height:520px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px}
+.ftab table th{position:sticky;top:0;background:var(--panel);text-align:left;padding:8px;font-size:13px;color:var(--soft)}
+.ftab table td{padding:8px;border-top:1px solid var(--line);font-size:14px;white-space:nowrap}
+.ftab a{color:var(--earth)}
+.fnote{font-size:13px;color:var(--soft);margin-top:8px}
+@media(max-width:900px){.fnd{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band sec" id="finder"><div class="wrap">
+  <span class="badge">Student tool · trust levels T1–T2</span>
+  <h2>Asteroid Finder: hitch a ride to a brand-new asteroid</h2>
+  <p class="lede">Rockets heading to the Moon often carry small "hitchhiker" satellites. Pick a launch day and how much fuel your little satellite carries. The Finder shows which recently discovered near-Earth asteroids it could fly past, using a swing past the Moon for free speed.</p>
+  <div class="fnd">
+    <div class="panel">
+      <label for="fdate">1. Moon launch day (when the rocket leaves Earth orbit for the Moon)</label>
+      <input type="date" id="fdate" min="2027-01-01" max="2031-12-31" value="2028-03-01">
+      <div class="chips" style="margin-top:8px" id="fpresets"></div>
+      <label for="fflex">2. How flexible is the day?</label>
+      <select id="fflex"><option value="0">Exactly that day</option><option value="3">Within 3 days</option><option value="7" selected>Within a week</option><option value="30">Within a month</option></select>
+      <label for="fbud">3. Your satellite's own push (speed change it can make)</label>
+      <div class="fval"><span id="fbudv">100</span> m/s</div>
+      <input type="range" id="fbud" min="10" max="500" step="10" value="100">
+      <div class="chips" id="fbudchips">
+        <button class="btn" type="button" data-b="30">Tiny · 30</button>
+        <button class="btn on" type="button" data-b="100">CubeSat · 100</button>
+        <button class="btn" type="button" data-b="300">Probe · 300</button>
+      </div>
+      <label for="fhost">4. Which way does the host rocket approach the Moon?</label>
+      <select id="fhost"><option value="typ" selected>Typical host (you don't choose)</option><option value="best">Best case (path suits you)</option></select>
+      <details class="explain"><summary>What do these numbers mean?</summary>
+        <ul>
+          <li><b>m/s</b> is the speed change your satellite can make with its own fuel. A shoebox-sized CubeSat with a small rocket can usually do 30 to 150 m/s. Bigger small probes can do a few hundred.</li>
+          <li>The big rocket does the hard part: it throws you toward the Moon. You only pay for steering your swing past the Moon so it flings you toward the asteroid.</li>
+          <li><b>Flyby speed</b> is how fast you zip past the asteroid. Slower means more time for photos.</li>
+          <li><b>Typical host</b> is the honest default: hitchhikers don't pick the rocket's path. <b>Best case</b> shows what's possible if the path happens to suit you.</li>
+          <li><b>Orbit certainty</b> runs 0 (very well known) to 5 (still loose). New asteroids need more telescope time before anyone flies there.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="panel">
+      <div class="fcount" id="fcount" role="status">Loading asteroid data…</div>
+      <div class="fnote">Below: how many new asteroids are reachable on each day from 2027 to 2031 with your fuel. Tap the chart to pick a day.</div>
+      <canvas id="fchart" aria-label="Number of reachable asteroids per launch day"></canvas>
+      <div class="ftab"><table><thead><tr><th>Asteroid</th><th>Size</th><th>Your push</th><th>Leave Earth</th><th>Reach it</th><th>Flyby speed</th><th>Orbit certainty</th><th>Trust</th></tr></thead><tbody id="frows"></tbody></table></div>
+      <p class="fnote" id="fmeta"></p>
+      <details class="explain"><summary>How sure is this? (read before you publish)</summary>
+        <ul>
+          <li>Trust level T2 for the most reachable asteroids (full model: asteroid paths include the pull of the planets and the Moon); T1 (quick survey) for the rest. The model uses one swing past the Moon, then a coast straight to the asteroid. It has not yet been reproduced in NASA's GMAT.</li>
+          <li>Real host rockets fix the direction they approach the Moon from, and launch dates slip. Treat every hit as a lead to check, not a mission plan.</li>
+          <li>Method check: the same model finds NASA's NEA Scout target, asteroid 2020 GE, reachable from an Artemis I-style Moon departure in November 2022 with an Earth-escape speed of 0.36 km/s, arriving early October 2023. NASA's planning papers give 0.34 to 0.38 km/s and a September to November 2023 encounter.</li>
+          <li>Asteroids discovered from December 2025 onward, with well-measured orbits (certainty 0 to 5), from NASA JPL's Small-Body Database. Planet and Moon positions: JPL DE421.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</div></section>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const PRE=[["Artemis IV (early 2028)","2028-03-01",30],["Artemis V (late 2028)","2028-11-01",30]];
+let D=null,day=0,flex=7,bud=100,counts=null,host='typ';
+const dv=o=>host=='typ'?o.y:o.d;
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const fmt=t=>{const d=new Date(Date.UTC(2027,0,1)+t*864e5);return d.toISOString().slice(0,10)};
+const idx=s=>Math.round((Date.parse(s+"T00:00:00Z")-Date.UTC(2027,0,1))/864e5);
+const size=H=>{if(H==null)return"?";const lo=1329/Math.sqrt(.25)*10**(-H/5)*1000,hi=1329/Math.sqrt(.05)*10**(-H/5)*1000;const f=x=>x>=1000?(x/1000).toFixed(1)+" km":Math.round(x)+" m";return f(lo)+"–"+f(hi)};
+function recount(){const n=D.n,c=new Uint16Array(n),q=Math.floor(bud/5);for(const o of D.o){const v=dv(o);for(let i=0;i<n;i++)if(v[i]<=q)c[i]++}counts=c;draw()}
+function draw(){const cv=$("fchart"),r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);const W=r.width,H=r.height-16,n=counts.length;let m=1;for(const v of counts)m=Math.max(m,v);g.fillStyle="#4b9bff";for(let i=0;i<n;i++){const h=counts[i]/m*(H-4);g.fillRect(i/n*W,H-h,Math.max(1,W/n),h)}g.fillStyle="rgba(255,90,54,.25)";g.fillRect((day-flex)/n*W,0,Math.max(2,(2*flex+1)/n*W),H);g.fillStyle="#ff5a36";g.fillRect(day/n*W-1,0,2,H);g.fillStyle="#a3abc0";g.font="11px Inter,sans-serif";for(let y=2027;y<=2031;y++){g.fillText(y,idx(y+"-01-01")/n*W+2,r.height-3)}}
+function list(){const q=Math.floor(bud/5),lo=Math.max(0,day-flex),hi=Math.min(D.n-1,day+flex),out=[];for(const o of D.o){const v=dv(o);let b=255,bi=-1;for(let i=lo;i<=hi;i++)if(v[i]<b){b=v[i];bi=i}if(b<=q)out.push([o,b,bi])}out.sort((a,b)=>a[1]-b[1]);$("fcount").innerHTML=`<b>${out.length}</b> new asteroid${out.length==1?"":"s"} within reach`;const rows=out.slice(0,60).map(([o,b,i])=>{const reach=i+4.5+3+o.t[i]*10;return`<tr><td><a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=${encodeURIComponent(o.p)}" target="_blank" rel="noopener">${o.p}</a></td><td>${size(o.H)}</td><td><b>${b*5}</b> m/s</td><td>${fmt(i)}</td><td>${fmt(Math.round(reach))}</td><td>${(o.a[i]/10).toFixed(1)} km/s</td><td>${o.c}</td><td>${o.L}</td></tr>`});$("frows").innerHTML=rows.join("")||`<tr><td colspan="8">None on these days. Try a bigger push, a more flexible day, or tap a tall bar on the chart.</td></tr>`;draw()}
+function setDay(s){day=Math.max(0,Math.min(D.n-1,idx(s)));$("fdate").value=fmt(day);list()}
+$("fpresets").innerHTML=PRE.map(p=>`<button class="btn" type="button" data-d="${p[1]}" data-f="${p[2]}">${p[0]}</button>`).join("");
+$("fpresets").onclick=e=>{const b=e.target.closest("button");if(!b||!D)return;flex=+b.dataset.f;$("fflex").value=String(flex);setDay(b.dataset.d)};
+$("fdate").onchange=e=>D&&setDay(e.target.value);
+$("fflex").onchange=e=>{flex=+e.target.value;D&&list()};
+$("fhost").onchange=e=>{host=e.target.value;if(D){recount();list()}};
+const setB=v=>{bud=v;$("fbud").value=v;$("fbudv").textContent=v;document.querySelectorAll("#fbudchips .btn").forEach(b=>b.classList.toggle("on",+b.dataset.b==v));if(D){recount();list()}};
+$("fbud").oninput=e=>setB(+e.target.value);
+$("fbudchips").onclick=e=>{const b=e.target.closest("button");if(b)setB(+b.dataset.b)};
+$("fchart").onclick=e=>{if(!D)return;const r=e.target.getBoundingClientRect();setDay(fmt(Math.round((e.clientX-r.left)/r.width*D.n)))};
+addEventListener("resize",()=>counts&&draw());
+fetch("finder.json").then(r=>r.json()).then(j=>{D={n:j.n,o:j.objs.map(o=>{const d=b64(o.d);return{p:o.p,H:o.H,c:o.c,L:o.L,d,y:o.y?b64(o.y):new Uint8Array(d.length).fill(255),t:b64(o.t),a:b64(o.a)}})};$("fmeta").textContent=`${j.checked} asteroids checked, discovered ${j.discovered}. Data computed ${j.computed}. Rows show the cheapest day for each asteroid in your range. ${j.n_t2} of the most reachable asteroids were re-run with full planetary pulls (trust T2).`;day=idx($("fdate").value);recount();list()}).catch(()=>{$("fcount").textContent="Couldn't load the asteroid data. Refresh to try again."});
+})();
+</script>

@@ -66,13 +66,17 @@ t = (ex / "template.html").read_text()
 anchor = '<section class="band sec" id="rockets">'
 assert anchor in t
 t = t.replace(anchor, (here / "lab.html").read_text() + "\n" + anchor, 1)
+anchor2 = '<section class="band sec" id="students">'
+assert anchor2 in t
+t = t.replace(anchor2, (here / "finder.html").read_text() + "\n" + anchor2, 1)
 old = '<a class="btn primary" href="https://codespaces.new/AstroTaj91/sarin-engine">Open the lab in one click</a>'
 assert old in t
-t = t.replace(old, '<a class="btn primary" href="#lab">Run a discovery right here</a> <a class="btn" href="https://codespaces.new/AstroTaj91/sarin-engine">Open the full lab</a>', 1)
+t = t.replace(old, '<a class="btn primary" href="#lab">Run a discovery right here</a> <a class="btn" href="#finder">Find an asteroid to visit</a> <a class="btn" href="https://codespaces.new/AstroTaj91/sarin-engine">Open the full lab</a>', 1)
 t = t.replace("<title>Sarin Window Explorer</title>", "<title>The Sarin Engine: discover Mars launch windows</title>", 1)
 t = t.replace("__TRAJ__", (ex / "traj.json").read_text()).replace("__CYCLE__", (ex / "cycle.json").read_text())
 (dist / "index.html").write_text(t)
 shutil.copy(here / "worker.js", dist / "worker.js")
+shutil.copy(root / "data" / "neo" / "finder.json", dist / "finder.json")
 if (here / "vercel.json").exists():
     shutil.copy(here / "vercel.json", dist / "vercel.json")
 print("built", dist, "| python files:", len(files), "| size MB:", round(sum(p.stat().st_size for p in dist.rglob('*') if p.is_file()) / 1e6, 1))
