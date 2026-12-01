@@ -1,0 +1,84 @@
+name: full-pipeline
+# Survey (T1) -> full-model optimisation (T2) -> independent check in NASA's open source GMAT (T3),
+# all on GitHub's runners. No install and no API keys needed.
+#
+# To run it on any window: fork the repo, open Actions -> full-pipeline -> Run workflow, type a window year.
+# On pull requests that touch the physics, it runs the published 2035 window end to end as a regression check.
+on:
+  workflow_dispatch:
+    inputs:
+      window:
+        description: "Mars window year (run `sarin windows` to list them), e.g. 2043"
+        required: true
+        default: "2043"
+  pull_request:
+    paths:
+      - "src/sarin_engine/**"
+      - ".github/workflows/full-pipeline.yml"
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      window: ${{ steps.w.outputs.window }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - id: w
+        env:
+          INPUT_WINDOW: ${{ github.event.inputs.window }}
+        run: |
+          W="${INPUT_WINDOW:-2035}"
+          if ! printf '%s' "$W" | grep -qE '^[0-9]{4}$'; then echo "Window must be a 4-digit year"; exit 1; fi
+          echo "window=$W" >> "$GITHUB_OUTPUT"
+      - name: Gate - NASA handbook baseline must pass
+        run: sarin baseline
+      - name: T1 survey
+        run: sarin survey ${{ steps.w.outputs.window }} --outdir runs
+      - name: T2 full model
+        run: sarin optimize ${{ steps.w.outputs.window }} --outdir runs
+      - name: Regression - 2035 must reproduce the published saving
+        if: github.event_name == 'pull_request'
+        run: |
+          python - <<'EOF'
+          import json
+          r = json.load(open("runs/optimize_2035.json"))
+          assert r["trust_level"] == "T2", r["t2_checks"]
+          assert abs(r["saving_ms"] - 108.3) < 1.0, r["saving_ms"]
+          print("2035 reproduced:", r["saving_ms"], "m/s")
+          EOF
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: runs
+          path: runs
+  gmat:
+    needs: optimize
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: ghcr.io/astro-tools/gmat:R2026a
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: runs
+          path: runs
+      - name: Install
+        run: pip install -e ".[dev,gmat]" || pip install --break-system-packages -e ".[dev,gmat]"
+      - name: T3 independent check in GMAT
+        run: sarin verify --from runs/optimize_${{ needs.optimize.outputs.window }}.json --outdir gmat_runs
+      - name: Result card
+        if: always()
+        run: sarin card ${{ needs.optimize.outputs.window }} --rundir runs --gmatdir gmat_runs | tee card.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-${{ needs.optimize.outputs.window }}
+          path: |
+            runs
+            gmat_runs
+            card.md

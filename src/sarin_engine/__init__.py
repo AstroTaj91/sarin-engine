@@ -3,4 +3,4 @@
 The physics layer (survey, full-model optimization, GMAT verification) needs no API keys.
 The optional agent layer uses keys the user supplies (see sarin_engine.config).
 """
-__version__ = "0.1.0"
+__version__ = "0.2.0"

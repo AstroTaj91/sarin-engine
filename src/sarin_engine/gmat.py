@@ -228,12 +228,34 @@ def check(sol: dict, report: str | Path) -> Check:
                  round(corr, 3), round(malt, 1), t3.isoformat(), gates)
 
 
-def verify(window: str, outdir: str | Path) -> Check:
-    sol = solutions()[window]
-    outdir = Path(outdir) / window
+REQUIRED_FIELDS = ("window", "tli_epoch_tdb", "state_eme2000_km_kms", "flyby_epoch_tdb", "mars_arrival_tdb",
+                   "flyby_altitude_km", "arrival_vinf_kms", "departure_dv_kms")
+
+
+def load_solution(path: str | Path) -> dict:
+    """Read a solution from `sarin optimize` output (optimize_<year>.json) or a bare solution JSON."""
+    d = json.loads(Path(path).read_text())
+    sol = d.get("solution_for_gmat", d)
+    missing = [k for k in REQUIRED_FIELDS if k not in sol]
+    if missing:
+        raise ValueError(f"{path} is not a Sarin Engine solution; missing {missing}")
+    if len(sol["state_eme2000_km_kms"]) != 6:
+        raise ValueError("state_eme2000_km_kms must have 6 numbers (x, y, z in km; vx, vy, vz in km/s)")
+    return sol
+
+
+def verify_solution(sol: dict, outdir: str | Path) -> Check:
+    """Independent check of any engine solution in GMAT (needs GMAT_ROOT and gmat-run)."""
+    w = str(sol["window"])
+    outdir = Path(outdir) / w
     outdir.mkdir(parents=True, exist_ok=True)
-    script = write_script(sol, outdir / f"sarin_{window}.script")
+    script = write_script(sol, outdir / f"sarin_{w}.script")
     report = run_script(script, outdir)
     c = check(sol, report)
     (outdir / "check.json").write_text(json.dumps({**asdict(c), "passed": c.passed}, indent=2))
     return c
+
+
+def verify(window: str, outdir: str | Path) -> Check:
+    """GMAT check of one of the published Sarin windows (2035, 2037, 2039, 2041)."""
+    return verify_solution(solutions()[window], outdir)
