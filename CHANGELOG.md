@@ -3,7 +3,7 @@
 ## 0.2.0 (December 2026)
 
 **New**
-- `sarin optimize <year>`: full-model optimisation (trust level T2) in one command. Chains the exact steps of the Sarin window paper (patched-conic seed, Nelder-Mead refinement, SLSQP on the flyby, SLSQP on the best direct launch in the same model) and runs seven T2 acceptance checks. Outputs JSON, no pickles.
+- `sarin optimize <year>`: full-model optimisation (trust level T2) in one command. Chains the exact steps of the Sarin window paper (patched-conic seed, Nelder-Mead refinement, SLSQP on the flyby, SLSQP on the best direct launch in the same model) and runs seven T2 acceptance checks. Optimiser convergence is judged in a machine-independent way: SLSQP's success flag, or a restart that cannot improve the result by more than 0.1 m/s. Outputs JSON, no pickles.
 - `sarin verify --from runs/optimize_<year>.json`: GMAT check of any optimised window, not only the four published ones.
 - `sarin card <year>`: plain-language result card. The trust level (T1, T2, T3) is decided from saved files; T3 requires that GMAT checked the exact optimised trajectory.
 - `sarin publish-kit <year> --author ...`: write-up, Zenodo metadata, copies of all outputs and SHA-256 checksums, so anyone can publish a result under their own name.

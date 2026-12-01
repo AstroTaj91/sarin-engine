@@ -29,7 +29,7 @@ def _fake_optimize(path, window="2035", t2_ok=True):
                    "total_dv_ms": 3678.8, "c3": 10.4, "arrival_vinf_kms": 2.70, "inclination_deg": 30.4,
                    "residual_ms": 0.0},
         "saving_ms": 108.3, "c3_reduction_pct": 13.0,
-        "t2_checks": {"flyby_optimiser_converged": t2_ok, "inclination_ok": True},
+        "t2_checks": {"flyby_optimum_found": t2_ok, "inclination_ok": True},
         "solution_for_gmat": sol,
     }
     path.write_text(json.dumps(r))
@@ -83,3 +83,12 @@ def test_card_and_kit(tmp_path):
     assert meta["creators"][0]["name"] == "Ada Lovelace" and meta["license"] == "cc-by-4.0"
     sums = json.loads((d / "data" / "SHA256SUMS.json").read_text())
     assert "optimize_2035.json" in sums and "w421_2035.npz" in sums
+
+
+def test_stationary_point_accepted_when_flag_is_false():
+    from types import SimpleNamespace
+    from sarin_engine.optimize import _converged
+    res = SimpleNamespace(success=False, message="Positive directional derivative for linesearch")
+    assert _converged(res, J_restart=3.57050, J=3.57052, label="flyby")["ok"]       # restart gains 0.02 m/s
+    assert not _converged(res, J_restart=3.5600, J=3.5705, label="flyby")["ok"]     # restart gains 10.5 m/s
+    assert _converged(SimpleNamespace(success=True, message="ok"), 3.57, 3.57, "direct")["ok"]

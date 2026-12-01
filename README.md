@@ -35,7 +35,7 @@ No install at all? Fork this repository, open **Actions → full-pipeline → Ru
 | Level | Means | How you get it |
 |---|---|---|
 | **T1** | Fast patched-conic survey. A lead, not a result. | `sarin survey` |
-| **T2** | Full-model optimisation of both the flyby and the best direct launch, with every T2 check passing (optimisers converged, 200 km parking orbit, flyby ≥ 100 km, inclination ≥ 28.5°, residual < 1 m/s). | `sarin optimize` |
+| **T2** | Full-model optimisation of both the flyby and the best direct launch, with every T2 check passing (optimum found: SLSQP converged, or a restart cannot improve it by more than 0.1 m/s; 200 km parking orbit, flyby ≥ 100 km, inclination ≥ 28.5°, residual < 1 m/s). | `sarin optimize` |
 | **T3** | T2, plus every GMAT gate passing on that exact trajectory. Independently checked. | `sarin verify --from ...` |
 
 The trust level on a result card is decided by the engine from the saved files, never typed by hand.

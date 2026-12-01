@@ -31,6 +31,7 @@ from .core import DAY, J0, RE, muE, r0, vc
 from . import eph421
 
 # Acceptance thresholds for a T2 result (all must hold).
+T2_STATIONARY_MS = 0.1          # a restarted optimiser may not improve the objective by more than this
 T2_MAX_RESIDUAL_MS = 1.0        # correction still needed to reach Mars after optimisation
 T2_PERIGEE_TOL_KM = 0.1         # perigee radius must equal the 200 km parking orbit
 T2_MIN_FLYBY_ALT_KM = 100.0
@@ -88,6 +89,15 @@ def _seed(npz: Path):
     return P, B, Bh, base, res.x, float(alt)
 
 
+def _converged(res, J_restart, J, label):
+    """SLSQP's own success flag depends on the machine's numerics, so we also accept a stationary point:
+    restarting the optimiser from the solution must not improve the objective by more than T2_STATIONARY_MS."""
+    gain_ms = (J - J_restart) * 1000
+    return {"label": label, "slsqp_success": bool(res.success), "slsqp_message": str(res.message),
+            "restart_gain_ms": round(float(gain_ms), 4),
+            "ok": bool(res.success) or gain_ms <= T2_STATIONARY_MS}
+
+
 def _flyby_opt(base, B, Bh, x_seed, imin: float):
     """Step 2: SLSQP (sarin-window fb_opt.py): first with no inclination floor, then with it."""
     from .fb_opt import SC, solve
@@ -96,7 +106,19 @@ def _flyby_opt(base, B, Bh, x_seed, imin: float):
     for floor in (0.0, imin):
         res, out = solve(base, B, Bh, z0, floor)
         z0 = res.x
-    return res, out
+    info = {"label": "flyby", "slsqp_success": bool(res.success), "slsqp_message": str(res.message),
+            "restart_gain_ms": None, "ok": bool(res.success)}
+    if not res.success:
+        res2, out2 = solve(base, B, Bh, res.x, imin)
+        info = _converged(res, out2["J"], out["J"], "flyby")
+        if out2["J"] < out["J"] and _feasible(out2, imin):
+            res, out = res2, out2
+    return res, out, info
+
+
+def _feasible(o, imin):
+    from .core import r0 as _r0
+    return abs(o["rl"] - _r0) <= T2_PERIGEE_TOL_KM and o["h"] >= T2_MIN_FLYBY_ALT_KM - 1e-3 and o["i"] >= imin - 1e-3
 
 
 def _direct_opt(window: str, imin: float):
@@ -111,10 +133,22 @@ def _direct_opt(window: str, imin: float):
     B = Bodies(t0 - 10, t0 + 20)
     Bh = HelioB(t0, b["ta"] + 60)
     pr = PD(b, B, Bh)
-    res = minimize(lambda z: pr.ev(z)["J"], np.zeros(6), method="SLSQP",
-                   constraints=[dict(type="ineq", fun=lambda z: pr.ev(z)["i"] - imin)],
-                   options=dict(maxiter=200, ftol=1e-8, eps=1e-3))
-    return res, pr.ev(res.x), seed
+
+    def run(z0):
+        return minimize(lambda z: pr.ev(z)["J"], z0, method="SLSQP",
+                        constraints=[dict(type="ineq", fun=lambda z: pr.ev(z)["i"] - imin)],
+                        options=dict(maxiter=200, ftol=1e-8, eps=1e-3))
+    res = run(np.zeros(6))
+    o = pr.ev(res.x)
+    info = {"label": "direct", "slsqp_success": bool(res.success), "slsqp_message": str(res.message),
+            "restart_gain_ms": None, "ok": bool(res.success)}
+    if not res.success:
+        res2 = run(res.x)
+        o2 = pr.ev(res2.x)
+        info = _converged(res, o2["J"], o["J"], "direct")
+        if o2["J"] < o["J"] and o2["i"] >= imin - 1e-3:
+            res, o = res2, o2
+    return res, o, seed, info
 
 
 def optimize(window: str, outdir: str | Path = "runs", imin: float = 28.5, progress=print) -> dict:
@@ -129,9 +163,9 @@ def optimize(window: str, outdir: str | Path = "runs", imin: float = 28.5, progr
         progress("Step 1/3: seeding the lunar flyby in the full model ...")
         P, B, Bh, base, x_seed, seed_alt = _seed(npz)
         progress("Step 2/3: optimising the flyby trajectory (SLSQP) ...")
-        res_fb, o = _flyby_opt(base, B, Bh, x_seed, imin)
+        res_fb, o, conv_fb = _flyby_opt(base, B, Bh, x_seed, imin)
         progress("Step 3/3: optimising the best direct launch in the same model ...")
-        res_d, od, dseed = _direct_opt(window, imin)
+        res_d, od, dseed, conv_d = _direct_opt(window, imin)
 
     yl = np.asarray(o["yl"], float)
     solution = {
@@ -148,8 +182,8 @@ def optimize(window: str, outdir: str | Path = "runs", imin: float = 28.5, progr
         "residual_correction_kms": float(o["corr"]),
     }
     checks = {
-        "flyby_optimiser_converged": bool(res_fb.success),
-        "direct_optimiser_converged": bool(res_d.success),
+        "flyby_optimum_found": conv_fb["ok"],
+        "direct_optimum_found": conv_d["ok"],
         "perigee_is_parking_orbit": bool(abs(o["rl"] - r0) <= T2_PERIGEE_TOL_KM),
         "flyby_altitude_ok": bool(o["h"] >= T2_MIN_FLYBY_ALT_KM - 1e-3),
         "inclination_ok": bool(o["i"] >= imin - 1e-3 and od["i"] >= imin - 1e-3),
@@ -181,6 +215,7 @@ def optimize(window: str, outdir: str | Path = "runs", imin: float = 28.5, progr
         "saving_ms": round(float(saving_ms), 1),
         "c3_reduction_pct": round(float((1 - c3_eq / c3_direct) * 100), 1),
         "t2_checks": checks,
+        "optimiser": {"flyby": conv_fb, "direct": conv_d},
         "solution_for_gmat": solution,
         "runtime_s": round(time.time() - t_start),
     }

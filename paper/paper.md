@@ -32,7 +32,7 @@ Finding a new trajectory opportunity is within reach of anyone with a laptop. Sh
 The Sarin Engine is built around that problem. It does not claim that its own numbers are right; it makes them pass gates that do not depend on it:
 
 1. a baseline gate against a published NASA handbook (direct-launch C3 within 0.15 km²/s²);
-2. seven T2 checks on every optimised trajectory (both optimisers converged, perigee on the 200 km parking orbit, flyby altitude at least 100 km, inclination at least 28.5°, residual correction under 1 m/s for both the flyby and the direct case);
+2. seven T2 checks on every optimised trajectory (an optimum is found for both the flyby and the direct case, meaning the optimiser converged or a restart from its solution cannot improve it by more than 0.1 m/s; perigee on the 200 km parking orbit, flyby altitude at least 100 km, inclination at least 28.5°, residual correction under 1 m/s for both the flyby and the direct case);
 3. five GMAT gates on the same trajectory (departure burn within 1 m/s, lunar flyby time within 1 s, flyby altitude within 1 km, GMAT correction burn to reach Mars under 10 m/s, Mars arrival altitude 200 to 400 km after B-plane targeting).
 
 The intended users are students, educators and independent researchers who want to ask real questions about launch windows and gravity assists, and professionals who want a quick, reproducible second opinion on a lunar-assist opportunity.
