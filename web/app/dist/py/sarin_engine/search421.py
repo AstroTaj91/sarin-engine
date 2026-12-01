@@ -1,8 +1,8 @@
 from .lunar import *
-from . import eph421
-from .eph421 import Eph421
+from . import ephem
+from .ephem import Ephem
 import sys, time
-E=Eph421()
+E=Ephem()
 RPF=RM+100.0
 WIN2={'2028':('2028-10-15','2029-01-27'),'2031':('2030-11-18','2031-03-08'),'2033':('2033-01-18','2033-07-29'),'2035':('2035-05-04','2035-08-28')}
 def tday(s): return (Time(s,scale='tdb')-J0).jd
@@ -23,7 +23,7 @@ def run(wname, progress=None):
         raise SystemExit(f'Unknown window {wname}. Known: {sorted(OPT)}')
     c=tday(OPT[wname]); t0=c-75; t1=c+75
     TF=np.arange(t0,t1,0.25)
-    rM,vM=eph421.moon_geo(TF)
+    rM,vM=ephem.moon_geo(TF)
     K=len(C3L); best=np.full((len(TF),K),np.inf); best180=np.full((len(TF),K),np.inf)
     info={}
     tau=np.zeros((len(TF),K))

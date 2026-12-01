@@ -6,7 +6,7 @@ This chains the exact steps used for the Sarin window paper (sarin-window repo: 
 fb_opt.py, fd_opt.py) so anyone can take a survey lead to a full-model result:
 
 1. Seed: rebuild the best patched-conic lunar flyby from the survey grid and refine it with a
-   Nelder-Mead pass in the Sun-Earth-Moon point-mass model (DE421).
+   Nelder-Mead pass in the Sun-Earth-Moon point-mass model (JPL DE442 via SPICE by default).
 2. Optimise the flyby trajectory with SLSQP: perigee radius = 200 km parking orbit, lunar
    flyby altitude >= 100 km, parking-orbit inclination >= 28.5 deg (Cape Canaveral).
 3. Optimise the best direct launch in the SAME model and constraints.
@@ -28,7 +28,7 @@ import astropy.units as u
 from scipy.optimize import minimize
 
 from .core import DAY, J0, RE, muE, r0, vc
-from . import eph421
+from . import ephem
 
 # Acceptance thresholds for a T2 result (all must hold).
 T2_STATIONARY_MS = 0.1          # a restarted optimiser may not improve the objective by more than this
@@ -71,7 +71,7 @@ def _survey_file(window: str, outdir: Path, progress) -> Path:
 
 def _seed(npz: Path):
     """Step 1: patched-conic seed and Nelder-Mead refinement (sarin-window fb_run.py)."""
-    from .fb import (Bodies, HelioB, eph421 as _e, objective, patched_init,
+    from .fb import (Bodies, HelioB, ephem as _e, objective, patched_init,
                      peri_state_from_patched)
     P = patched_init(str(npz))
     B = Bodies(P["t0"] - 10, P["t0"] + 20)
@@ -205,7 +205,7 @@ def optimize(window: str, outdir: str | Path = "runs", imin: float = 28.5, progr
     result = {
         "window": window,
         "trust_level": "T2" if all(checks.values()) else "T1",
-        "model": "Sun, Earth, Moon, Mars point masses; JPL DE421; impulsive burn from a 200 km circular parking orbit",
+        "model": f"Sun, Earth, Moon, Mars point masses; {ephem.LABEL}; impulsive burn from a 200 km circular parking orbit",
         "constraints": {"parking_orbit_alt_km": 200.0, "min_flyby_alt_km": T2_MIN_FLYBY_ALT_KM, "min_inclination_deg": imin},
         "moon": {
             "launch_date": _date(o["tl"]), "flyby_date": _date(o["tf"]), "arrival_date": _date(o["ta"]),

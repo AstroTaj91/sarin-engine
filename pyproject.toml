@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sarin-engine"
-version = "0.2.0"
+version = "0.3.0"
 description = "Find, verify and report under-studied spacecraft trajectory opportunities. Bring your own keys."
 readme = "README.md"
 license = {text = "MIT"}
@@ -15,7 +15,7 @@ dependencies = ["numpy>=1.26", "scipy>=1.11", "astropy>=6.0", "jplephem>=2.21", 
 [project.optional-dependencies]
 gmat = ["gmat-run>=0.6"]
 agents = ["anthropic>=0.40"]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "spiceypy>=6"]
 
 [project.scripts]
 sarin = "sarin_engine.cli:main"
@@ -28,7 +28,7 @@ Homepage = "https://github.com/AstroTaj91/sarin-engine"
 where = ["src"]
 
 [tool.setuptools.package-data]
-sarin_engine = ["data/*.json"]
+sarin_engine = ["data/*.json", "data/kernels/*.bsp", "data/kernels/*.json"]
 
 [tool.pytest.ini_options]
 markers = [

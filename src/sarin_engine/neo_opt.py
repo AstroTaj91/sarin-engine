@@ -6,7 +6,7 @@ own push by tens to hundreds of m/s once flown in GMAT. Here each path is re-sol
 - the host releases the satellite on its trans-lunar path (state from neo_t3.build, C3 about -1.9);
 - one day later the satellite makes one burn (3 components), which re-aims its lunar flyby;
 - the path is integrated heliocentrically with the Sun, Earth, Moon, Venus, Mars, Jupiter and Saturn
-  (JPL DE421) to the encounter date T, where it must reach the asteroid (n-body asteroid path);
+  (JPL DE442 via SPICE) to the encounter date T, where it must reach the asteroid (n-body asteroid path);
 - for each launch day near the survey's choice, the burn is solved by damped Newton iteration, and T is
   scanned to find the smallest burn.
 The best solution is then handed to GMAT (neo_t3.write_script) as the starting guess, so GMAT checks it
@@ -21,7 +21,7 @@ import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.interpolate import CubicSpline
 
-from . import eph421, neo, neo_t3
+from . import ephem, neo, neo_t3
 from .core import DAY, J0, RM, muE, muM, muS
 from .search421 import tday
 
@@ -35,12 +35,12 @@ class Field:
     def __init__(self, t0, t1):
         tf = np.arange(t0 - 1, t1 + 1, 1 / 48)
         tc = np.arange(t0 - 1, t1 + 1, 0.5)
-        ps_f = eph421.sun_bary(tf)[0]
-        pe = eph421.earth_helio(tf)[0]
-        self.sp = {"earth": CubicSpline(tf, pe), "moon": CubicSpline(tf, pe + eph421.moon_geo(tf)[0])}
-        ps_c = eph421.sun_bary(tc)[0]
+        ps_f = ephem.sun_bary(tf)[0]
+        pe = ephem.earth_helio(tf)[0]
+        self.sp = {"earth": CubicSpline(tf, pe), "moon": CubicSpline(tf, pe + ephem.moon_geo(tf)[0])}
+        ps_c = ephem.sun_bary(tc)[0]
         for k in ("venus", "mars", "jupiter", "saturn"):
-            self.sp[k] = CubicSpline(tc, eph421._pv(k, tc)[0] - ps_c)
+            self.sp[k] = CubicSpline(tc, ephem._pv(k, tc)[0] - ps_c)
 
     def rhs(self, t, y):
         td = t / DAY
@@ -56,7 +56,7 @@ class Field:
 def helio_start(sol):
     """Heliocentric state at the host's TLI from the geocentric GMAT start state."""
     t = sol["tli_epoch_jd_tdb"] - J0.jd
-    pe, ve = eph421.earth_helio(np.array([t]))
+    pe, ve = ephem.earth_helio(np.array([t]))
     y = np.array(sol["state_eme2000_km_kms"])
     return t, np.concatenate([y[:3] + pe[0], y[3:] + ve[0]])
 

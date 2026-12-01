@@ -8,7 +8,7 @@ import numpy as np
 from astropy.time import Time
 
 from .core import DAY, J0, lambert
-from .eph421 import Eph421
+from .ephem import Ephem
 
 _E = None
 
@@ -16,7 +16,7 @@ _E = None
 def _eph():
     global _E
     if _E is None:
-        _E = Eph421()
+        _E = Ephem()
     return _E
 
 

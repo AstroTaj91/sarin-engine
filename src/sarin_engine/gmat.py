@@ -14,7 +14,10 @@ from datetime import datetime
 from importlib import resources
 from pathlib import Path
 
+from . import ephem
+
 MU_MARS = 42828.37
+R_MOON_ENGINE = 1737.4  # km, same as core.RM
 R_MARS = 3389.5
 
 # Fixed gates (design doc, Section 3.4)
@@ -51,7 +54,7 @@ def write_script(sol: dict, path: str | Path, target_alt_km: float = 300.0, repo
 % Starts from the state just after the departure burn, coasts to lunar periapsis, applies one
 % correction burn 3 days after the flyby and targets a Mars B-plane radius of {B:.0f} km
 % (periapsis about {target_alt_km:.0f} km at v_inf {sol['arrival_vinf_kms']:.2f} km/s).
-SolarSystem.EphemerisSource = 'DE421';
+{ephem.gmat_solar_system()}
 
 Create Spacecraft Sat;
 Sat.DateFormat = TDBGregorian;
@@ -169,13 +172,66 @@ Report Results Sat.TDBGregorian Sat.Mars.Altitude Sat.Mars.RMAG Sat.MarsInertial
     return path
 
 
-def run_script(script: str | Path, working_dir: str | Path) -> Path:
-    """Run a GMAT script headless; return the path of its report file. Needs GMAT + gmat-run."""
-    from gmat_run import Mission  # optional dependency: pip install "sarin-engine[gmat]"
+_RUNNER = """
+import json, sys
+from gmat_run import Mission
+res = Mission.load(sys.argv[1]).run(working_dir=sys.argv[2], overwrite=True)
+print("SARIN_REPORT=" + json.dumps(str(res.report_paths["Results"])))
+"""
 
-    Path(working_dir).mkdir(parents=True, exist_ok=True)
-    res = Mission.load(str(script)).run(working_dir=str(working_dir), overwrite=True)
-    return Path(res.report_paths["Results"])
+
+def _spice_error_file() -> Path | None:
+    """Where GMAT tells NASA's SPICE library to write its error log: OUTPUT_PATH/GMATSpiceKernelError.txt."""
+    import os
+    root = os.environ.get("GMAT_ROOT")
+    if not root:
+        return None
+    bin_dir = Path(root) / "bin"
+    out = None
+    for name in ("api_startup_file.txt", "gmat_startup_file.txt"):
+        f = bin_dir / name
+        if f.is_file():
+            for line in f.read_text(errors="ignore").splitlines():
+                s = line.split("#", 1)[0].strip()
+                if s.startswith("OUTPUT_PATH") and "=" in s:
+                    out = s.split("=", 1)[1].strip()
+                    break
+        if out:
+            break
+    p = Path(out or "../output/")
+    if not p.is_absolute():
+        p = (bin_dir / p).resolve()
+    return p / "GMATSpiceKernelError.txt"
+
+
+def _move(src: Path | None, dst: Path) -> None:
+    import shutil
+    if src is not None and src.is_file():
+        shutil.move(str(src), str(dst))
+
+
+def run_script(script: str | Path, working_dir: str | Path) -> Path:
+    """Run a GMAT script headless; return the path of its report file. Needs GMAT + gmat-run.
+
+    In SPICE mode GMAT checks each planet's data at the start of the kernel's coverage, lands a hair
+    before it, and SPICE logs a harmless SPKINSUFFDATA warning to OUTPUT_PATH/GMATSpiceKernelError.txt.
+    The first run creates that file; on any later run SPICE cannot reopen it and aborts the process
+    after the mission has finished. So the file is moved into each run's folder (before the run, if an
+    earlier tool left one, and after it), and each script runs in its own process."""
+    import subprocess
+    import sys
+
+    working_dir = Path(working_dir)
+    working_dir.mkdir(parents=True, exist_ok=True)
+    err = _spice_error_file()
+    _move(err, working_dir / "GMATSpiceKernelError.left_by_earlier_run.txt")
+    p = subprocess.run([sys.executable, "-c", _RUNNER, str(script), str(working_dir)],
+                       capture_output=True, text=True)
+    _move(err, working_dir / "GMATSpiceKernelError.txt")
+    lines = [ln for ln in p.stdout.splitlines() if ln.startswith("SARIN_REPORT=")]
+    if p.returncode != 0 or not lines:
+        raise RuntimeError(f"GMAT run failed for {script}:\n--- stdout (start) ---\n{p.stdout[:3000]}\n--- stdout (end) ---\n{p.stdout[-1500:]}\n--- stderr ---\n{p.stderr[-3000:]}")
+    return Path(json.loads(lines[-1].split("=", 1)[1]))
 
 
 def _parse(report: str | Path) -> list[tuple[datetime, list[float]]]:
@@ -215,7 +271,10 @@ def check(sol: dict, report: str | Path) -> Check:
     dv_g = a[2]
     dv_e = sol["departure_dv_kms"] * 1000
     dt = (t1 - datetime.fromisoformat(sol["flyby_epoch_tdb"])).total_seconds()
-    alt_g, alt_e = b[0], sol["flyby_altitude_km"]
+    # Compare flyby distance from the Moon's centre, expressed as altitude with the engine's lunar radius.
+    # GMAT's own Luna.Altitude uses a 1738.2 km radius, the engine 1737.4 km (IAU mean radius), which
+    # would add a constant 0.8 km to every comparison without any difference in the trajectory.
+    alt_g, alt_e = b[1] - R_MOON_ENGINE, sol["flyby_altitude_km"]
     corr, malt = d[3], d[0]
     gates = {
         "departure_dv": abs(dv_g - dv_e) <= TOL_DEPARTURE_DV_MS,

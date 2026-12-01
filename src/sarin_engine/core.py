@@ -7,7 +7,17 @@ RE=6378.137; RM=1737.4; RMa=3389.5; r0=RE+200.0; vc=np.sqrt(muE/r0)
 EPS=np.radians(23.4392911); ECL_N=np.array([0,-np.sin(EPS),np.cos(EPS)])
 DAY=86400.0
 J0=Time('2028-01-01T00:00:00',scale='tdb')
+from . import ephem as _ephem
 def _pv(body,jd):
+    """Barycentric position (km) and velocity (km/s) of sun/earth/mars/moon at TDB Julian dates.
+    JPL DE442 via SPICE by default; astropy's built-in analytic model in legacy mode
+    (SARIN_EPHEMERIS=de421), which is what the published T1 survey grids used."""
+    if not _ephem.LEGACY:
+        t=np.asarray(jd,float)-_ephem.J0JD
+        if body=='moon':
+            pe,ve=_ephem.earth_bary(t); pm,vm=_ephem.moon_geo(t)
+            return pe+pm, ve+vm
+        return _ephem._pv(body,t)
     t=Time(jd,format='jd',scale='tdb')
     with solar_system_ephemeris.set('builtin'):
         p,v=get_body_barycentric_posvel(body,t)

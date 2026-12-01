@@ -1,7 +1,7 @@
 from .fullmodel import *
 def peri_state_from_patched(P,B):
     """lunar periapsis state (geocentric) from patched-conic geometry"""
-    tf=P['tf']; rM,vM=eph421.moon_geo(tf); rM,vM=rM[0],vM[0]
+    tf=P['tf']; rM,vM=ephem.moon_geo(tf); rM,vM=rM[0],vM[0]
     rn=np.linalg.norm(rM)
     vp=np.sqrt(P['c3']+2*muE/r0); vt=r0*vp/rn; vtot=np.sqrt(P['c3']+2*muE/rn); vr=np.sqrt(vtot**2-vt**2)
     # incoming velocity at moon from LEO state direction: recompute with the stored plane
@@ -24,7 +24,7 @@ def unpack(x,base):
     tp,pr,pv,ta0=base['tp'],base['pr'],base['pv'],base['ta']
     # x: dt(days), rotation of periapsis rel position (2 small angles), d_alt(km/1000), velocity rotation about rel pos (1), dv speed (km/s*0.01), dta(days)
     dt,a1,a2,dalt,g,dv,dta=x
-    t=tp+dt; rM,vM=eph421.moon_geo(t); rM,vM=rM[0],vM[0]
+    t=tp+dt; rM,vM=ephem.moon_geo(t); rM,vM=rM[0],vM[0]
     rel=pr-base['rM']; rr=np.linalg.norm(rel); u=rel/rr
     e1=np.cross(u,[0,0,1.0]); e1/=np.linalg.norm(e1); e2=np.cross(u,e1)
     u2=u+a1*e1+a2*e2; u2/=np.linalg.norm(u2)
@@ -54,13 +54,13 @@ def forward(t,r,v,B,Bh,ta,t_exit=4.5,t_helio=40.0):
     return np.linalg.norm(V1[0]-yh2[3:]), float(np.linalg.norm(V2[0]-vm[0])), float(C3)
 def objective(x,base,B,Bh,out=None):
     t,r,v,ta=unpack(x,base)
-    if np.linalg.norm(r-eph421.moon_geo(t)[0][0])<RM+50: return 50.0
+    if np.linalg.norm(r-ephem.moon_geo(t)[0][0])<RM+50: return 50.0
     pb=perigee_back(t,r,v,B)
     if pb is None: return 50.0
     tl,yl=pb; rl=np.linalg.norm(yl[:3]); vl=np.linalg.norm(yl[3:])
     dvl=vl-np.sqrt(muE/rl); pen=((rl-r0)/200.0)**2
     corr,varr,C3=forward(t,r,v,B,Bh,ta)
     J=dvl+corr+pen
-    if out is not None: out.update(t_launch=tl,leo_alt=rl-RE,dv_leo=dvl,corr=corr,vinf_arr=varr,C3_exit=C3,flyby_alt=np.linalg.norm(r-eph421.moon_geo(t)[0][0])-RM,t_flyby=t,ta=ta,
+    if out is not None: out.update(t_launch=tl,leo_alt=rl-RE,dv_leo=dvl,corr=corr,vinf_arr=varr,C3_exit=C3,flyby_alt=np.linalg.norm(r-ephem.moon_geo(t)[0][0])-RM,t_flyby=t,ta=ta,
                                    incl=np.degrees(np.arccos(np.cross(yl[:3],yl[3:])[2]/np.linalg.norm(np.cross(yl[:3],yl[3:])))),r_leo=yl[:3],v_leo=yl[3:])
     return J

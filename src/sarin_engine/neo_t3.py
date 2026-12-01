@@ -6,7 +6,7 @@ trajectory and fly it in NASA's open source GMAT.
 2. Build the lunar periapsis state of an unpowered flyby that turns the incoming path toward the
    asteroid, then integrate backwards with the Sun's and Moon's pull to the host's trans-lunar
    injection (TLI) point near Earth. The host is checked: its C3 must stay near -1.9 km^2/s^2.
-3. GMAT starts from that TLI state, flies through the lunar flyby with full DE421 gravity, and
+3. GMAT starts from that TLI state, flies through the lunar flyby with full planetary gravity from the same SPICE kernel as the engine, and
    targets one correction burn 3 days after the flyby so the spacecraft reaches the asteroid's
    position (from the n-body asteroid path) on the encounter date. The size of that burn is the
    small satellite's own push in GMAT; we compare it with the survey's number.
@@ -25,7 +25,7 @@ from .fullmodel import Bodies
 from .lunar import vel_for_asym
 from .search421 import tday
 E = neo.E
-from . import eph421
+from . import ephem
 
 MJD_GMAT0 = 2430000.0  # GMAT ModJulian = JD - 2430000.0
 
@@ -113,8 +113,9 @@ def write_script(sol: dict, path: str | Path, report_name: str = "results.txt", 
     tli_mjd = sol["tli_epoch_jd_tdb"] - MJD_GMAT0
     enc_mjd = sol["encounter_epoch_jd_tdb"] - MJD_GMAT0
     text = f"""% Sarin Engine lunar-rideshare check: {sol['asteroid']} ({sol['mode']} host). Generated; do not edit by hand.
-% Starts at the host's trans-lunar injection and flies the lunar flyby and cruise in full DE421 gravity.
-SolarSystem.EphemerisSource = 'DE421';
+% Starts at the host's trans-lunar injection and flies the lunar flyby and cruise in full planetary gravity
+% ({ephem.LABEL}).
+{ephem.gmat_solar_system()}
 
 Create Spacecraft Sat;
 Sat.DateFormat = TDBModJulian;

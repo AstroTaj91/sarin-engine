@@ -4,7 +4,7 @@ A static site. The fast survey runs in the visitor's browser (Pyodide); nothing 
 
 Build:
 
-    pip install -e ../..            # engine + de421 + jplephem
+    pip install -e ../..            # engine + its DE442 SPICE kernel + jplephem
     ./fetch_pyodide.sh              # Pyodide into dist/pyodide
     python build.py                 # everything else into dist/
 
