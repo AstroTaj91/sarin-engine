@@ -2,7 +2,7 @@
 
 **Find, verify and report under-studied spacecraft trajectory opportunities.** Open source. Bring your own keys.
 
-The Sarin Engine grew out of the *Sarin window* study (lunar gravity assist access to the 2035 to 2041 Mars launch windows, [doi:10.5281/zenodo.24658264](https://doi.org/10.5281/zenodo.24658264)). It turns that one manual study into a repeatable pipeline. Every candidate trajectory must pass a series of gates before it is reported:
+The Sarin Engine grew out of the *Sarin window* study (lunar gravity assist access to the 2035 to 2041 Mars launch windows, [doi:10.5281/zenodo.24658263](https://doi.org/10.5281/zenodo.24658263)). It turns that one manual study into a repeatable pipeline. Every candidate trajectory must pass a series of gates before it is reported:
 
 1. Generate candidate ideas (mission, technique, launch window)
 2. Novelty check against the literature
@@ -13,7 +13,32 @@ The Sarin Engine grew out of the *Sarin window* study (lunar gravity assist acce
 7. Human expert review
 8. Publish code, data and DOI
 
-> **Status: Phase 0 (foundations).** Stages 3 to 5 exist for Earth–Moon–Mars departures and are tested. The agent stages (1, 2, 6) are in development. See the [design and publication plan](https://claude.ai/artifact/BuiSbTVatm2EUXy2Jga8Ce).
+> **Status: v0.2.0.** Stages 3 to 5 and 8 run end to end for Earth–Moon–Mars departures in any of ten Mars windows (2026 to 2046): one command each for the survey, the full model and the GMAT check, plus a publish kit. The agent stages (1, 2, 6) are in development. Targets other than Mars (for example near-Earth asteroids) are planned.
+
+## Quick start: from a question to a checked result
+
+```bash
+pip install "sarin-engine[gmat] @ git+https://github.com/AstroTaj91/sarin-engine"
+sarin baseline                      # 1. prove the engine: must match NASA's handbook (PASS)
+sarin windows                       # 2. pick a window; "open" ones have no published Moon-flyby result here
+sarin survey 2043                   # 3. fast survey, trust level T1 (about 20 s)
+sarin optimize 2043                 # 4. full model, flyby and direct, trust level T2 (tens of minutes)
+sarin verify --from runs/optimize_2043.json   # 5. independent check in NASA's open source GMAT, T3
+sarin card 2043                     # 6. plain-language result card
+sarin publish-kit 2043 --author "Your Name" --affiliation "Your School"   # 7. write-up + Zenodo metadata
+```
+
+No install at all? Fork this repository, open **Actions → full-pipeline → Run workflow**, type a window year, and GitHub runs steps 1 to 6 (including GMAT) and gives you the results to download.
+
+## Trust levels
+
+| Level | Means | How you get it |
+|---|---|---|
+| **T1** | Fast patched-conic survey. A lead, not a result. | `sarin survey` |
+| **T2** | Full-model optimisation of both the flyby and the best direct launch, with every T2 check passing (optimum found: SLSQP converged, or a restart cannot improve it by more than 0.1 m/s; 200 km parking orbit, flyby ≥ 100 km, inclination ≥ 28.5°, residual < 1 m/s). | `sarin optimize` |
+| **T3** | T2, plus every GMAT gate passing on that exact trajectory. Independently checked. | `sarin verify --from ...` |
+
+The trust level on a result card is decided by the engine from the saved files, never typed by hand.
 
 ## Web explorer
 
@@ -43,14 +68,14 @@ sarin verify 2035     # needs GMAT_ROOT
 ```
 
 **2. Fork and run on GitHub (no install)**
-Fork this repository, open the **Actions** tab, and run **gmat-verify**. GitHub's runners run GMAT R2026a in a container and upload the results. To use the agent layer later, add your own keys under *Settings → Secrets and variables → Actions*.
+Fork this repository, open the **Actions** tab, and run **full-pipeline** with a window year: GitHub runs the baseline gate, survey, full model and GMAT check, then uploads the files and a result card. **gmat-verify** re-checks the four published Sarin windows. GitHub's runners run GMAT R2026a in a container. To use the agent layer later, add your own keys under *Settings → Secrets and variables → Actions*.
 
 **3. Docker**
 The GMAT workflow uses the community image `ghcr.io/astro-tools/gmat:R2026a` (GMAT preinstalled). A Sarin Engine image is planned.
 
 ## Verification gates
 
-A trajectory counts as independently verified (trust level T4) only if GMAT agrees with the engine on all of these:
+A trajectory counts as independently checked (trust level T3) only if GMAT agrees with the engine on all of these:
 
 | Check | Pass if |
 |---|---|
@@ -61,6 +86,10 @@ A trajectory counts as independently verified (trust level T4) only if GMAT agre
 | Mars arrival altitude after targeting | 200 to 400 km |
 
 Every campaign must also reproduce the NASA handbook's direct-launch minima (NASA/TM-2010-216764) within 0.15 km²/s² before its results count.
+
+## Model and limits
+
+Survey: patched conics, zero-revolution Lambert transfers of 90 to 450 days, lunar flyby at least 100 km, Mars arrival v∞ at most 5.65 km/s. Full model: Sun, Earth, Moon and Mars point masses with JPL DE421 ephemerides; impulsive burn from a 200 km circular parking orbit; inclination at least 28.5°; SLSQP optimisation; cruise beyond 40 days as a two-body arc with the mismatch carried as a correction burn. Not modelled: finite burns, Earth oblateness, solar radiation pressure. Each run finds one local optimum. DE421 is valid to 2050.
 
 ## Default models (agent layer)
 
@@ -78,7 +107,7 @@ Taj Sarin directs the project; much of the code is written with Claude (Anthropi
 
 ## Citation
 
-See `CITATION.cff`. For the Sarin window results, cite [doi:10.5281/zenodo.24658264](https://doi.org/10.5281/zenodo.24658264).
+See `CITATION.cff`. For the Sarin window results, cite [doi:10.5281/zenodo.24658263](https://doi.org/10.5281/zenodo.24658263).
 
 ## License
 

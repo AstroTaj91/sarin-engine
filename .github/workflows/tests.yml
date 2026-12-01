@@ -13,5 +13,5 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
       - name: Unit tests and NASA handbook baseline gate
-        run: pytest -m "not integration" -v
+        run: pytest -m "not integration and not slow" -v
       - run: sarin doctor

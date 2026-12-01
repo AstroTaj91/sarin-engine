@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sarin-engine"
-version = "0.1.0"
+version = "0.2.0"
 description = "Find, verify and report under-studied spacecraft trajectory opportunities. Bring your own keys."
 readme = "README.md"
 license = {text = "MIT"}
@@ -22,7 +22,7 @@ sarin = "sarin_engine.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/AstroTaj91/sarin-engine"
-"Sarin window preprint" = "https://doi.org/10.5281/zenodo.24658264"
+"Sarin window preprint" = "https://doi.org/10.5281/zenodo.24658263"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -31,5 +31,8 @@ where = ["src"]
 sarin_engine = ["data/*.json"]
 
 [tool.pytest.ini_options]
-markers = ["integration: needs a GMAT install (GMAT_ROOT) and gmat-run"]
+markers = [
+  "integration: needs a GMAT install (GMAT_ROOT) and gmat-run",
+  "slow: full-model optimisation, several minutes",
+]
 testpaths = ["tests"]

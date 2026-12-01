@@ -4,7 +4,12 @@
     sarin baseline               reproduce NASA handbook direct-launch minima (gate for every campaign)
     sarin gmat-script 2035       write the GMAT verification script for a Sarin window
     sarin verify 2035 [--all]    run the GMAT check headless (needs GMAT_ROOT + gmat-run)
-    sarin survey 2035            patched-conic lunar-assist survey for one window
+    sarin survey 2035            patched-conic lunar-assist survey for one window (T1)
+    sarin optimize 2043          full-model optimisation, flyby and direct, with T2 checks
+    sarin verify --from runs/optimize_2043.json   GMAT check of any optimised window (T3)
+    sarin card 2043              plain-language result card from saved outputs
+    sarin publish-kit 2043 --author "Your Name"   write-up + Zenodo metadata for your result
+    sarin windows                list the Mars windows the engine knows
 """
 from __future__ import annotations
 
@@ -52,15 +57,25 @@ def _gmat_script(a) -> int:
 
 
 def _verify(a) -> int:
-    from .gmat import solutions, verify
+    from .gmat import load_solution, solutions, verify_solution
     from .provenance import write_manifest
-    wins = list(solutions()) if a.all else [a.window]
+    if a.from_file:
+        sols = [load_solution(a.from_file)]
+    else:
+        known = solutions()
+        wins = list(known) if a.all else [a.window or "2035"]
+        for w in wins:
+            if w not in known:
+                print(f"No stored solution for {w}. Run `sarin optimize {w}`, then `sarin verify --from runs/optimize_{w}.json`.")
+                return 2
+        sols = [known[w] for w in wins]
     out = Path(a.outdir)
     out.mkdir(parents=True, exist_ok=True)
     results, ok = {}, True
-    for w in wins:
+    for sol in sols:
+        w = str(sol["window"])
         try:
-            c = verify(w, out)
+            c = verify_solution(sol, out)
             results[w] = {**asdict(c), "passed": c.passed}
             print(f"{w}: {'PASS' if c.passed else 'FAIL'}  flyby dt {c.flyby_time_diff_s:+.3f}s  "
                   f"flyby alt {c.flyby_alt_gmat_km:.2f} vs {c.flyby_alt_engine_km:.2f} km  "
@@ -76,16 +91,74 @@ def _verify(a) -> int:
 
 
 def _survey(a) -> int:
+    import warnings
+    import numpy as np
     from . import search421
+    from .provenance import write_manifest
+    from .report import result
+    if a.window not in search421.OPT:
+        print(f"Unknown window {a.window}. Known: {', '.join(sorted(search421.OPT))}")
+        return 2
     os.makedirs(a.outdir, exist_ok=True)
     cwd = os.getcwd()
     os.chdir(a.outdir)
     try:
-        search421.run(a.window)
+        with warnings.catch_warnings(), np.errstate(all="ignore"):
+            warnings.simplefilter("ignore")
+            search421.run(a.window)
     finally:
         os.chdir(cwd)
-    print(f"wrote {a.outdir}/w421_{a.window}.npz")
-    print(summarise(os.path.join(a.outdir, f"w421_{a.window}.npz"), a.window))
+    npz = Path(a.outdir) / f"w421_{a.window}.npz"
+    write_manifest(Path(a.outdir) / f"w421_{a.window}.manifest.json", command="survey",
+                   args={"window": a.window}, outputs=[npz])
+    if a.json:
+        print(json.dumps(result(str(npz), a.window), indent=2))
+    else:
+        print(f"wrote {npz}")
+        print(summarise(str(npz), a.window))
+    return 0
+
+
+def _optimize(a) -> int:
+    from .optimize import optimize, summarise as opt_summary
+    from .search421 import OPT
+    if a.window not in OPT:
+        print(f"Unknown window {a.window}. Known: {', '.join(sorted(OPT))}")
+        return 2
+    print(f"Full-model optimisation for {a.window}. This takes several minutes per window.")
+    r = optimize(a.window, a.outdir, imin=a.imin, progress=print)
+    print(json.dumps(r, indent=2, default=str) if a.json else opt_summary(r))
+    print(f"wrote {a.outdir}/optimize_{a.window}.json")
+    return 0 if r["trust_level"] == "T2" else 1
+
+
+def _card(a) -> int:
+    from .publish import card, gather
+    print(card(gather(a.window, a.rundir, a.gmatdir)))
+    return 0
+
+
+def _kit(a) -> int:
+    from .publish import kit
+    d = kit(a.window, a.author, a.affiliation, a.orcid, a.rundir, a.gmatdir, a.outdir)
+    print(f"Publish kit written to {d}. Open HOW_TO_PUBLISH.md next.")
+    return 0
+
+
+def _windows(_a) -> int:
+    from .gmat import solutions
+    from .search421 import OPT
+    stored = solutions()
+    print("Mars windows the engine knows (centre date of the search):")
+    for w in sorted(OPT):
+        import datetime as _d
+        if w in stored:
+            tag = "published in the Sarin window paper; GMAT solution stored"
+        elif OPT[w] < _d.date.today().isoformat():
+            tag = "window already passed (useful for practice)"
+        else:
+            tag = "open: no Moon-flyby result published by this project"
+        print(f"  {w}  {OPT[w]}  {tag}")
     return 0
 
 
@@ -99,9 +172,21 @@ def main(argv=None) -> int:
     sub.add_parser("doctor").set_defaults(f=_doctor)
     b = sub.add_parser("baseline"); b.add_argument("--tol", type=float, default=0.15); b.set_defaults(f=_baseline)
     g = sub.add_parser("gmat-script"); g.add_argument("window"); g.add_argument("--out"); g.set_defaults(f=_gmat_script)
-    v = sub.add_parser("verify"); v.add_argument("window", nargs="?", default="2035")
-    v.add_argument("--all", action="store_true"); v.add_argument("--outdir", default="gmat_runs"); v.set_defaults(f=_verify)
-    s = sub.add_parser("survey"); s.add_argument("window"); s.add_argument("--outdir", default="runs"); s.set_defaults(f=_survey)
+    v = sub.add_parser("verify"); v.add_argument("window", nargs="?")
+    v.add_argument("--all", action="store_true"); v.add_argument("--outdir", default="gmat_runs")
+    v.add_argument("--from", dest="from_file", help="optimize_<year>.json or a solution JSON"); v.set_defaults(f=_verify)
+    s = sub.add_parser("survey"); s.add_argument("window"); s.add_argument("--outdir", default="runs")
+    s.add_argument("--json", action="store_true"); s.set_defaults(f=_survey)
+    o = sub.add_parser("optimize"); o.add_argument("window"); o.add_argument("--outdir", default="runs")
+    o.add_argument("--imin", type=float, default=28.5, help="minimum parking-orbit inclination, deg")
+    o.add_argument("--json", action="store_true"); o.set_defaults(f=_optimize)
+    c = sub.add_parser("card"); c.add_argument("window"); c.add_argument("--rundir", default="runs")
+    c.add_argument("--gmatdir", default="gmat_runs"); c.set_defaults(f=_card)
+    k = sub.add_parser("publish-kit"); k.add_argument("window"); k.add_argument("--author", required=True)
+    k.add_argument("--affiliation", default=""); k.add_argument("--orcid", default="")
+    k.add_argument("--rundir", default="runs"); k.add_argument("--gmatdir", default="gmat_runs")
+    k.add_argument("--outdir", default="publish"); k.set_defaults(f=_kit)
+    sub.add_parser("windows").set_defaults(f=_windows)
     a = p.parse_args(argv)
     return a.f(a)
 

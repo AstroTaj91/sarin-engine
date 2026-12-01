@@ -8,7 +8,14 @@ authors:
     affiliation: Tempus Innovation Corp.
 license: MIT
 repository-code: "https://github.com/AstroTaj91/sarin-engine"
-version: 0.1.0
+version: 0.2.0
+date-released: 2026-12-01
+keywords:
+  - astrodynamics
+  - trajectory design
+  - lunar gravity assist
+  - GMAT
+  - reproducibility
 references:
   - type: article
     title: "Lunar Gravity Assist Access to High-Energy Mars Launch Opportunities, 2035 to 2041"
@@ -16,4 +23,4 @@ references:
       - family-names: Sarin
         given-names: Taj
     year: 2026
-    doi: 10.5281/zenodo.24658264
+    doi: 10.5281/zenodo.24658263
