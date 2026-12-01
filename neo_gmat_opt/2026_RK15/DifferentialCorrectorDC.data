@@ -1,0 +1,79 @@
+********************************************************
+*** Targeter Text File
+*** 
+*** Using Differential Correction
+***
+*** 3 variables
+*** 3 goals
+***
+*** Variables:
+***    TCM.Element1
+***    TCM.Element2
+***    TCM.Element3
+***    
+*** Goals:
+***    dX
+***    dY
+***    dZ
+***    
+*** SolverMode:  Solve
+***    
+********************************************************
+
+Iteration 1
+Running Nominal Pass
+Variables:
+   TCM.Element1 = -0.00315763011744264
+   TCM.Element2 = -0.005032141904846649
+   TCM.Element3 = 0.004816560200582044
+   
+Goals and achieved values:
+   dX  Desired: 0 Achieved: 4007.937819868326
+   Tolerance: 100
+   dY  Desired: 0 Achieved: 1436.722377628088
+   Tolerance: 100
+   dZ  Desired: 0 Achieved: 488.7589602991939
+   Tolerance: 100
+   
+********************************************************
+
+
+Jacobian (Sensitivity matrix):
+   -2585111049.134284   -934010259.1067553   -317279324.8742819
+   -3646220865.931362   -1319794097.587466   -473651954.1405141
+   12620719.00814772   -23828840.52395821   87563575.94206929
+
+
+Inverse Jacobian:
+   -5.173100983206298e-08   3.643557092499513e-08   9.645557358532748e-09
+   1.27764467165155e-07   -9.067830190250717e-08   -2.755633245014614e-08
+   4.222488188754745e-08   -2.99279908268905e-08   2.531083011821119e-09
+
+
+New scaled variable estimates:
+   TCM.Element1 = -0.003154495305088756
+   TCM.Element2 = -0.00503326628835639
+   TCM.Element3 = 0.004816255116426267
+   
+Iteration 2
+Running Nominal Pass
+Variables:
+   TCM.Element1 = -0.003154495305088756
+   TCM.Element2 = -0.00503326628835639
+   TCM.Element3 = 0.004816255116426267
+   
+Goals and achieved values:
+   dX  Desired: 0 Achieved: -0.06328175961971283
+   Tolerance: 100
+   dY  Desired: 0 Achieved: -0.08024311065673828
+   Tolerance: 100
+   dZ  Desired: 0 Achieved: -0.03833524137735367
+   Tolerance: 100
+   
+********************************************************
+
+
+********************************************************
+*** Targeting Completed in 2 iterations
+********************************************************
+

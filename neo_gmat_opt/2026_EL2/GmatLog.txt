@@ -1,0 +1,62 @@
+GMAT Build Date: Mar 30 2026 10:09:27
+
+GMAT API Log: Created Tue Dec  1 22:19:30 2026
+
+
+Logging to /__w/sarin-engine/sarin-engine/neo_gmat_opt/2026_EL2/GmatLog.txt
+Running mission...
+Successfully set Planetary Source to use: DE405
+Successfully set Planetary Source to use: DE421
+Kernel /opt/gmat/data/planetary_ephem/spk/DE421AllPlanets.bsp has been loaded.
+Kernel /opt/gmat/data/planetary_coeff/SPICEPlanetaryConstantsKernel.tpc has been loaded.
+Kernel /opt/gmat/data/time/SPICELeapSecondKernel.tls has been loaded.
+Kernel /opt/gmat/data/planetary_coeff/SPICEEarthPredictedKernel.bpc has been loaded.
+Kernel /opt/gmat/data/planetary_coeff/SPICEEarthCurrentKernel.bpc has been loaded.
+Kernel /opt/gmat/data/planetary_coeff/earth_latest_high_prec.bpc has been loaded.
+Kernel /opt/gmat/data/planetary_coeff/SPICELunaCurrentKernel.bpc has been loaded.
+Kernel /opt/gmat/data/planetary_coeff/SPICELunaFrameKernel.tf has been loaded.
+********************************************************
+*** Performing Differential Correction (using "DC")
+*** 3 variables; 3 goals
+   Variables:  TCM.Element1, TCM.Element2, TCM.Element3
+   Goals:  dX, dY, dZ
+   SolverMode:  Solve
+********************************************************
+DC Iteration 1; Nominal Pass
+   Variables:  TCM.Element1 = -0.00173038566012, TCM.Element2 = 0.00307977485747, TCM.Element3 = -0.00377888042965
+   Goals and achieved values:
+      dX  Desired: 0  Achieved: 3562.20299622  Variance: -3562.20299622
+      dY  Desired: 0  Achieved: -16545.5869818  Variance: 16545.5869818
+      dZ  Desired: 0  Achieved: -6725.38593423  Variance: 6725.38593423
+
+   Completed iteration 1, pert 1 (TCM.Element1 = -0.00172938566012)
+   Completed iteration 1, pert 1 (TCM.Element1 = -0.00173138566012)
+   Completed iteration 1, pert 2 (TCM.Element2 = 0.00308077485747)
+   Completed iteration 1, pert 2 (TCM.Element2 = 0.00307877485747)
+   Completed iteration 1, pert 3 (TCM.Element3 = -0.00377788042965)
+   Completed iteration 1, pert 3 (TCM.Element3 = -0.00377988042965)
+
+DC Iteration 2; Nominal Pass
+   Variables:  TCM.Element1 = -0.00173115497639, TCM.Element2 = 0.00307723234371, TCM.Element3 = -0.00377989899066
+   Goals and achieved values:
+      dX  Desired: 0  Achieved: 0.690671890974  Variance: -0.690671890974
+      dY  Desired: 0  Achieved: 0.779290810227  Variance: -0.779290810227
+      dZ  Desired: 0  Achieved: 0.273090904579  Variance: -0.273090904579
+
+
+*** Targeting Completed in 2 iterations.
+*** The Targeter converged!
+Final Variable values:
+   TCM.Element1 = -0.00173115497639
+   TCM.Element2 = 0.00307723234371
+   TCM.Element3 = -0.00377989899066
+
+
+Mission run completed.
+===> Total Run Time: 1.371 seconds
+
+========================================
+
+Log closed: Tue Dec  1 22:19:31 2026
+
+

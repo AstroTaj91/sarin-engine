@@ -1,0 +1,52 @@
+[
+ {
+  "asteroid": "2026 AC4",
+  "tli_date": "2027-04-18",
+  "survey_cost_ms": 7.2,
+  "full_gravity_push_ms": 4.81,
+  "gmat_host_c3": -1.933,
+  "gmat_push_ms": 4.81,
+  "gmat_miss_km": 0.0,
+  "gmat_encounter": "2028-03-08T19:22:36.522000"
+ },
+ {
+  "asteroid": "2026 EL2",
+  "tli_date": "2031-05-06",
+  "survey_cost_ms": 28.8,
+  "full_gravity_push_ms": 5.17,
+  "gmat_host_c3": -1.917,
+  "gmat_push_ms": 5.17,
+  "gmat_miss_km": 1.1,
+  "gmat_encounter": "2032-05-09T03:32:19.118000"
+ },
+ {
+  "asteroid": "2026 FJ",
+  "tli_date": "2027-07-31",
+  "survey_cost_ms": 54.0,
+  "full_gravity_push_ms": 24.43,
+  "gmat_host_c3": -1.881,
+  "gmat_push_ms": 24.43,
+  "gmat_miss_km": 0.0,
+  "gmat_encounter": "2028-04-11T00:59:21.177000"
+ },
+ {
+  "asteroid": "2026 HT",
+  "tli_date": "2031-07-30",
+  "survey_cost_ms": 18.1,
+  "full_gravity_push_ms": 5.5,
+  "gmat_host_c3": -1.942,
+  "gmat_push_ms": 5.5,
+  "gmat_miss_km": 0.0,
+  "gmat_encounter": "2032-04-23T00:59:59.044000"
+ },
+ {
+  "asteroid": "2026 RK15",
+  "tli_date": "2031-10-27",
+  "survey_cost_ms": 6.9,
+  "full_gravity_push_ms": 7.65,
+  "gmat_host_c3": -1.932,
+  "gmat_push_ms": 7.65,
+  "gmat_miss_km": 0.1,
+  "gmat_encounter": "2032-07-30T18:56:41.012000"
+ }
+]
