@@ -180,18 +180,54 @@ print("SARIN_REPORT=" + json.dumps(str(res.report_paths["Results"])))
 """
 
 
+def _spice_error_file() -> Path | None:
+    """Where GMAT tells NASA's SPICE library to write its error log: OUTPUT_PATH/GMATSpiceKernelError.txt."""
+    import os
+    root = os.environ.get("GMAT_ROOT")
+    if not root:
+        return None
+    bin_dir = Path(root) / "bin"
+    out = None
+    for name in ("api_startup_file.txt", "gmat_startup_file.txt"):
+        f = bin_dir / name
+        if f.is_file():
+            for line in f.read_text(errors="ignore").splitlines():
+                s = line.split("#", 1)[0].strip()
+                if s.startswith("OUTPUT_PATH") and "=" in s:
+                    out = s.split("=", 1)[1].strip()
+                    break
+        if out:
+            break
+    p = Path(out or "../output/")
+    if not p.is_absolute():
+        p = (bin_dir / p).resolve()
+    return p / "GMATSpiceKernelError.txt"
+
+
+def _move(src: Path | None, dst: Path) -> None:
+    import shutil
+    if src is not None and src.is_file():
+        shutil.move(str(src), str(dst))
+
+
 def run_script(script: str | Path, working_dir: str | Path) -> Path:
     """Run a GMAT script headless; return the path of its report file. Needs GMAT + gmat-run.
 
-    Each script runs in a fresh Python process. In SPICE mode GMAT loads the planetary kernels when
-    a mission is built, and loading a second mission in the same process failed with
-    SPICE(FILEOPENFAILED); a clean process per script keeps every run identical to a single run."""
+    In SPICE mode GMAT checks each planet's data at the start of the kernel's coverage, lands a hair
+    before it, and SPICE logs a harmless SPKINSUFFDATA warning to OUTPUT_PATH/GMATSpiceKernelError.txt.
+    The first run creates that file; on any later run SPICE cannot reopen it and aborts the process
+    after the mission has finished. So the file is moved into each run's folder (before the run, if an
+    earlier tool left one, and after it), and each script runs in its own process."""
     import subprocess
     import sys
 
-    Path(working_dir).mkdir(parents=True, exist_ok=True)
+    working_dir = Path(working_dir)
+    working_dir.mkdir(parents=True, exist_ok=True)
+    err = _spice_error_file()
+    _move(err, working_dir / "GMATSpiceKernelError.left_by_earlier_run.txt")
     p = subprocess.run([sys.executable, "-c", _RUNNER, str(script), str(working_dir)],
                        capture_output=True, text=True)
+    _move(err, working_dir / "GMATSpiceKernelError.txt")
     lines = [ln for ln in p.stdout.splitlines() if ln.startswith("SARIN_REPORT=")]
     if p.returncode != 0 or not lines:
         raise RuntimeError(f"GMAT run failed for {script}:\n--- stdout (start) ---\n{p.stdout[:3000]}\n--- stdout (end) ---\n{p.stdout[-1500:]}\n--- stderr ---\n{p.stderr[-3000:]}")
