@@ -64,7 +64,7 @@ Six of the ten windows the engine knows have no published lunar-flyby result fro
 
 # AI usage disclosure
 
-Much of the code, documentation and this paper's first draft were written by Claude models from Anthropic (Claude Opus 5.5 for code and writing; Claude Fable 5.2 for literature and audit work) under the author's direction. [AUTHOR TO CONFIRM: list any other models or versions used for v0.1.0.] The author made the core design decisions (the staged trust levels, the choice of GMAT as independent checker, the gate thresholds and the open, bring-your-own-keys model), reviewed and ran the code, and checked the results against GMAT and the published NASA baseline. Every quantitative claim in this paper comes from saved run outputs, continuous-integration logs in the repository, or the cited preprint.
+Much of the code, documentation and this paper's first draft were written by Claude models from Anthropic, including Claude Opus 5.5 (code, simulation and writing) and Claude Fable 5.2 (literature checks and audits), under the author's direction. The author made the core design decisions (the staged trust levels, the choice of GMAT as independent checker, the gate thresholds and the open, bring-your-own-keys model), reviewed and ran the code, and checked the results against GMAT and the published NASA baseline. Every quantitative claim in this paper comes from saved run outputs, continuous-integration logs in the repository, or the cited preprint.
 
 # Acknowledgements
 
