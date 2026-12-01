@@ -194,7 +194,7 @@ def run_script(script: str | Path, working_dir: str | Path) -> Path:
                        capture_output=True, text=True)
     lines = [ln for ln in p.stdout.splitlines() if ln.startswith("SARIN_REPORT=")]
     if p.returncode != 0 or not lines:
-        raise RuntimeError(f"GMAT run failed for {script}:\n{p.stdout[-2000:]}\n{p.stderr[-2000:]}")
+        raise RuntimeError(f"GMAT run failed for {script}:\n--- stdout (start) ---\n{p.stdout[:3000]}\n--- stdout (end) ---\n{p.stdout[-1500:]}\n--- stderr ---\n{p.stderr[-3000:]}")
     return Path(json.loads(lines[-1].split("=", 1)[1]))
 
 

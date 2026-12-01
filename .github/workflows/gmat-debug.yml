@@ -1,0 +1,31 @@
+name: gmat-debug
+# Temporary diagnostic for SPICE-mode GMAT runs (to be removed before merge).
+on:
+  push:
+    branches: [spice-upgrade]
+    paths: [.github/workflows/gmat-debug.yml, src/sarin_engine/gmat.py]
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/astro-tools/gmat:R2026a
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: pip install -e ".[dev,gmat]" || pip install --break-system-packages -e ".[dev,gmat]"
+      - name: Kernel files before
+        run: ls -la src/sarin_engine/data/kernels && sha256sum src/sarin_engine/data/kernels/*.bsp && ls -la /opt/gmat/output /opt/gmat/data/time | head -20; id; echo GMAT_ROOT=$GMAT_ROOT
+      - name: Run 1
+        continue-on-error: true
+        run: sarin verify 2035 --outdir d1
+      - name: Kernel files after run 1
+        run: ls -la src/sarin_engine/data/kernels && sha256sum src/sarin_engine/data/kernels/*.bsp; ls -la d1/2035; find / -newer pyproject.toml -name "*.bsp" -o -newer pyproject.toml -name "*.tls" 2>/dev/null | grep -v proc | head
+      - name: Run 2 (same window, new folder)
+        continue-on-error: true
+        run: sarin verify 2035 --outdir d2
+      - name: Run 3 (2037)
+        continue-on-error: true
+        run: sarin verify 2037 --outdir d3
+      - name: GMAT logs
+        if: always()
+        run: for f in $(find d1 d2 d3 /opt/gmat/output -name "*.txt" 2>/dev/null); do echo "=== $f"; head -c 3000 "$f"; echo; done
