@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.3.0 (December 2026)
+
+**Planet positions now come from JPL's DE442 SPICE kernel, in every stage**
+- The T1 survey, the T2 full model, the browser lab and the T3 GMAT check all read the Sun, Earth, Moon and planets from JPL's DE442 planetary ephemeris, as a SPICE SPK kernel from NASA's Navigation and Ancillary Information Facility (NAIF). GMAT runs in SPICE mode on the same file, so all three trust levels fly through identical planet positions. Before this release the engine used DE421 through the `de421` Python package, and the T3 scripts used GMAT's own DE421 file.
+- `data/kernels/de442_2025_2051.bsp` is the 2025 to 2051 slice of NAIF's `de442.bsp`. It was cut only after the full file's MD5 matched the value NAIF publishes (446656322267e7b819a26cb08a0d8718), and every segment was read back with NAIF's CSPICE toolkit and compared with the full file (difference 0 mm). `tools/make_kernels.py` rebuilds and audits it; `de442_provenance.json` records every hash.
+- `data/kernels/planet_centers_2025_2051.bsp` places the centres of Mars and the outer planets at their system barycentres, because DE files contain only barycentres and GMAT's SPICE mode models planet centres. For Mars the real offset is under 0.3 m.
+- `SARIN_EPHEMERIS=de421` reproduces v0.2.0 and the Sarin window paper exactly. `SARIN_SPK=/path/to/kernel.bsp` uses any other SPK kernel.
+
+**Fixed**
+- jplephem's slicing tool left the kernel's last 1024-byte record short, which CSPICE (and therefore GMAT) rejects with SPICE(DAFBEGGTEND). The build script pads it; a test now reads every segment through CSPICE.
+- The GMAT check compared flyby altitudes computed with two different Moon radii (GMAT 1738.2 km, engine 1737.4 km), adding a constant 0.80 km to every comparison since v0.1. It now compares distance from the Moon's centre with one radius. Measured that way, GMAT and the engine agreed to under 10 m with DE421.
+- Web lab wording: windows with no published result are described as leads to check, not discoveries.
+
+**Checked during this release**
+- Engine positions against CSPICE on the same kernel, 2026 to 2046: identical to under 1 mm (new `tests/test_ephem_spice.py`). The test is sensitive: pointed at DE440 it reports the expected 0.47 km difference for Mars.
+- DE442 against DE421, 2026 to 2047: Mars up to 0.97 km, Earth 0.23 km, Moon 9 m. DE442 against DE440: Mars 0.53 km, Earth 20 m, Moon 0.3 m.
+- NASA handbook baseline gate: unchanged at the published precision (2035 +0.073, 2037 −0.082 km²/s²); the minimum C3 values move by about 4×10⁻⁸ km²/s².
+- 2035 fast survey: unchanged (88 m/s, 20%).
+- 2035 full model with DE442: saving 109.1 m/s (published with DE421: 108.3 m/s). The optimiser settles on a neighbouring trajectory: same launch and flyby days, departure burn 3569.8 m/s (published 3570.5), flyby 116 km (published 124 km), Mars arrival 11 January 2036 (published 5 January). The launch-energy reduction stays at 24%. With `SARIN_EPHEMERIS=de421` the engine reproduces the published trajectory exactly.
+- GMAT in SPICE mode passes the 2035 gate on the published trajectory (flyby time within 0.002 s, correction 2.62 m/s, Mars arrival 308 km).
+- The browser lab runs on the DE442 kernel under Pyodide and gives the same 2043 result as the installed engine (122 m/s, 31%).
+
 ## 0.2.0 (December 2026)
 
 **New**
