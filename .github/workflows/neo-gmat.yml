@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["src/sarin_engine/neo_t3.py", "src/sarin_engine/neo.py", ".github/workflows/neo-gmat.yml"]
+    paths: ["src/sarin_engine/neo_t3.py", "src/sarin_engine/neo_opt.py", "data/neo/opt/**", ".github/workflows/neo-gmat.yml"]
 permissions:
   contents: write
 jobs:
@@ -17,21 +17,21 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install
         run: pip install -e ".[dev,gmat]" || pip install --break-system-packages -e ".[dev,gmat]"
-      - name: Fly the top three rideshare solutions in GMAT
-        run: python -m sarin_engine.neo_t3
+      - name: Fly the full-gravity optimised solutions in GMAT
+        run: python -c "from sarin_engine.neo_opt import run_gmat; run_gmat()"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: neo-gmat
-          path: neo_gmat
+          path: neo_gmat_opt
       - name: Publish results to a branch
         if: always()
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config user.name "neo-gmat-bot"; git config user.email "actions@users.noreply.github.com"
-          mkdir -p /tmp/res && cp -r neo_gmat /tmp/res/ || true
+          mkdir -p /tmp/res && cp -r neo_gmat_opt /tmp/res/ || true
           git checkout --orphan neo-gmat-results
           git rm -rf -q . || true
-          cp -r /tmp/res/neo_gmat . && find neo_gmat -name "*.txt" -size +2M -delete || true
-          git add neo_gmat && git commit -qm "GMAT check of rideshare solutions ($(date -u +%F' '%H:%M))" || exit 0
+          cp -r /tmp/res/neo_gmat_opt . && find neo_gmat_opt -name "*.txt" -size +2M -delete || true
+          git add neo_gmat_opt && git commit -qm "GMAT check of rideshare solutions ($(date -u +%F' '%H:%M))" || exit 0
           git push -f origin neo-gmat-results

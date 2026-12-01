@@ -1,0 +1,96 @@
+% Sarin Engine lunar-rideshare check: 2026 RK15 (typical host). Generated; do not edit by hand.
+% Starts at the host's trans-lunar injection and flies the lunar flyby and cruise in full DE421 gravity.
+SolarSystem.EphemerisSource = 'DE421';
+
+Create Spacecraft Sat;
+Sat.DateFormat = TDBModJulian;
+Sat.Epoch = '33166.5801703399';
+Sat.CoordinateSystem = EarthMJ2000Eq;
+Sat.DisplayStateType = Cartesian;
+Sat.X = -5708.0178533141225;
+Sat.Y = -4273.999109728818;
+Sat.Z = -1979.420609606846;
+Sat.VX = -6.500610537752273;
+Sat.VY = 7.658379011285925;
+Sat.VZ = 2.209583910313852;
+Sat.DryMass = 25;
+
+Create ForceModel NearEarthFM;
+NearEarthFM.CentralBody = Earth;
+NearEarthFM.PointMasses = {Earth, Luna, Sun};
+NearEarthFM.Drag = None;
+NearEarthFM.SRP = Off;
+
+Create ForceModel DeepSpaceFM;
+DeepSpaceFM.CentralBody = Sun;
+DeepSpaceFM.PointMasses = {Sun, Earth, Luna, Venus, Mars, Jupiter, Saturn};
+DeepSpaceFM.Drag = None;
+DeepSpaceFM.SRP = Off;
+
+Create Propagator NearEarthProp;
+NearEarthProp.FM = NearEarthFM;
+NearEarthProp.Type = PrinceDormand78;
+NearEarthProp.InitialStepSize = 30;
+NearEarthProp.Accuracy = 1e-12;
+NearEarthProp.MinStep = 0;
+NearEarthProp.MaxStep = 1800;
+
+Create Propagator DeepSpaceProp;
+DeepSpaceProp.FM = DeepSpaceFM;
+DeepSpaceProp.Type = PrinceDormand78;
+DeepSpaceProp.InitialStepSize = 600;
+DeepSpaceProp.Accuracy = 1e-12;
+DeepSpaceProp.MinStep = 0;
+DeepSpaceProp.MaxStep = 86400;
+
+Create CoordinateSystem SunMJ2000Eq;
+SunMJ2000Eq.Origin = Sun;
+SunMJ2000Eq.Axes = MJ2000Eq;
+
+Create ImpulsiveBurn TCM;
+TCM.CoordinateSystem = Local;
+TCM.Origin = Earth;
+TCM.Axes = MJ2000Eq;
+TCM.Element1 = 0;
+TCM.Element2 = 0;
+TCM.Element3 = 0;
+TCM.DecrementMass = false;
+
+Create DifferentialCorrector DC;
+DC.ShowProgress = true;
+DC.ReportStyle = Normal;
+DC.MaximumIterations = 80;
+DC.DerivativeMethod = CentralDifference;
+
+Create ReportFile Results;
+Results.Filename = 'results.txt';
+Results.WriteHeaders = false;
+
+Create Variable tcmSize dX dY dZ miss;
+
+BeginMissionSequence;
+
+Report Results Sat.TDBGregorian Sat.Earth.Altitude Sat.Earth.C3Energy Sat.EarthMJ2000Eq.INC;
+Propagate NearEarthProp(Sat) {Sat.ElapsedDays = 1.0};
+
+% The small satellite makes one early correction, 1 day after leaving the host, which re-aims its lunar
+% flyby. GMAT solves for the burn that brings it to the asteroid's position on the encounter date.
+Target DC {SolveMode = Solve, ExitMode = SaveAndContinue};
+   Vary DC(TCM.Element1 = -0.0031576301174426405, {Perturbation = 1e-6, MaxStep = 0.002, Lower = -0.3, Upper = 0.3});
+   Vary DC(TCM.Element2 = -0.005032141904846649, {Perturbation = 1e-6, MaxStep = 0.002, Lower = -0.3, Upper = 0.3});
+   Vary DC(TCM.Element3 = 0.004816560200582044, {Perturbation = 1e-6, MaxStep = 0.002, Lower = -0.3, Upper = 0.3});
+   Maneuver TCM(Sat);
+   Propagate NearEarthProp(Sat) {Sat.Luna.Periapsis};
+   Propagate NearEarthProp(Sat) {Sat.ElapsedDays = 3.0};
+   Propagate DeepSpaceProp(Sat) {Sat.TDBModJulian = 33444.2893635598};
+   dX = Sat.SunMJ2000Eq.X - 58145217.02629885;
+   dY = Sat.SunMJ2000Eq.Y - -135666811.6541116;
+   dZ = Sat.SunMJ2000Eq.Z - -57977561.15569803;
+   Achieve DC(dX = 0, {Tolerance = 100.0});
+   Achieve DC(dY = 0, {Tolerance = 100.0});
+   Achieve DC(dZ = 0, {Tolerance = 100.0});
+EndTarget;
+
+tcmSize = sqrt(TCM.Element1^2 + TCM.Element2^2 + TCM.Element3^2) * 1000;
+miss = sqrt(dX^2 + dY^2 + dZ^2);
+Report Results Sat.TDBGregorian tcmSize miss Sat.Sun.RMAG;
