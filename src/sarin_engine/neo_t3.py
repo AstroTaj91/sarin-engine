@@ -113,8 +113,7 @@ def write_script(sol: dict, path: str | Path, report_name: str = "results.txt", 
     tli_mjd = sol["tli_epoch_jd_tdb"] - MJD_GMAT0
     enc_mjd = sol["encounter_epoch_jd_tdb"] - MJD_GMAT0
     text = f"""% Sarin Engine lunar-rideshare check: {sol['asteroid']} ({sol['mode']} host). Generated; do not edit by hand.
-% Starts at the host's trans-lunar injection, flies the lunar flyby in full DE421 gravity, then targets one
-% correction burn 3 days after the flyby to reach the asteroid's position on the encounter date.
+% Starts at the host's trans-lunar injection and flies the lunar flyby and cruise in full DE421 gravity.
 SolarSystem.EphemerisSource = 'DE421';
 
 Create Spacecraft Sat;
@@ -186,16 +185,17 @@ Create Variable tcmSize dX dY dZ miss;
 BeginMissionSequence;
 
 Report Results Sat.TDBGregorian Sat.Earth.Altitude Sat.Earth.C3Energy Sat.EarthMJ2000Eq.INC;
-Propagate NearEarthProp(Sat) {{Sat.Luna.Periapsis}};
-Report Results Sat.TDBGregorian Sat.Luna.Altitude Sat.Earth.C3Energy Sat.Luna.RMAG;
-Propagate NearEarthProp(Sat) {{Sat.ElapsedDays = 3.0}};
-Report Results Sat.TDBGregorian Sat.Earth.RMAG Sat.Earth.C3Energy Sat.Earth.RMAG;
+Propagate NearEarthProp(Sat) {{Sat.ElapsedDays = 1.0}};
 
+% The small satellite makes one early correction, 1 day after leaving the host, which re-aims its lunar
+% flyby. GMAT solves for the burn that brings it to the asteroid's position on the encounter date.
 Target DC {{SolveMode = Solve, ExitMode = SaveAndContinue}};
-   Vary DC(TCM.Element1 = 0, {{Perturbation = 1e-5, MaxStep = 0.01, Lower = -0.5, Upper = 0.5}});
-   Vary DC(TCM.Element2 = 0, {{Perturbation = 1e-5, MaxStep = 0.01, Lower = -0.5, Upper = 0.5}});
-   Vary DC(TCM.Element3 = 0, {{Perturbation = 1e-5, MaxStep = 0.01, Lower = -0.5, Upper = 0.5}});
+   Vary DC(TCM.Element1 = 0, {{Perturbation = 1e-6, MaxStep = 0.002, Lower = -0.3, Upper = 0.3}});
+   Vary DC(TCM.Element2 = 0, {{Perturbation = 1e-6, MaxStep = 0.002, Lower = -0.3, Upper = 0.3}});
+   Vary DC(TCM.Element3 = 0, {{Perturbation = 1e-6, MaxStep = 0.002, Lower = -0.3, Upper = 0.3}});
    Maneuver TCM(Sat);
+   Propagate NearEarthProp(Sat) {{Sat.Luna.Periapsis}};
+   Propagate NearEarthProp(Sat) {{Sat.ElapsedDays = 3.0}};
    Propagate DeepSpaceProp(Sat) {{Sat.TDBModJulian = {enc_mjd:.10f}}};
    dX = Sat.SunMJ2000Eq.X - {ax!r};
    dY = Sat.SunMJ2000Eq.Y - {ay!r};
@@ -246,9 +246,9 @@ def main(outdir: str = "neo_gmat", sbdb: str = "data/neo/new_neos.json", run: bo
                 (out / "summary.json").write_text(json.dumps(summary, indent=1))
                 continue
             rows_ = gmat._parse(rep)
-            (t0, a), (t1, b), _, (t3, d) = rows_[0], rows_[1], rows_[2], rows_[3]
-            rec.update(gmat_host_c3=round(a[1], 3), gmat_flyby_alt_km=round(b[0], 1),
-                       gmat_tcm_ms=round(d[0], 1), gmat_miss_km=round(d[1], 1), encounter=t3.isoformat())
+            (t0, a), (t3, d) = rows_[0], rows_[-1]
+            rec.update(gmat_host_c3=round(a[1], 3), gmat_tcm_ms=round(d[0], 1), gmat_miss_km=round(d[1], 1),
+                       encounter=t3.isoformat())
         summary.append(rec)
         print(rec, flush=True)
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
