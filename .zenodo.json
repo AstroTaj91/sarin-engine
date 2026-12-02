@@ -1,7 +1,7 @@
 {
   "title": "The Sarin Engine: an open, verification-gated pipeline for finding and independently checking spacecraft trajectory opportunities",
   "upload_type": "software",
-  "description": "<p>The Sarin Engine is an open-source Python pipeline that takes a spacecraft trajectory question from a fast patched-conic survey (trust level T1), through full-model optimisation with JPL DE421 ephemerides (T2), to an independent check in NASA's open source General Mission Analysis Tool, GMAT (T3), and packages the result for publication. Every campaign must first reproduce NASA's published direct-launch Mars minima; GMAT checks run automatically on GitHub for every change. The current release covers Earth-Moon-Mars departures with one lunar flyby in ten Mars windows from 2026 to 2046. It grew out of the Sarin window study (doi:10.5281/zenodo.24658263). Much of the code was written with Claude (Anthropic) under the author's direction and checked against independent software and published baselines.</p>",
+  "description": "<p>The Sarin Engine is an open-source Python pipeline that takes a spacecraft trajectory question from a fast patched-conic survey (trust level T1), through full-model optimisation (T2), to an independent check in NASA's open source General Mission Analysis Tool, GMAT (T3), and packages the result for publication. Every campaign must first reproduce NASA's published direct-launch Mars minima; GMAT checks run automatically on GitHub for every change.</p><p>Version 0.3.0 reads planet, Moon and Sun positions in every stage from JPL's DE442 planetary ephemeris as a SPICE SPK kernel distributed by NASA's Navigation and Ancillary Information Facility (NAIF). The bundled 2025 to 2051 slice was cut only after the full de442.bsp matched NAIF's published MD5 checksum, and is checked against NAIF's CSPICE toolkit on every change. GMAT runs in SPICE mode on the same kernel, so all three trust levels use identical planet positions. Setting SARIN_EPHEMERIS=de421 reproduces version 0.2.0 and the Sarin window paper exactly. This release also fixes a constant 0.8 km offset in the GMAT flyby-altitude comparison (two different lunar radii) and a GMAT SPICE-mode failure on repeated runs.</p><p>The current release covers Earth-Moon-Mars departures with one lunar flyby in ten Mars windows from 2026 to 2046. It grew out of the Sarin window study (doi:10.5281/zenodo.24658263). Much of the code was written with Claude (Anthropic) under the author's direction and checked against independent software and published baselines.</p>",
   "creators": [
     {
       "name": "Sarin, Taj",
@@ -19,7 +19,9 @@
     "reproducibility",
     "open science",
     "citizen science",
-    "Python"
+    "Python",
+    "SPICE",
+    "JPL DE442"
   ],
   "related_identifiers": [
     {
@@ -39,5 +41,5 @@
     }
   ],
   "notes": "Physics layer needs no API keys. Optional agent layer uses the user's own keys.",
-  "version": "0.2.0"
+  "version": "0.3.0"
 }
