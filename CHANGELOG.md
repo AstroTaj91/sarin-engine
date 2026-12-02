@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+**Corrections to the 0.3.0 notes below (2 December 2026)**
+- The 2035 full model on DE442 has two neighbouring optima, and which one the optimiser reaches depends on the machine. One is the published trajectory (108.3 m/s, flyby 124 km, Mars arrival 5 January 2036); the other saves 109.1 m/s (flyby 116 km, arrival 11 January 2036). On GitHub's runners, identical code reached 108.3 m/s in seven of nine pipeline runs on 1 December and 109.1 m/s in two; a cloud workstation reached 109.1 m/s on 1 and 2 December. Both pass every T2 check and every GMAT gate. The 0.3.0 notes below describe only the 109.1 m/s solution, and "same as locally" was true for one run, not in general. Report this window's saving as 108 to 109 m/s.
+- Both tool problems listed under "Fixed" were already known to their maintainers: the jplephem padding problem has an open fix (python-jplephem pull request 69), and the GMAT error-file problem is GMAT ticket GMT-8345 (open since April 2025). The workarounds here stand.
+- Software paper version 2 (describes this release): see `paper/`.
+
 ## 0.3.0 (December 2026)
 
 **Planet positions now come from JPL's DE442 SPICE kernel, in every stage**

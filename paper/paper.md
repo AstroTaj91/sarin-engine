@@ -13,7 +13,7 @@ authors:
 affiliations:
   - name: Tempus Innovation Corp., Canada
     index: 1
-date: 1 December 2026
+date: 2 December 2026
 bibliography: paper.bib
 ---
 
@@ -23,7 +23,7 @@ The Sarin Engine is an open-source Python package and set of GitHub workflows th
 
 The engine decides the trust level itself, from saved output files, and a `publish-kit` command turns those files into a write-up, Zenodo metadata and checksums, so that a student or independent researcher can publish a result under their own name with every number traceable to code and data. The physics needs no accounts or API keys, and the whole pipeline, including GMAT, can run on GitHub's free runners from a forked repository.
 
-Version 0.3.0 covers Earth–Moon–Mars departures with a single unpowered lunar flyby in ten Mars windows from 2026 to 2046.
+Version 0.3.0 covers Earth–Moon–Mars departures with a single unpowered lunar flyby in ten Mars windows from 2026 to 2046. This is version 2 of this paper; it describes software release 0.3.0, which moved every stage from JPL's DE421 ephemeris to DE442 read through SPICE. The changes since version 1 are listed at the end.
 
 # Statement of need
 
@@ -39,18 +39,19 @@ The intended users are students, educators and independent researchers who want 
 
 # State of the field
 
-GMAT [@hughes2014] is a high-fidelity, open-source mission design tool and is used here as the independent checker. It is not a search tool, and setting up a targeting problem requires experience. The NASA Ames Trajectory Browser [@foster2012] is a web search engine over precomputed impulsive trajectories to planets and small bodies, including simple gravity assists on outbound legs; it is valuable for exploration and teaching, but it searches precomputed solutions rather than optimising and independently checking a user's own case. pykep [@pykep] is a widely used astrodynamics toolbox (Lambert solvers, propagators, optimisation building blocks) aimed at researchers who assemble their own pipelines. The NASA Mars handbook [@burke2010] provides direct-launch porkchop data for 2026 to 2045 but no lunar-assist options.
+GMAT [@hughes2014] is a high-fidelity, open-source mission design tool and is used here as the independent checker. It is not a search tool, and setting up a targeting problem requires experience. The NASA Ames Trajectory Browser [@foster2012] is a web search engine over precomputed impulsive trajectories to planets and small bodies, including simple gravity assists on outbound legs; it is valuable for exploration and teaching, but it searches precomputed solutions rather than optimising and independently checking a user's own case. pykep [@pykep] is a widely used astrodynamics toolbox (Lambert solvers, propagators, optimisation building blocks) aimed at researchers who assemble their own pipelines. The NASA Mars handbook [@burke2010] provides direct-launch porkchop data for 2026 to 2045 but no lunar-assist options. NASA's SPICE toolkit [@acton1996; @acton2018] is the standard way to read planetary ephemerides and mission geometry; by design it does not design or optimise trajectories, and the engine uses it as its data layer rather than as a competitor.
 
 Earth–Moon–Mars single-flyby trajectories are not new: they were studied for earlier windows by @oliveira2017 and @rosa2020, and the engine grew out of a study of the 2035 to 2041 windows [@sarin2026]. What the Sarin Engine adds is not the route but the workflow: an end-to-end, open pipeline in which survey, full model, independent check and publication are each a single command, the trust level is computed rather than asserted, and every run carries a provenance record.
 
 # Software design
 
-The package (about 1,600 lines of Python, built on NumPy, SciPy, Astropy and jplephem [@harris2020; @virtanen2020; @astropy2022]) is organised by stage:
+The package (about 2,300 non-blank lines of Python, built on NumPy, SciPy, Astropy, jplephem and spiceypy [@harris2020; @virtanen2020; @astropy2022]) is organised by stage:
 
+- `ephem`: every stage reads planetary positions from one file, a 2.9 MB slice of DE442 covering 2025 to 2051 that ships with the package as a SPICE SPK kernel. The slice is cut from the full kernel after checking it against the checksum NAIF publishes, and a test confirms that the engine's positions agree with NASA's CSPICE library on the same file to under 1 mm. GMAT models planet centres, while the DE files carry the Mars and outer-planet system barycentres, so a second small kernel sets each of those centres equal to its barycentre (for Mars an approximation well under a metre). Setting `SARIN_EPHEMERIS=de421` restores the DE421 ephemeris [@folkner2009] used by version 0.2.0 and the source study.
 - `search421` (T1): a vectorised grid over lunar flyby date, departure C3 and out-of-plane angle; zero-revolution Lambert legs from Earth to Mars; patched-conic lunar flyby with a 100 km altitude floor.
-- `fullmodel`, `fb`, `fb_opt`, `fd_opt` and `optimize` (T2): the best survey point seeds a lunar-periapsis state that is integrated backward to perigee and forward to Mars (DOP853, relative tolerance 10⁻¹¹), refined with Nelder–Mead and then optimised with SLSQP [@kraft1988] under the parking-orbit, flyby-altitude and inclination constraints. The best direct launch is optimised in the same model and constraints, so the reported saving compares like with like.
-- `gmat` (T3): writes a GMAT script from the post-departure-burn state, propagates through the lunar flyby, targets one correction burn three days later to a Mars B-plane radius for a 300 km periapsis, and parses GMAT's report against the gates.
-- `publish` and `provenance`: result cards, publish kits and per-run manifests recording the engine version, git commit, package versions, ephemeris and SHA-256 hashes of every output.
+- `fullmodel`, `fb`, `fb_opt`, `fd_opt` and `optimize` (T2): the best survey point seeds a lunar-periapsis state that is integrated backward to perigee and forward to Mars (DOP853, relative tolerance 10⁻¹¹), refined with Nelder–Mead and then optimised with SLSQP [@kraft1988] under the parking-orbit, flyby-altitude and inclination constraints. The best direct launch is optimised in the same model and constraints, so the reported saving compares like with like. These are local optimisers: the T2 stationarity check shows that a solution cannot be improved nearby, not that it is the best possible.
+- `gmat` (T3): writes a GMAT script that runs in SPICE mode on the same kernel, starts from the post-departure-burn state, propagates through the lunar flyby, targets one correction burn three days later to a Mars B-plane radius for a 300 km periapsis, and parses GMAT's report against the gates. Flyby altitude is compared as distance from the Moon's centre minus one lunar radius (1737.4 km) on both sides.
+- `publish` and `provenance`: result cards, publish kits and per-run manifests recording the engine version, git commit, package versions, ephemeris file and its hash, and SHA-256 hashes of every output.
 
 Three design rules run through the code. Numbers in any report are copied from saved outputs, never typed. Outputs are JSON and NumPy files, not pickles, so they can be shared safely. The trust level is a function of the files present: a GMAT pass only upgrades a result to T3 if GMAT checked the exact optimised trajectory.
 
@@ -58,9 +59,23 @@ The same survey also runs in the browser through Pyodide, with no installation. 
 
 # Research impact statement
 
-The engine reproduces its source study. For the 2035 window, `sarin optimize` recovers the published result [@sarin2026] (lunar-flyby departure burn 3570.5 m/s, best direct launch 3678.8 m/s, saving 108.3 m/s), and its fast survey reproduces the paper's saved survey grid to machine precision. Solutions rebuilt from the paper's saved full-model results match the stored GMAT inputs exactly for all four published windows (2035, 2037, 2039, 2041), whose savings range from 68 to 108 m/s. Re-running the optimisation with current NumPy and SciPy releases moves the optimum by under 1 s in flyby time, 11 m in flyby altitude and 0.002 m/s in departure burn, well inside the GMAT gates. The `full-pipeline` workflow repeats this from scratch on GitHub's runners: it re-optimised the 2035 window (saving 108.3 m/s) and GMAT R2026a then confirmed the freshly optimised trajectory at T3, with the lunar flyby time within 0.002 s, flyby altitude within 0.8 km, a 2.6 m/s correction burn and Mars arrival at 308 km. The baseline gate passes for both handbook windows it checks (differences of +0.073 and −0.082 km²/s²).
+**The engine reproduces its source study.** With the DE421 ephemeris of the source study (`SARIN_EPHEMERIS=de421`), `sarin optimize` recovers the published 2035 result [@sarin2026] exactly: lunar-flyby departure burn 3570.5 m/s, best direct launch 3678.8 m/s, saving 108.3 m/s, flyby 124 km. Its fast survey reproduces the paper's saved survey grid to machine precision, and solutions rebuilt from the paper's saved full-model results match the stored GMAT inputs exactly for all four published windows (2035, 2037, 2039, 2041), whose savings range from 68 to 108 m/s. With DE421, re-running the optimisation with current NumPy and SciPy releases moves the optimum by under 1 s in flyby time, 11 m in flyby altitude and 0.002 m/s in departure burn.
+
+**Moving to DE442 changes positions by about a kilometre at most.** Between 2026 and 2047, DE442 and DE421 differ by up to 0.97 km for Mars, 0.23 km for Earth and 9 m for the Moon. The baseline gate is unchanged at the published precision for both handbook windows it checks (differences of +0.073 and −0.082 km²/s²), and the 2035 fast survey is unchanged (88 m/s, 20% less launch energy).
+
+**On DE442 the 2035 full model has two neighbouring optima.** One is the published trajectory (saving 108.3 m/s, flyby 124 km, Mars arrival 5 January 2036); the other saves 109.1 m/s (departure burn 3569.8 m/s, flyby 116 km, arrival 11 January 2036). Both pass every T2 check, and both give 24% less launch energy than the best direct launch. Which one the optimiser reaches depends on the machine: on GitHub's runners, identical code and inputs reached the 108.3 m/s solution in seven of nine runs on 1 December 2026 and the 109.1 m/s solution in two, and a separate cloud machine reached the 109.1 m/s solution again on 2 December. We report the saving for this window as 108 to 109 m/s and treat the run-to-run difference as a known limitation of local optimisation, not as noise to average away.
+
+**GMAT, in SPICE mode on the same kernel, confirms both.** Re-flying the four published trajectories in GMAT R2026a, all five gates pass for every window: lunar flyby time within 0.003 s, flyby altitude within 70 m (2035: 123.62 vs 123.69 km; 2037: 189.99 vs 189.98; 2039: 142.03 vs 142.07; 2041: 135.43 vs 135.49), correction burns of 1.02 to 3.26 m/s and Mars arrival altitudes of 298 to 317 km. The `full-pipeline` workflow, which re-optimises the 2035 window from scratch on GitHub's runners and then checks the exact result in GMAT, reached T3 for both optima: flyby time within 0.002 s, altitude 123.68 vs 123.75 km, correction 2.62 m/s and arrival at 308 km for the 108.3 m/s solution; flyby time within 0.007 s, altitude 115.91 vs 115.96 km, correction 2.75 m/s and arrival at 306 km for the 109.1 m/s solution. The browser version, running the same kernel under Pyodide, gives the same 2043 survey result as the installed engine (122 m/s, 31% less launch energy).
+
+**Known problems in the underlying tools.** Two problems in widely used tools surfaced during the move to SPICE; both were already known to their maintainers, and the engine works around them. Excerpts written by jplephem 2.24 end part-way through their last 1024-byte record, which CSPICE rejects (SPICE(DAFBEGGTEND)); a fix is proposed in jplephem pull request 69 (<https://github.com/brandon-rhodes/python-jplephem/pull/69>), and the engine's build script pads the file. In SPICE mode, GMAT writes SPICE messages to `GMATSpiceKernelError.txt` and cannot reopen that file on a later run (GMAT ticket GMT-8345, <https://gmat.atlassian.net/browse/GMT-8345>); because GMAT also requests planet states about 1 ms before the kernel's coverage start, every run writes the file, so every second run in an installation fails after the mission completes. The engine moves the file into each run's folder.
 
 Six of the ten windows the engine knows have no published lunar-flyby result from this project. The engine is designed so that each can be taken to a GMAT-checked result, and published, by someone with no prior astrodynamics training. Results produced with the engine will be listed in the repository.
+
+# Changes since version 1 of this paper
+
+- Ephemeris: DE442 read through SPICE in every stage, including GMAT, replacing DE421 (version 1 described software release 0.2.0).
+- Correction: version 1 reported GMAT flyby altitudes "within 0.8 km" of the engine. About 0.80 km of that difference came from comparing altitudes computed with two different lunar radii (GMAT 1738.2 km, engine 1737.4 km), not from the trajectories. Compared consistently, the agreement is under 0.1 km, as reported above.
+- New: the two DE442 optima for 2035 and their machine dependence; the agreement test against CSPICE; the known problems in jplephem and GMAT.
 
 # AI usage disclosure
 
@@ -68,6 +83,6 @@ Much of the code, documentation and this paper's first draft were written by Cla
 
 # Acknowledgements
 
-The author thanks the GMAT development team at NASA Goddard Space Flight Center for making GMAT open source, the maintainers of the community GMAT container image, JPL for the DE442 ephemerides, and NASA's Navigation and Ancillary Information Facility for SPICE.
+The author thanks the GMAT development team at NASA Goddard Space Flight Center for making GMAT open source, the maintainers of the community GMAT container image, JPL for the DE442 ephemerides, NASA's Navigation and Ancillary Information Facility for SPICE, Brandon Rhodes and contributors for jplephem, and Rob See, whose public comment prompted the move to SPICE.
 
 # References
