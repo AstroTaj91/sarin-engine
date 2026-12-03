@@ -1,7 +1,7 @@
 """Planar circular restricted three-body problem (Earth-Moon), used only as a method check.
 
 Reproduces the published optimum of He, Ma & Li (2021), "Properties of the lunar gravity assisted
-transfers from LEO to the retrograde-GEO", Scientific Reports 11, 19300
+transfers from LEO to the retrograde-GEO", Scientific Reports 11, 18813
 (doi:10.1038/s41598-021-98231-1): a two-impulse transfer from a 6545 km (167 km altitude)
 prograde circular LEO, through one lunar swing-by, to a retrograde circular orbit at GEO radius
 (42164 km). Published optimum: total 4.2509 km/s at a transfer time of 1.76 TU (7.65 days), with

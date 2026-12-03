@@ -240,7 +240,7 @@
    "total_kms": 4.291333558467146
   }
  ],
- "note": "Planar CR3BP method check against He, Ma & Li (2021), Sci. Rep. 11, 19300. Produced by sarin_engine.cr3bp.reproduce(). At the published 1.76 TU the same solver gives total 4.2657 km/s, perilune 590.7 km (constants sensitivity: <0.2 m/s).",
+ "note": "Planar CR3BP method check against He, Ma & Li (2021), Sci. Rep. 11, 18813. Produced by sarin_engine.cr3bp.reproduce(). At the published 1.76 TU the same solver gives total 4.2657 km/s, perilune 590.7 km (constants sensitivity: <0.2 m/s).",
  "at_published_time": {
   "t_tu": 1.76,
   "total_kms": 4.2657,

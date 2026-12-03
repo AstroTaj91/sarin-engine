@@ -73,6 +73,15 @@ Fork this repository, open the **Actions** tab, and run **full-pipeline** with a
 **3. Docker**
 The GMAT workflow uses the community image `ghcr.io/astro-tools/gmat:R2026a` (GMAT preinstalled). A Sarin Engine image is planned.
 
+## Earth-orbit plane changes with one lunar flyby (new in 0.4.0)
+
+`sarin plane-change GEO-50` (or `GEO-28.5`, `GEO-51.6`, `GEO-80`, `RGEO-28.5`, `all`) finds the cheapest
+two-impulse transfer from an inclined low Earth orbit through one lunar flyby to geostationary or
+retrograde geostationary orbit, and compares it with Hohmann and bi-elliptic transfers that change the
+plane with burns. `sarin plane-change --gmat` re-flies the saved cases in GMAT; `sarin plane-change --cr3bp`
+runs the three-body method check. The question is the one studied by Jah, Potterveld, Rustick & Madler
+(1999, AAS 99-107); results, benchmarks and the pre-declared protocol are in `data/earthplane/`.
+
 ## Verification gates
 
 A trajectory counts as independently checked (trust level T3) only if GMAT agrees with the engine on all of these:

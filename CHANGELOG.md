@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (3 December 2026)
+
+**New: Earth-orbit plane changes with one lunar flyby** (`sarin plane-change`)
+- Two-impulse transfers from a circular low Earth orbit, through one lunar flyby, to a circular geostationary or retrograde geostationary orbit, optimised on DE442 (Earth, Moon, Sun point masses) over departure epoch, orbit node, burn point and burn size. Analytic baselines: Hohmann with the plane change split optimally between its burns, bi-elliptic with apogee up to 400,000 km, and the bi-parabolic limit.
+- The question comes from Jah, Potterveld, Rustick & Madler (1999), "Use of Lunar Gravity Assists for Earth Orbit Plane Changes, Part I", AAS 99-107, pointed out to us by Moriba Jah. Its conclusion (lunar gravity assist cheaper than Hohmann and bi-elliptic for GEO and retrograde final orbits) holds in all five cases we ran; we could not read its tables.
+- Protocol committed before the DE442 runs (`data/earthplane/PROTOCOL.md`); results in `data/earthplane/RESULTS.md`.
+- Method check: a planar three-body solver (`cr3bp.py`) reproduces He, Ma & Li (2021) to 14.8 m/s (4.2657 vs 4.2509 km/s), perilune inside their range; residual unexplained.
+- Benchmarks (Choi et al. 2021, Table 6): 50° and 80° cases within tolerance; the 51.6° insertion burn is 52 m/s below Ocampo's, a narrow miss of the pre-declared 50 m/s.
+- T3: new `earthplane-gmat` workflow re-flies every case in GMAT R2026a (SPICE mode, no correction burn). All five pass: perilune time 0.05 s, perilune altitude 36 m, perigee radius 1.6 km, inclination 0.003°, insertion burn 0.03 m/s.
+
+## Unreleased (before 0.4.0)
 
 **Corrections to the 0.3.0 notes below (2 December 2026)**
 - The 2035 full model on DE442 has two neighbouring optima, and which one the optimiser reaches depends on the machine. One is the published trajectory (108.3 m/s, flyby 124 km, Mars arrival 5 January 2036); the other saves 109.1 m/s (flyby 116 km, arrival 11 January 2036). On GitHub's runners, identical code reached 108.3 m/s in seven of nine pipeline runs on 1 December and 109.1 m/s in two; a cloud workstation reached 109.1 m/s on 1 and 2 December. Both pass every T2 check and every GMAT gate. The 0.3.0 notes below describe only the 109.1 m/s solution, and "same as locally" was true for one run, not in general. Report this window's saving as 108 to 109 m/s.

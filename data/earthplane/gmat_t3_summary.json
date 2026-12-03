@@ -1,0 +1,112 @@
+{
+  "GEO-28.5": {
+    "case": "GEO-28.5",
+    "perilune_time_diff_s": 0.0498,
+    "perilune_alt_gmat_km": 6784.6887,
+    "perilune_alt_engine_km": 6784.6559,
+    "perigee_time_diff_s": 0.629,
+    "perigee_radius_gmat_km": 42164.265,
+    "perigee_radius_engine_km": 42164.17,
+    "final_inc_gmat_deg": 0.00039,
+    "final_inc_engine_deg": 0.0,
+    "insertion_gmat_ms": 1084.345,
+    "insertion_engine_ms": 1084.347,
+    "gates": {
+      "perilune_time": true,
+      "perilune_altitude": true,
+      "perigee_radius": true,
+      "final_inclination": true,
+      "insertion_burn": true
+    },
+    "passed": true,
+    "trust": "T3"
+  },
+  "GEO-50": {
+    "case": "GEO-50",
+    "perilune_time_diff_s": 0.0453,
+    "perilune_alt_gmat_km": 5972.7711,
+    "perilune_alt_engine_km": 5972.7357,
+    "perigee_time_diff_s": 0.63,
+    "perigee_radius_gmat_km": 42164.1645,
+    "perigee_radius_engine_km": 42164.17,
+    "final_inc_gmat_deg": 0.00042,
+    "final_inc_engine_deg": 0.0,
+    "insertion_gmat_ms": 1087.236,
+    "insertion_engine_ms": 1087.237,
+    "gates": {
+      "perilune_time": true,
+      "perilune_altitude": true,
+      "perigee_radius": true,
+      "final_inclination": true,
+      "insertion_burn": true
+    },
+    "passed": true,
+    "trust": "T3"
+  },
+  "GEO-51.6": {
+    "case": "GEO-51.6",
+    "perilune_time_diff_s": 0.0444,
+    "perilune_alt_gmat_km": 5865.3484,
+    "perilune_alt_engine_km": 5865.3128,
+    "perigee_time_diff_s": 0.631,
+    "perigee_radius_gmat_km": 42164.1568,
+    "perigee_radius_engine_km": 42164.17,
+    "final_inc_gmat_deg": 0.00043,
+    "final_inc_engine_deg": 0.0,
+    "insertion_gmat_ms": 1087.825,
+    "insertion_engine_ms": 1087.825,
+    "gates": {
+      "perilune_time": true,
+      "perilune_altitude": true,
+      "perigee_radius": true,
+      "final_inclination": true,
+      "insertion_burn": true
+    },
+    "passed": true,
+    "trust": "T3"
+  },
+  "GEO-80": {
+    "case": "GEO-80",
+    "perilune_time_diff_s": 0.0391,
+    "perilune_alt_gmat_km": 4082.0623,
+    "perilune_alt_engine_km": 4082.0272,
+    "perigee_time_diff_s": 0.651,
+    "perigee_radius_gmat_km": 42164.0253,
+    "perigee_radius_engine_km": 42164.17,
+    "final_inc_gmat_deg": 0.00061,
+    "final_inc_engine_deg": 0.0,
+    "insertion_gmat_ms": 1101.149,
+    "insertion_engine_ms": 1101.148,
+    "gates": {
+      "perilune_time": true,
+      "perilune_altitude": true,
+      "perigee_radius": true,
+      "final_inclination": true,
+      "insertion_burn": true
+    },
+    "passed": true,
+    "trust": "T3"
+  },
+  "RGEO-28.5": {
+    "case": "RGEO-28.5",
+    "perilune_time_diff_s": 0.0159,
+    "perilune_alt_gmat_km": 630.9917,
+    "perilune_alt_engine_km": 630.9761,
+    "perigee_time_diff_s": -1.2,
+    "perigee_radius_gmat_km": 42162.6112,
+    "perigee_radius_engine_km": 42164.17,
+    "final_inc_gmat_deg": 179.99714,
+    "final_inc_engine_deg": 180.0,
+    "insertion_gmat_ms": 1045.552,
+    "insertion_engine_ms": 1045.525,
+    "gates": {
+      "perilune_time": true,
+      "perilune_altitude": true,
+      "perigee_radius": true,
+      "final_inclination": true,
+      "insertion_burn": true
+    },
+    "passed": true,
+    "trust": "T3"
+  }
+}

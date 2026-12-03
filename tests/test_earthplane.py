@@ -37,7 +37,7 @@ def test_insertion_from_state_zero_for_circular_equatorial():
     assert insertion_from_state(r, [-a for a in v], 180.0) == pytest.approx(0.0, abs=1e-9)
 
 
-@pytest.mark.parametrize("f", sorted(DATA.glob("*.json")), ids=lambda p: p.stem)
+@pytest.mark.parametrize("f", [DATA / f"{c}.json" for c in ep.CASES], ids=lambda p: p.stem)
 def test_saved_cases_meet_their_constraints(f):
     d = json.loads(f.read_text())
     assert abs(d["perigee_radius_km"] - ep.R_GEO) < 0.01
