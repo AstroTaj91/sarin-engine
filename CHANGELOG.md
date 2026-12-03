@@ -7,6 +7,9 @@
 - Both tool problems listed under "Fixed" were already known to their maintainers: the jplephem padding problem has an open fix (python-jplephem pull request 69), and the GMAT error-file problem is GMAT ticket GMT-8345 (open since April 2025). The workarounds here stand.
 - Software paper version 2 (describes this release): see `paper/`.
 
+**Software paper version 3 (3 December 2026)**
+- Related work now credits Luna 3 (1959) and Lidov and Teslenko (Astronomy Letters 1994 and 1995) on using lunar gravity for flights to near-Earth asteroids and comets, and notes that lunar-flyby window studies are routine agency work. Prompted by public comments from Aaron Rosengren and Moriba Jah. No code or results changed.
+
 ## 0.3.0 (December 2026)
 
 **Planet positions now come from JPL's DE442 SPICE kernel, in every stage**
