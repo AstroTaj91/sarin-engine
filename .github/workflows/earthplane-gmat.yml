@@ -18,6 +18,9 @@ jobs:
         run: pip install -e ".[dev,gmat]" || pip install --break-system-packages -e ".[dev,gmat]"
       - name: Fly the saved plane-change solutions in GMAT
         run: sarin plane-change --gmat --gmat-outdir earthplane_gmat
+      - name: Results as annotations (readable through the API)
+        if: always()
+        run: python3 -c "import json,pathlib;[print('::notice title=GMAT '+k+'::'+json.dumps(v)) for k,v in json.loads(pathlib.Path('earthplane_gmat/summary.json').read_text()).items()]"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -32,5 +35,5 @@ jobs:
           git checkout --orphan earthplane-gmat-results
           git rm -rf -q . || true
           cp -r /tmp/res/earthplane_gmat . && find earthplane_gmat -name "*.txt" -size +2M -delete || true
-          git add earthplane_gmat && git commit -qm "GMAT check of plane-change cases ($(date -u +%F' '%H:%M), from ${GITHUB_SHA::7})" || exit 0
+          git add earthplane_gmat && git commit -qm "GMAT check of plane-change cases from $GITHUB_SHA" || exit 0
           git push -f origin earthplane-gmat-results

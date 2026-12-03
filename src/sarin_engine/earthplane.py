@@ -119,6 +119,8 @@ class Transfer:
         """Coast to the first Earth perigee after min_days. Returns None if it hits the Moon or
         finds no perigee."""
         B = self.B
+        if not (np.isfinite(t0) and np.all(np.isfinite(r)) and np.all(np.isfinite(v))):
+            return None
 
         def ev_perigee(t, y):
             return (y[:3] @ y[3:]) if t > min_days * DAY else 1.0
@@ -258,6 +260,8 @@ def _kepler_reach(r0, dv1, r_target):
     """Two-body true anomaly and time (days) to reach r_target after a tangential burn at r0."""
     v = _vc(r0) + dv1
     e = r0 * v**2 / muE - 1
+    if e >= 0.999:          # (near-)escape: no Kepler aim point; skip
+        return None
     p = r0 * (1 + e)
     a = p / (1 - e**2)
     cosnu = (p / r_target - 1) / e
