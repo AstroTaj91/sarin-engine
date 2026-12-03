@@ -1,0 +1,52 @@
+% Sarin Engine, Earth-orbit plane change case RGEO-28.5. Generated; do not edit by hand.
+% Starts just after the translunar burn, coasts through the lunar flyby to the first Earth perigee.
+% No correction burn. The insertion burn is computed from the reported perigee state.
+SolarSystem.EphemerisSource = 'SPICE';
+SolarSystem.SPKFilename = '/__w/sarin-engine/sarin-engine/src/sarin_engine/data/kernels/de442_2025_2051.bsp';
+Mars.OrbitSpiceKernelName = {'/__w/sarin-engine/sarin-engine/src/sarin_engine/data/kernels/planet_centers_2025_2051.bsp'};
+Jupiter.OrbitSpiceKernelName = {'/__w/sarin-engine/sarin-engine/src/sarin_engine/data/kernels/planet_centers_2025_2051.bsp'};
+Saturn.OrbitSpiceKernelName = {'/__w/sarin-engine/sarin-engine/src/sarin_engine/data/kernels/planet_centers_2025_2051.bsp'};
+Uranus.OrbitSpiceKernelName = {'/__w/sarin-engine/sarin-engine/src/sarin_engine/data/kernels/planet_centers_2025_2051.bsp'};
+Neptune.OrbitSpiceKernelName = {'/__w/sarin-engine/sarin-engine/src/sarin_engine/data/kernels/planet_centers_2025_2051.bsp'};
+Pluto.OrbitSpiceKernelName = {'/__w/sarin-engine/sarin-engine/src/sarin_engine/data/kernels/planet_centers_2025_2051.bsp'};
+
+Create Spacecraft Sat;
+Sat.DateFormat = TDBGregorian;
+Sat.Epoch = '14 Jan 2028 02:49:45.633';
+Sat.CoordinateSystem = EarthMJ2000Eq;
+Sat.DisplayStateType = Cartesian;
+Sat.X = 6483.835526016119;
+Sat.Y = 389.7147091295719;
+Sat.Z = 804.24975341584;
+Sat.VX = -1.2128455000045024;
+Sat.VY = 9.698400878402879;
+Sat.VZ = 5.078436260008466;
+Sat.DryMass = 1000;
+
+Create ForceModel NearEarthFM;
+NearEarthFM.CentralBody = Earth;
+NearEarthFM.PointMasses = {Earth, Luna, Sun};
+NearEarthFM.Drag = None;
+NearEarthFM.SRP = Off;
+NearEarthFM.ErrorControl = RSSStep;
+
+Create Propagator NearEarthProp;
+NearEarthProp.FM = NearEarthFM;
+NearEarthProp.Type = PrinceDormand78;
+NearEarthProp.InitialStepSize = 30;
+NearEarthProp.Accuracy = 1e-13;
+NearEarthProp.MinStep = 0;
+NearEarthProp.MaxStep = 1800;
+
+Create ReportFile Results;
+Results.Filename = 'results.txt';
+Results.WriteHeaders = false;
+Results.Precision = 16;
+
+BeginMissionSequence;
+
+Report Results Sat.TDBGregorian Sat.Earth.RMAG Sat.EarthMJ2000Eq.INC Sat.EarthMJ2000Eq.VMAG;
+Propagate NearEarthProp(Sat) {Sat.Luna.Periapsis};
+Report Results Sat.TDBGregorian Sat.Luna.RMAG Sat.Earth.RMAG;
+Propagate NearEarthProp(Sat) {Sat.Earth.Periapsis};
+Report Results Sat.TDBGregorian Sat.Earth.RMAG Sat.EarthMJ2000Eq.INC Sat.EarthMJ2000Eq.X Sat.EarthMJ2000Eq.Y Sat.EarthMJ2000Eq.Z Sat.EarthMJ2000Eq.VX Sat.EarthMJ2000Eq.VY Sat.EarthMJ2000Eq.VZ;

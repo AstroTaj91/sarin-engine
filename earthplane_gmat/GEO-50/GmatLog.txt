@@ -1,0 +1,27 @@
+GMAT Build Date: Mar 30 2026 10:09:27
+
+GMAT API Log: Created Thu Dec  3 15:49:30 2026
+
+
+Logging to /__w/sarin-engine/sarin-engine/earthplane_gmat/GEO-50/GmatLog.txt
+Running mission...
+Successfully set Planetary Source to use: DE405
+Successfully set Planetary Source to use: SPICE
+Kernel /__w/sarin-engine/sarin-engine/src/sarin_engine/data/kernels/de442_2025_2051.bsp has been loaded.
+Kernel /opt/gmat/data/planetary_coeff/SPICEPlanetaryConstantsKernel.tpc has been loaded.
+Kernel /opt/gmat/data/time/SPICELeapSecondKernel.tls has been loaded.
+Kernel /opt/gmat/data/planetary_coeff/SPICEEarthPredictedKernel.bpc has been loaded.
+Kernel /opt/gmat/data/planetary_coeff/SPICEEarthCurrentKernel.bpc has been loaded.
+Kernel /opt/gmat/data/planetary_coeff/earth_latest_high_prec.bpc has been loaded.
+Kernel /__w/sarin-engine/sarin-engine/src/sarin_engine/data/kernels/planet_centers_2025_2051.bsp has been loaded.
+Kernel /opt/gmat/data/planetary_coeff/SPICELunaCurrentKernel.bpc has been loaded.
+Kernel /opt/gmat/data/planetary_coeff/SPICELunaFrameKernel.tf has been loaded.
+
+Mission run completed.
+===> Total Run Time: 0.236 seconds
+
+========================================
+
+Log closed: Thu Dec  3 15:49:31 2026
+
+

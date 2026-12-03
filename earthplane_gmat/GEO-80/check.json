@@ -1,0 +1,22 @@
+{
+  "case": "GEO-80",
+  "perilune_time_diff_s": 0.0391,
+  "perilune_alt_gmat_km": 4082.0623,
+  "perilune_alt_engine_km": 4082.0272,
+  "perigee_time_diff_s": 0.651,
+  "perigee_radius_gmat_km": 42164.0253,
+  "perigee_radius_engine_km": 42164.17,
+  "final_inc_gmat_deg": 0.00061,
+  "final_inc_engine_deg": 0.0,
+  "insertion_gmat_ms": 1101.149,
+  "insertion_engine_ms": 1101.148,
+  "gates": {
+    "perilune_time": true,
+    "perilune_altitude": true,
+    "perigee_radius": true,
+    "final_inclination": true,
+    "insertion_burn": true
+  },
+  "passed": true,
+  "trust": "T3"
+}
