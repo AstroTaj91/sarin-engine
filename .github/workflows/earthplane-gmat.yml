@@ -1,0 +1,39 @@
+name: earthplane-gmat
+# Trust level T3 for the Earth-orbit plane-change cases (GEO and retrograde GEO via one lunar flyby):
+# fly each saved T2 solution in NASA's open source GMAT, SPICE mode on the same DE442 kernel.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["data/earthplane/*.json", "src/sarin_engine/earthplane*.py", ".github/workflows/earthplane-gmat.yml"]
+permissions:
+  contents: write
+jobs:
+  gmat:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/astro-tools/gmat:R2026a
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: pip install -e ".[dev,gmat]" || pip install --break-system-packages -e ".[dev,gmat]"
+      - name: Fly the saved plane-change solutions in GMAT
+        run: sarin plane-change --gmat --gmat-outdir earthplane_gmat
+      - name: Results as annotations (readable through the API)
+        if: always()
+        run: python3 -c "import json,pathlib;[print('::notice title=GMAT '+k+'::'+json.dumps(v)) for k,v in json.loads(pathlib.Path('earthplane_gmat/summary.json').read_text()).items()]"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: earthplane-gmat
+          path: earthplane_gmat
+      - name: Publish results to a branch
+        if: always()
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name "earthplane-gmat-bot"; git config user.email "actions@users.noreply.github.com"
+          mkdir -p /tmp/res && cp -r earthplane_gmat /tmp/res/ || true
+          git checkout --orphan earthplane-gmat-results
+          git rm -rf -q . || true
+          cp -r /tmp/res/earthplane_gmat . && find earthplane_gmat -name "*.txt" -size +2M -delete || true
+          git add earthplane_gmat && git commit -qm "GMAT check of plane-change cases from $GITHUB_SHA" || exit 0
+          git push -f origin earthplane-gmat-results

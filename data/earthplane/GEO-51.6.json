@@ -1,0 +1,64 @@
+{
+  "case": "GEO-51.6",
+  "model": "Earth, Moon, Sun point masses; JPL DE442 (SPICE SPK)",
+  "leo_alt_km": 200.0,
+  "leo_inc_deg": 51.6,
+  "target_inc_deg": 0.0,
+  "tli_epoch_tdb": "2028-01-11T23:59:15.576163",
+  "raan_deg": 351.47924197525833,
+  "arg_lat_deg": 4.326380203529174,
+  "state_eme2000_km_kms": [
+    6532.6627072807005,
+    -667.0538301961393,
+    388.9004130798006,
+    0.18737342922890318,
+    6.807882314925405,
+    8.529629819539238
+  ],
+  "perilune_epoch_tdb": "2028-01-16T07:16:41.585614",
+  "perilune_alt_km": 5865.312815720577,
+  "perigee_epoch_tdb": "2028-01-19T16:12:11.894316",
+  "perigee_radius_km": 42164.17000003249,
+  "final_inc_deg": 0.0,
+  "perigee_speed_kms": 4.162485322799827,
+  "tof_days": 7.675651830469157,
+  "dv_tli_ms": 3130.72589568886,
+  "dv_insertion_ms": 1087.8252369904671,
+  "dv_total_ms": 4218.551132679328,
+  "baselines_ms": {
+    "hohmann_optimal_split": 4845.703357154869,
+    "hohmann_all_at_apogee": 4884.349460360329,
+    "bielliptic": 4547.796986183755,
+    "bielliptic_rb_km": 400000.0,
+    "biparabolic_limit": 4497.91269654794
+  },
+  "saving_vs_best_direct_ms": 329.24585350442703,
+  "jah_conclusion_holds": true,
+  "benchmark": {
+    "source": "Ocampo, AsiaSat-3/HGS-1 study (as tabulated by Choi et al. 2021)",
+    "tli": 3106,
+    "geoim": 1140
+  },
+  "benchmark_check": {
+    "tli_diff_ms": 24.7,
+    "insertion_diff_ms": 52.2,
+    "within_50ms": false
+  },
+  "starts_tried": 13,
+  "all_feasible_totals_ms": [
+    4218.6,
+    4218.6,
+    4218.6,
+    4218.6,
+    4218.6,
+    4218.7,
+    4227.9,
+    4250.0,
+    4251.0,
+    4251.0,
+    4251.0,
+    4251.0,
+    4279.6
+  ],
+  "trust": "T2"
+}
