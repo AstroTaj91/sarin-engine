@@ -1,0 +1,60 @@
+{
+  "case": "RGEO-28.5",
+  "model": "Earth, Moon, Sun point masses; JPL DE442 (SPICE SPK)",
+  "leo_alt_km": 167.0,
+  "leo_inc_deg": 28.5,
+  "target_inc_deg": 180.0,
+  "tli_epoch_tdb": "2028-01-14T02:49:45.632175",
+  "raan_deg": 350.2579384317728,
+  "arg_lat_deg": 14.922820181542754,
+  "state_eme2000_km_kms": [
+    6483.836526610486,
+    389.7067079489269,
+    804.2455637056769,
+    -1.2128378955599712,
+    9.698401335468642,
+    5.078437203255591
+  ],
+  "perilune_epoch_tdb": "2028-01-16T05:01:48.248066",
+  "perilune_alt_km": 630.9761410729097,
+  "perigee_epoch_tdb": "2028-01-21T14:17:53.977081",
+  "perigee_radius_km": 42164.170000019716,
+  "final_inc_deg": 180.0,
+  "perigee_speed_kms": 4.120184830046081,
+  "tof_days": 7.477874362340565,
+  "dv_tli_ms": 3210.6971786315376,
+  "dv_insertion_ms": 1045.5247442362554,
+  "dv_total_ms": 4256.221922867793,
+  "baselines_ms": {
+    "hohmann_optimal_split": 6999.615075291056,
+    "hohmann_all_at_apogee": 7003.829417559264,
+    "bielliptic": 4803.5725559648,
+    "bielliptic_rb_km": 400000.0,
+    "biparabolic_limit": 4506.030911790293
+  },
+  "saving_vs_best_direct_ms": 547.3506330970067,
+  "jah_conclusion_holds": true,
+  "benchmark": {
+    "source": "He, Ma & Li 2021, planar CR3BP from an equatorial LEO",
+    "total": 4250.9
+  },
+  "benchmark_check": null,
+  "starts_tried": 14,
+  "all_feasible_totals_ms": [
+    4256.2,
+    4256.2,
+    4256.2,
+    4256.2,
+    4256.2,
+    4258.2,
+    4258.6,
+    4265.1,
+    4265.1,
+    4265.1,
+    4265.1,
+    4265.1,
+    4265.1,
+    4324.2
+  ],
+  "trust": "T2"
+}

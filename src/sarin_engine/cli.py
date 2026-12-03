@@ -172,8 +172,9 @@ def _plane_change(a) -> int:
     if a.cr3bp:
         from .cr3bp import reproduce
         out = reproduce()
-        Path(a.outdir).mkdir(parents=True, exist_ok=True)
-        Path(a.outdir, "cr3bp_method_check.json").write_text(json.dumps(out, indent=2, default=float))
+        d = Path(a.outdir, "method_check")
+        d.mkdir(parents=True, exist_ok=True)
+        Path(d, "cr3bp_he_ma_li_2021.json").write_text(json.dumps(out, indent=2, default=float))
         return 0
     if a.gmat:
         from .earthplane_gmat import verify_all
