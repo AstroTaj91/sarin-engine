@@ -13,7 +13,7 @@ authors:
 affiliations:
   - name: Tempus Innovation Corp., Canada
     index: 1
-date: 2 December 2026
+date: 3 December 2026
 bibliography: paper.bib
 ---
 
@@ -23,7 +23,7 @@ The Sarin Engine is an open-source Python package and set of GitHub workflows th
 
 The engine decides the trust level itself, from saved output files, and a `publish-kit` command turns those files into a write-up, Zenodo metadata and checksums, so that a student or independent researcher can publish a result under their own name with every number traceable to code and data. The physics needs no accounts or API keys, and the whole pipeline, including GMAT, can run on GitHub's free runners from a forked repository.
 
-Version 0.3.0 covers Earth–Moon–Mars departures with a single unpowered lunar flyby in ten Mars windows from 2026 to 2046. This is version 2 of this paper; it describes software release 0.3.0, which moved every stage from JPL's DE421 ephemeris to DE442 read through SPICE. The changes since version 1 are listed at the end.
+Version 0.3.0 covers Earth–Moon–Mars departures with a single unpowered lunar flyby in ten Mars windows from 2026 to 2046. This is version 3 of this paper; it describes software release 0.3.0, which moved every stage from JPL's DE421 ephemeris to DE442 read through SPICE. The changes since earlier versions are listed at the end.
 
 # Statement of need
 
@@ -41,7 +41,7 @@ The intended users are students, educators and independent researchers who want 
 
 GMAT [@hughes2014] is a high-fidelity, open-source mission design tool and is used here as the independent checker. It is not a search tool, and setting up a targeting problem requires experience. The NASA Ames Trajectory Browser [@foster2012] is a web search engine over precomputed impulsive trajectories to planets and small bodies, including simple gravity assists on outbound legs; it is valuable for exploration and teaching, but it searches precomputed solutions rather than optimising and independently checking a user's own case. pykep [@pykep] is a widely used astrodynamics toolbox (Lambert solvers, propagators, optimisation building blocks) aimed at researchers who assemble their own pipelines. The NASA Mars handbook [@burke2010] provides direct-launch porkchop data for 2026 to 2045 but no lunar-assist options. NASA's SPICE toolkit [@acton1996; @acton2018] is the standard way to read planetary ephemerides and mission geometry; by design it does not design or optimise trajectories, and the engine uses it as its data layer rather than as a competitor.
 
-Earth–Moon–Mars single-flyby trajectories are not new: they were studied for earlier windows by @oliveira2017 and @rosa2020, and the engine grew out of a study of the 2035 to 2041 windows [@sarin2026]. What the Sarin Engine adds is not the route but the workflow: an end-to-end, open pipeline in which survey, full model, independent check and publication are each a single command, the trust level is computed rather than asserted, and every run carries a provenance record.
+Using the Moon's gravity to reshape a spacecraft's path is older than interplanetary gravity assists. In 1959, Luna 3 flew past the Moon to photograph its far side, and the encounter was designed to swing its orbit around so that the images could be sent back with good ground-station coverage [@williams2024]. Lidov and Teslenko later showed that passing close to the Moon on the way out can save roughly 150 m/s of characteristic velocity on flights to asteroids and comets that approach Earth's orbit, and described a method for constructing such trajectories [@lidov1994; @lidov1995]. Earth–Moon–Mars single-flyby trajectories have also been studied for earlier Mars windows [@oliveira2017; @rosa2020], and the engine grew out of a study of the 2035 to 2041 windows [@sarin2026]. Lunar-flyby studies of launch windows are also routine work at space agencies, much of it unpublished. What the Sarin Engine adds is not the route but the workflow: an end-to-end, open pipeline in which survey, full model, independent check and publication are each a single command, the trust level is computed rather than asserted, and every run carries a provenance record.
 
 # Software design
 
@@ -71,7 +71,13 @@ The same survey also runs in the browser through Pyodide, with no installation. 
 
 Six of the ten windows the engine knows have no published lunar-flyby result from this project. The engine is designed so that each can be taken to a GMAT-checked result, and published, by someone with no prior astrodynamics training. Results produced with the engine will be listed in the repository.
 
-# Changes since version 1 of this paper
+# Changes since earlier versions of this paper
+
+Version 3:
+
+- Related work: credits Luna 3 (1959) and the work of Lidov and Teslenko on lunar gravity assists for flights to near-Earth asteroids and comets [@lidov1994; @lidov1995], and notes that lunar-flyby window studies are routine agency work. No software, results or numbers changed.
+
+Version 2:
 
 - Ephemeris: DE442 read through SPICE in every stage, including GMAT, replacing DE421 (version 1 described software release 0.2.0).
 - Correction: version 1 reported GMAT flyby altitudes "within 0.8 km" of the engine. About 0.80 km of that difference came from comparing altitudes computed with two different lunar radii (GMAT 1738.2 km, engine 1737.4 km), not from the trajectories. Compared consistently, the agreement is under 0.1 km, as reported above.
@@ -83,6 +89,6 @@ Much of the code, documentation and this paper's first draft were written by Cla
 
 # Acknowledgements
 
-The author thanks the GMAT development team at NASA Goddard Space Flight Center for making GMAT open source, the maintainers of the community GMAT container image, JPL for the DE442 ephemerides, NASA's Navigation and Ancillary Information Facility for SPICE, Brandon Rhodes and contributors for jplephem, and Rob See, whose public comment prompted the move to SPICE.
+The author thanks the GMAT development team at NASA Goddard Space Flight Center for making GMAT open source, the maintainers of the community GMAT container image, JPL for the DE442 ephemerides, NASA's Navigation and Ancillary Information Facility for SPICE, Brandon Rhodes and contributors for jplephem, Rob See, whose public comment prompted the move to SPICE, and Moriba Jah and Aaron Rosengren, whose public comments pointed to the routine agency practice and the Soviet work on lunar gravity assists credited above.
 
 # References
