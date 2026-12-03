@@ -1,0 +1,23 @@
+name: earthplane-gmat
+# Trust level T3 for the Earth-orbit plane-change cases (GEO and retrograde GEO via one lunar flyby):
+# fly each saved T2 solution in NASA's open source GMAT, SPICE mode on the same DE442 kernel.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["data/earthplane/*.json", "src/sarin_engine/earthplane*.py", ".github/workflows/earthplane-gmat.yml"]
+jobs:
+  gmat:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/astro-tools/gmat:R2026a
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: pip install -e ".[dev,gmat]" || pip install --break-system-packages -e ".[dev,gmat]"
+      - name: Fly the saved plane-change solutions in GMAT
+        run: sarin plane-change --gmat --gmat-outdir earthplane_gmat
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: earthplane-gmat
+          path: earthplane_gmat

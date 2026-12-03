@@ -10,6 +10,9 @@
     sarin card 2043              plain-language result card from saved outputs
     sarin publish-kit 2043 --author "Your Name"   write-up + Zenodo metadata for your result
     sarin windows                list the Mars windows the engine knows
+    sarin plane-change GEO-50    LEO to GEO (or retrograde GEO) with one lunar flyby vs Hohmann/bi-elliptic (T2)
+    sarin plane-change --gmat    GMAT check of every saved plane-change case (T3)
+    sarin plane-change --cr3bp   method check: reproduce He, Ma & Li (2021) in the planar three-body problem
 """
 from __future__ import annotations
 
@@ -165,6 +168,24 @@ def _windows(_a) -> int:
 from .report import summarise  # noqa: E402,F401
 
 
+def _plane_change(a) -> int:
+    if a.cr3bp:
+        from .cr3bp import reproduce
+        out = reproduce()
+        Path(a.outdir).mkdir(parents=True, exist_ok=True)
+        Path(a.outdir, "cr3bp_method_check.json").write_text(json.dumps(out, indent=2, default=float))
+        return 0
+    if a.gmat:
+        from .earthplane_gmat import verify_all
+        res = verify_all(a.outdir, a.gmat_outdir)
+        return 0 if res and all(r.get("passed") for r in res.values()) else 1
+    from .earthplane import CASES, run_case
+    cases = list(CASES) if a.case in (None, "all") else [a.case]
+    for c in cases:
+        run_case(c, outdir=a.outdir)
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="sarin", description="The Sarin Engine")
     p.add_argument("--version", action="version", version=__version__)
@@ -187,6 +208,10 @@ def main(argv=None) -> int:
     k.add_argument("--rundir", default="runs"); k.add_argument("--gmatdir", default="gmat_runs")
     k.add_argument("--outdir", default="publish"); k.set_defaults(f=_kit)
     sub.add_parser("windows").set_defaults(f=_windows)
+    pc = sub.add_parser("plane-change"); pc.add_argument("case", nargs="?")
+    pc.add_argument("--gmat", action="store_true"); pc.add_argument("--cr3bp", action="store_true")
+    pc.add_argument("--outdir", default="data/earthplane"); pc.add_argument("--gmat-outdir", default="earthplane_gmat")
+    pc.set_defaults(f=_plane_change)
     a = p.parse_args(argv)
     return a.f(a)
 
