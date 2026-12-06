@@ -18,15 +18,24 @@
 - apogee 120,000 to 450,000 km
 - Moon kept at least 66,000 km away during the loops
 
-For 2035 (`data/loops/loops_2035.json`), every one of the 24 launch dates from 1 to 25 days before the stored 2035-06-25 departure is feasible with 1 or 2 loops. The extra burn has a median of 7.1 m/s and a maximum of 30.8 m/s. That gives 25 launch days within 50 m/s, against 1 for the single flyby. Three loops (26 to 37 days early) did not converge and are not reported.
+For 2035 (`data/loops/loops_2035.json`), all 24 launch dates on a 1-day grid from 2 to 25 days before the stored 2035-06-25 departure are feasible with 1 or 2 loops. The extra burn has a median of 7.1 m/s and a maximum of 30.8 m/s. Day 1 was not tried, because the shortest allowed loop lasts 1.83 days. These are point solutions at one fixed launch time of day. Compare them with the T1 single-flyby figure of 1.75 days (Phase 0). Three loops (26 to 37 days early) did not converge and are not reported.
 
-**New: GMAT check of loop cases** (`sarin loops <year> --gmat`, `loops-gmat` workflow). Of three representative cases, one passes every gate (T3). The other two pass every gate except flyby altitude: 125.14 and 125.30 km in GMAT against 123.69 km in the engine, outside the 1 km gate. In all three, GMAT reaches the departure perigee within 0.07 s, 1 m and 0.1 mm/s, and the Mars correction is 2.5 to 3.0 m/s. The flyby gate is kept, so these two are T2, not T3.
+Caveats:
+
+- **Split burn.** 425 to 620 m/s of the departure burn moves to the last perigee, 2 to 25 days after launch. That needs a restartable upper stage or the spacecraft's own engine. The "extra burn" counts impulsive totals only.
+- **Results on the declared limits.** 18 of 24 dates sit on the 29.0° inclination cap, and 10 of the 2-loop dates sit on the 180 km intermediate-perigee floor (drag is not modelled). The day-25 point sits on the 450,000 km apogee ceiling; its jump from 17.7 to 30.8 m/s may be a poor local optimum.
+- **Fairness to direct launches.** Loops would widen a direct launch's period too. That comparison has not been run (protocol red-team check 1), nor have the neighbour restarts (check 2) or the Oliveira out-of-plane check (check 3).
+- **Not modelled:** finite burns, Earth oblateness over weeks of loops, repeated radiation-belt passes, navigation errors, and the launch site's node and time-of-day constraints.
+- **Survey grid.** The Phase 0 launch-energy step (about 45 m/s) is close to the 50 m/s threshold.
+
+**New: GMAT check of loop cases** (`sarin loops <year> --gmat`, `loops-gmat` workflow). Three cases were checked (launch days 2, 9 and 13 early, extras 1.5 to 5.7 m/s; the costlier dates are untested). One passes every gate (T3). The other two pass every gate except flyby altitude: 125.14 and 125.30 km in GMAT against 123.69 km in the engine, outside the 1 km gate. In all three, GMAT reaches the departure perigee within 0.07 s, 1 m and 0.1 mm/s, and the Mars correction is 2.5 to 3.0 m/s. The flyby gate is kept, so these two are T2, not T3.
 
 **Audits by Claude Fable 5.2**, both in `docs/protocols/`:
 
 - The prior-art audit found the technique published (BepiColombo, AAS 04-130, 2004; STEREO; TESS; Casalino & Lantoine 2020). These numbers are a data product, not a discovery.
 - The code audit led to the 29° inclination cap, the stated baselines, interpolated widths and the closure test.
 - The GMAT check itself found a trim-frame bug, now fixed. See the protocol's change log.
+- A results red team led to these caveats.
 
 **Unchanged:** the published Sarin-window results. `sarin verify 2035` still passes every gate.
 
