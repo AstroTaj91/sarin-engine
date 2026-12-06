@@ -377,7 +377,10 @@ def check_loops(sol: dict, case: dict, report: str | Path, loop_report: str | Pa
     gates = {**c.gates,
              "loop_perigee_time": abs(dt) <= TOL_LOOP_PERIGEE_TIME_S,
              "loop_perigee_radius": abs(r_peri - r_eng) <= TOL_LOOP_PERIGEE_RADIUS_KM}
+    v_minus_engine = math.sqrt(sum((a - b) ** 2 for a, b in zip(sol["state_eme2000_km_kms"][3:], case["depart_dv_eme2000_kms"])))
+    speed_diff_mms = (rows[-1][1][2] - v_minus_engine) * 1e6     # GMAT vs engine speed at the departure perigee, before the burn
     return {**asdict(c), "gates": gates, "passed": all(gates.values()), "n_loops": case["n_loops"],
+            "loop_perigee_speed_diff_mms": round(speed_diff_mms, 3),
             "launch_date": case["launch_date"], "loop_perigee_time_diff_s": round(dt, 3),
             "loop_perigee_radius_diff_km": round(r_peri - r_eng, 4),
             "apsis_rows": [[t.isoformat(), v] for t, v in rows]}
@@ -416,6 +419,7 @@ def verify_loops(cases_file: str | Path, outdir: str | Path, window: str | None 
         print(f"{name}: {'PASS' if res.get('passed') else 'FAIL'} "
               + (f"failed {[k for k, v in res['gates'].items() if not v]} " if not res.get('passed') and 'gates' in res else "")
               + (f"perigee dt {res['loop_perigee_time_diff_s']:+.2f} s, dr {res['loop_perigee_radius_diff_km']:+.3f} km, "
+                 f"dv(speed) {res['loop_perigee_speed_diff_mms']:+.1f} mm/s, "
                  f"departure dv {res['departure_dv_ms_gmat']:.2f} vs {res['departure_dv_ms_engine']:.2f} m/s, "
                  f"flyby alt {res['flyby_alt_gmat_km']:.2f} vs {res['flyby_alt_engine_km']:.2f} km, "
                  f"flyby dt {res['flyby_time_diff_s']:+.3f} s, correction {res['correction_ms']:.2f} m/s" if 'gates' in res else res.get("error", "")))
