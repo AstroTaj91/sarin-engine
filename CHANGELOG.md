@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased: launch period and phasing loops (branch feat/launch-period-and-phasing-loops)
+
+**New: `sarin window-width <year>`** (Phase 0, trust level T1). The launch period is the number of launch days whose departure burn fits a rocket budget (the window's best direct burn plus 0, 25, 50 or 100 m/s), for the best direct launch and the best single lunar flyby. Interpolated lengths are reported beside the grid counts. Days within 50 m/s of each family's own best, from `data/launch_period/`:
+
+| Window | Direct | One Moon flyby |
+|---|---|---|
+| 2035 | 30.5 | 1.75 |
+| 2037 | 37.0 | 2.5 |
+| 2039 | 34.0 | 4.25 |
+| 2041 | 25.5 | 2.0 |
+
+**New: `sarin loops <year>`** (Phase 1, trust level T2). Phasing loops in front of a stored lunar-flyby trajectory, by backward shooting in the Sun-Earth-Moon model (DE442):
+
+- along-track and orbit-normal trims at each apogee
+- launch inclination 28.5° to 29.0°
+- apogee 120,000 to 450,000 km
+- Moon kept at least 66,000 km away during the loops
+
+For 2035 (`data/loops/loops_2035.json`), every one of the 24 launch dates from 1 to 25 days before the stored 2035-06-25 departure is feasible with 1 or 2 loops. The extra burn has a median of 7.1 m/s and a maximum of 30.8 m/s. That gives 25 launch days within 50 m/s, against 1 for the single flyby. Three loops (26 to 37 days early) did not converge and are not reported.
+
+**New: GMAT check of loop cases** (`sarin loops <year> --gmat`, `loops-gmat` workflow). Of three representative cases, one passes every gate (T3). The other two pass every gate except flyby altitude: 125.14 and 125.30 km in GMAT against 123.69 km in the engine, outside the 1 km gate. In all three, GMAT reaches the departure perigee within 0.07 s, 1 m and 0.1 mm/s, and the Mars correction is 2.5 to 3.0 m/s. The flyby gate is kept, so these two are T2, not T3.
+
+**Audits by Claude Fable 5.2**, both in `docs/protocols/`:
+
+- The prior-art audit found the technique published (BepiColombo, AAS 04-130, 2004; STEREO; TESS; Casalino & Lantoine 2020). These numbers are a data product, not a discovery.
+- The code audit led to the 29° inclination cap, the stated baselines, interpolated widths and the closure test.
+- The GMAT check itself found a trim-frame bug, now fixed. See the protocol's change log.
+
+**Unchanged:** the published Sarin-window results. `sarin verify 2035` still passes every gate.
+
 ## 0.4.0 (3 December 2026)
 
 **New: Earth-orbit plane changes with one lunar flyby** (`sarin plane-change`)
