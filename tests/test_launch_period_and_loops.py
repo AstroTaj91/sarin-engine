@@ -76,9 +76,16 @@ def test_unpack_zero_is_kepler_speed_along_velocity():
     assert trims.shape == (1, 2) and not trims.any()
 
 
-def test_loop_case_closes_forward():
-    """Fly a stored loop case FORWARD (launch state, apogee trims, departure burn) and check that it
-    reaches the stored departure perigee: an independent check of the backward shooting."""
+def test_vnb_burn_inverts():
+    r = np.array([-3.0e5, 1.2e5, 4.0e4]); v = np.array([0.05, -0.28, 0.03])
+    va = L.vnb_burn(r, v, -0.0054, -0.0028)
+    assert np.allclose(L.pre_burn_velocity(r, va, -0.0054, -0.0028), v, atol=1e-13)
+
+
+def test_loop_cases_close_forward():
+    """Fly every stored loop case FORWARD (launch state, VNB apogee trims in the pre-burn frame as GMAT
+    applies them, departure burn) and check that it reaches the stored departure perigee: an independent
+    check of the backward shooting, in the engine's own dynamics."""
     import json
     from pathlib import Path
     from scipy.integrate import solve_ivp
@@ -87,18 +94,17 @@ def test_loop_case_closes_forward():
     from sarin_engine.gmat import solutions
     d = json.loads(Path(__file__).parents[1].joinpath("data/loops/loops_2035_cases.json").read_text())
     sol = solutions()["2035"]
-    case = next(r for r in d["rows"] if r["feasible"] and r["n_loops"] == 1)
-    tL, tN = L._days(case["launch_epoch_tdb"]), L._days(sol["tli_epoch_tdb"])
-    B = Bodies(tL - 2, tN + 2); f = geo_rhs(B)
-    y = np.asarray(case["launch_state_eme2000_km_kms"], float)
-    ta = L._days(case["apogee_epochs_tdb"][0])
-    s = solve_ivp(f, (tL * DAY, ta * DAY), y, method="DOP853", rtol=1e-11, atol=1e-6)
-    y = s.y[:, -1].copy()
-    tv, tn = case["trims_forward_kms"][0]
-    h = np.cross(y[:3], y[3:]); h /= np.linalg.norm(h)
-    y[3:] += tv * y[3:] / np.linalg.norm(y[3:]) + tn * h
-    s = solve_ivp(f, (ta * DAY, tN * DAY), y, method="DOP853", rtol=1e-11, atol=1e-6)
-    y = s.y[:, -1].copy(); y[3:] += np.asarray(case["depart_dv_eme2000_kms"])
     target = np.asarray(sol["state_eme2000_km_kms"], float)
-    assert np.linalg.norm(y[:3] - target[:3]) < 2.0          # km
-    assert np.linalg.norm(y[3:] - target[3:]) < 2e-3         # km/s
+    tN = L._days(sol["tli_epoch_tdb"])
+    for case in (r for r in d["rows"] if r["feasible"]):
+        tL = L._days(case["launch_epoch_tdb"])
+        B = Bodies(tL - 2, tN + 2); f = geo_rhs(B)
+        y, t = np.asarray(case["launch_state_eme2000_km_kms"], float), tL
+        for ta_iso, (tv, tn) in zip(case["apogee_epochs_tdb"], case["trims_forward_kms"]):
+            ta = L._days(ta_iso)
+            y = solve_ivp(f, (t * DAY, ta * DAY), y, method="DOP853", rtol=1e-11, atol=1e-6).y[:, -1].copy()
+            y[3:] = L.vnb_burn(y[:3], y[3:], tv, tn); t = ta
+        y = solve_ivp(f, (t * DAY, tN * DAY), y, method="DOP853", rtol=1e-11, atol=1e-6).y[:, -1].copy()
+        y[3:] += np.asarray(case["depart_dv_eme2000_kms"])
+        assert np.linalg.norm(y[:3] - target[:3]) < 2.0, case["launch_date"]       # km
+        assert np.linalg.norm(y[3:] - target[3:]) < 2e-3, case["launch_date"]      # km/s

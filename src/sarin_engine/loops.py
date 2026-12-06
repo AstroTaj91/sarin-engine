@@ -82,6 +82,24 @@ def load_solution(window: str, from_file: str | None = None) -> dict:
     return solutions()[str(window)]
 
 
+def vnb_burn(r, v_before, dv_v, dv_n):
+    """Velocity after an impulsive burn given in the pre-burn VNB frame (GMAT: V = v/|v|, N = r x v / |r x v|)."""
+    V = v_before / np.linalg.norm(v_before)
+    N = np.cross(r, v_before); N /= np.linalg.norm(N)
+    return v_before + dv_v * V + dv_n * N
+
+
+def pre_burn_velocity(r, v_after, dv_v, dv_n, iters=50, tol=1e-15):
+    """Invert vnb_burn: the velocity before a VNB burn that ends at v_after."""
+    vb = np.array(v_after, float)
+    for _ in range(iters):
+        nxt = v_after - (vnb_burn(r, vb, dv_v, dv_n) - vb)
+        if np.linalg.norm(nxt - vb) < tol:
+            return nxt
+        vb = nxt
+    return vb
+
+
 def kepler_period_days(r_peri_km: float, r_apo_km: float) -> float:
     a = 0.5 * (r_peri_km + r_apo_km)
     return 2 * np.pi * np.sqrt(a**3 / muE) / DAY
@@ -175,10 +193,10 @@ class LoopProblem:
             moon_min = min(moon_min, self._moon_min(s1, ta, t))
             apos.append(float(np.linalg.norm(ya[:3]))); apo_t.append(float(ta))
             vh = ya[3:] / np.linalg.norm(ya[3:])
-            hh = np.cross(ya[:3], ya[3:]); hh /= np.linalg.norm(hh)
-            # undo the forward-time trim (GMAT VNB: V = velocity, N = orbit normal); V and N are unchanged
-            # by a burn along them, so the same unit vectors serve before and after the burn
-            ya = ya.copy(); ya[3:] = ya[3:] - trims[loop - 1, 0] * vh - trims[loop - 1, 1] * hh
+            # undo the forward-time trim. Its components are along V (velocity) and N (orbit normal) of the
+            # PRE-burn state, as GMAT's VNB burn defines them; an N component turns the velocity, so the
+            # pre-burn velocity is found by fixed-point iteration (found by the GMAT check, 7 Dec 2026)
+            ya = ya.copy(); ya[3:] = pre_burn_velocity(ya[:3], ya[3:], trims[loop - 1, 0], trims[loop - 1, 1])
             p = self._seg(ta, ya, "peri", maxd)
             if p is None:
                 self.cache[k] = bad; return bad
@@ -296,14 +314,14 @@ def solve_one(sol, n_loops, t_launch_days, x0=None, B=None):
     return row, pr
 
 
-def plan_dates(sol, counts=(1, 2, 3), step_days=1.0):
+def plan_dates(sol, counts=(1, 2, 3), step_days=1.0, min_lead_days=0.0):
     """Launch dates to try, each with the fewest loops whose apogee fits the declared range."""
     y = np.asarray(sol["state_eme2000_km_kms"], float)
     rp = float(np.linalg.norm(y[:3]))
     Pmin, Pmax = kepler_period_days(rp, APOGEE_MIN_KM), kepler_period_days(rp, APOGEE_MAX_KM)
     tN = _days(sol["tli_epoch_tdb"])
     out = []
-    lead = step_days
+    lead = max(step_days, min_lead_days)
     while lead <= max(counts) * Pmax + 1e-9:
         n = next((n for n in sorted(counts) if Pmin <= lead / n <= Pmax), None)
         if n is not None:
@@ -312,12 +330,13 @@ def plan_dates(sol, counts=(1, 2, 3), step_days=1.0):
     return out, (Pmin, Pmax)
 
 
-def run(window, outdir="runs", counts=(1, 2, 3), step_days=1.0, from_file=None, progress=print):
+def run(window, outdir="runs", counts=(1, 2, 3), step_days=1.0, from_file=None, progress=print,
+        min_lead_days=0.0, tag=""):
     from .provenance import write_manifest
     out = Path(outdir); out.mkdir(parents=True, exist_ok=True)
     sol = load_solution(window, from_file)
     tN = _days(sol["tli_epoch_tdb"])
-    plan, (Pmin, Pmax) = plan_dates(sol, counts, step_days)
+    plan, (Pmin, Pmax) = plan_dates(sol, counts, step_days, min_lead_days)
     B = Bodies(tN - (max(counts) + 2) * Pmax - 5, tN + 3)
     rows, warm = [], {}
     t_start = time.time()
@@ -363,10 +382,11 @@ def run(window, outdir="runs", counts=(1, 2, 3), step_days=1.0, from_file=None, 
         },
         "runtime_s": round(time.time() - t_start),
     }
-    f = out / f"loops_{window}.json"
+    f = out / f"loops_{window}{tag}.json"
     f.write_text(json.dumps(res, indent=2))
-    write_manifest(out / f"loops_{window}.manifest.json", command="loops",
-                   args={"window": str(window), "counts": list(counts), "step_days": step_days, "from": from_file}, outputs=[f])
+    write_manifest(out / f"loops_{window}{tag}.manifest.json", command="loops",
+                   args={"window": str(window), "counts": list(counts), "step_days": step_days, "from": from_file,
+                         "min_lead_days": min_lead_days}, outputs=[f])
     return res
 
 
