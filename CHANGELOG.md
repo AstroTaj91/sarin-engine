@@ -53,7 +53,7 @@ At the largest budget only 4 days are reachable solely through the Moon (05-31 t
 **GMAT:**
 
 - Direct with loops: both cases pass every gate (Mars correction 2.7 m/s).
-- Flyby with loops: of four cases (launch 2, 9, 13 and 25 days early), only the 2-day case passes. The others fail only the 1 km flyby-altitude gate, by 0.45, 0.61 and 8.2 km, with Mars corrections of 3.0 to 5.1 m/s.
+- Flyby with loops: of four cases (launch 2, 9, 13 and 25 days early), only the 2-day case passes. The others fail only the flyby-altitude gate: GMAT is off by 1.45, 1.61 and 9.17 km against a 1 km tolerance, with Mars corrections of 3.0 to 5.1 m/s.
 - The flyby route is far more sensitive than the direct route, as Martin Ozimek warned. In operations it would need retargeting of the departure burn.
 
 **Caveats:**
