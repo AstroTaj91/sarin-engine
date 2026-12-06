@@ -54,7 +54,12 @@ RTOL, ATOL = 1e-11, 1e-6
 # acceptance for a converged loop solution (all must hold)
 TOL_PERIGEE_KM = 0.1
 TOL_LAUNCH_S = 60.0
-_SPLIT_KM = 60_000.0   # r.v = 0 above this radius is an apogee, below it a perigee
+_SPLIT_KM = 60_000.0
+MAX_EVALS = 900        # per solve; a solve that needs more is reported as not converged
+
+
+class _Budget(Exception):
+    pass   # r.v = 0 above this radius is an apogee, below it a perigee
 
 
 def _days(iso: str) -> float:
@@ -147,6 +152,9 @@ class LoopProblem:
         k = tuple(np.round(np.asarray(x, float), 10))
         if k in self.cache:
             return self.cache[k]
+        self.n_evals = getattr(self, "n_evals", 0) + 1
+        if self.n_evals > getattr(self, "max_evals", np.inf):
+            raise _Budget()
         v_minus, trims = self._unpack(x)
         burnN = float(np.linalg.norm(self.vN - v_minus))
         t, y = self.tN, np.concatenate([self.rN, v_minus])
@@ -216,10 +224,24 @@ class LoopProblem:
                 return np.r_[brentq(f, a, b, xtol=1e-6), np.zeros(self.nvar - 1)]
         return np.zeros(self.nvar)
 
-    def solve(self, x0=None, maxiter=200):
+    def solve(self, x0=None, maxiter=150):
         x0 = self._seed() if x0 is None else np.asarray(x0, float)
-        res = minimize(lambda x: self.evaluate(x)["J"], x0, method="SLSQP", constraints=self.constraints(),
-                       options=dict(maxiter=maxiter, ftol=1e-10, eps=1e-4))
+        self.n_evals, self.max_evals = 0, MAX_EVALS
+        best = {"x": x0}
+
+        def f(x):
+            o = self.evaluate(x)
+            return o["J"]
+        try:
+            res = minimize(f, x0, method="SLSQP", constraints=self.constraints(),
+                           options=dict(maxiter=maxiter, ftol=1e-8, eps=1e-4))
+        except _Budget:
+            from types import SimpleNamespace
+            # keep the best feasible-looking point seen so far
+            pts = [(v["J"], k) for k, v in self.cache.items() if v.get("ok")]
+            xb = np.array(min(pts)[1]) if pts else x0
+            res = SimpleNamespace(x=xb, success=False, message=f"stopped after {MAX_EVALS} evaluations")
+        self.max_evals = np.inf
         o = self.evaluate(res.x)
         feasible = bool(o["ok"]
                         and abs(o["r_launch"] - r0) <= TOL_PERIGEE_KM
