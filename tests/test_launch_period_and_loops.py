@@ -70,10 +70,10 @@ def test_unpack_zero_is_kepler_speed_along_velocity():
     pr.uv = pr.vN / np.linalg.norm(pr.vN); pr.ur = pr.rN / np.linalg.norm(pr.rN)
     pr.uh = np.cross(pr.ur, pr.uv); pr.uh /= np.linalg.norm(pr.uh)
     pr.vph0 = 10.5
-    v, trims = pr._unpack(np.zeros(4))
+    v, trims = pr._unpack(np.zeros(5))
     assert np.linalg.norm(v) == pytest.approx(10.5)
     assert np.allclose(v / 10.5, pr.uv)
-    assert trims.shape == (1,) and trims[0] == 0
+    assert trims.shape == (1, 2) and not trims.any()
 
 
 def test_loop_case_closes_forward():
@@ -93,7 +93,10 @@ def test_loop_case_closes_forward():
     y = np.asarray(case["launch_state_eme2000_km_kms"], float)
     ta = L._days(case["apogee_epochs_tdb"][0])
     s = solve_ivp(f, (tL * DAY, ta * DAY), y, method="DOP853", rtol=1e-11, atol=1e-6)
-    y = s.y[:, -1].copy(); y[3:] += case["trims_forward_kms"][0] * y[3:] / np.linalg.norm(y[3:])
+    y = s.y[:, -1].copy()
+    tv, tn = case["trims_forward_kms"][0]
+    h = np.cross(y[:3], y[3:]); h /= np.linalg.norm(h)
+    y[3:] += tv * y[3:] / np.linalg.norm(y[3:]) + tn * h
     s = solve_ivp(f, (ta * DAY, tN * DAY), y, method="DOP853", rtol=1e-11, atol=1e-6)
     y = s.y[:, -1].copy(); y[3:] += np.asarray(case["depart_dv_eme2000_kms"])
     target = np.asarray(sol["state_eme2000_km_kms"], float)

@@ -343,8 +343,9 @@ def write_loop_script(sol: dict, case: dict, path: str | Path, target_alt_km: fl
     n = len(case["trims_forward_kms"])
     burns = []
     for i, t in enumerate(case["trims_forward_kms"], 1):
+        tv, tn = (t, 0.0) if isinstance(t, (int, float)) else (t[0], t[1])
         burns.append(f"Create ImpulsiveBurn Trim{i};\nTrim{i}.CoordinateSystem = Local;\nTrim{i}.Origin = Earth;\n"
-                     f"Trim{i}.Axes = VNB;\nTrim{i}.Element1 = {t!r};\nTrim{i}.Element2 = 0;\nTrim{i}.Element3 = 0;\n"
+                     f"Trim{i}.Axes = VNB;\nTrim{i}.Element1 = {tv!r};\nTrim{i}.Element2 = {tn!r};\nTrim{i}.Element3 = 0;\n"
                      f"Trim{i}.DecrementMass = false;\n")
     dvx, dvy, dvz = case["depart_dv_eme2000_kms"]
     burns.append(f"Create ImpulsiveBurn Depart;\nDepart.CoordinateSystem = EarthMJ2000Eq;\nDepart.Element1 = {dvx!r};\n"
@@ -413,7 +414,10 @@ def verify_loops(cases_file: str | Path, outdir: str | Path, window: str | None 
         (od / "check.json").write_text(json.dumps(res, indent=2, default=str))
         results[name] = res
         print(f"{name}: {'PASS' if res.get('passed') else 'FAIL'} "
+              + (f"failed {[k for k, v in res['gates'].items() if not v]} " if not res.get('passed') and 'gates' in res else "")
               + (f"perigee dt {res['loop_perigee_time_diff_s']:+.2f} s, dr {res['loop_perigee_radius_diff_km']:+.3f} km, "
+                 f"departure dv {res['departure_dv_ms_gmat']:.2f} vs {res['departure_dv_ms_engine']:.2f} m/s, "
+                 f"flyby alt {res['flyby_alt_gmat_km']:.2f} vs {res['flyby_alt_engine_km']:.2f} km, "
                  f"flyby dt {res['flyby_time_diff_s']:+.3f} s, correction {res['correction_ms']:.2f} m/s" if 'gates' in res else res.get("error", "")))
     (Path(outdir) / "summary.json").write_text(json.dumps(results, indent=2, default=str))
     return results

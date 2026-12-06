@@ -60,4 +60,16 @@ Results are a data product, not a discovery. Impact is capped at 4 out of 10.
 
 ## Changes after the first run
 
-(none yet)
+All dated 6 December 2026. Each is listed with its reason.
+
+1. **Apogee ceiling raised from 400,000 to 450,000 km**, before any loop run, to cover STEREO's apogee radii of 414,000 to 444,000 km (from the Fable prior-art audit).
+2. **Solver settings.** SLSQP `ftol` loosened from 1e-10 to 1e-8, and each solve capped at 900 evaluations. The first sweep stalled for over 5 minutes on one two-loop date. A solve that hits the cap is reported as not converged, not as feasible. Launch dates after the first for each loop count are warm-started from the previous feasible solution.
+3. **Launch inclination capped at 29.0°.** The Fable 5.2 code audit (`phase0_1_code_audit_fable.md`, major finding 1) showed that with no upper bound, long loops drift to 35 to 39°. That costs roughly 33 to 49 m/s of Earth-rotation help, which the burn total does not show. The stored single burn is at 28.5°. Results before this change are superseded.
+4. **Reporting.**
+    - The headline count (launch days with extra Δv ≤ 50 m/s) is now computed.
+    - Extra Δv above 60 m/s is flagged for investigation, not reported.
+    - The baseline is stated: loop extras are measured from the stored T2 single-flyby burn, so the matching Phase 0 figure is `own_minimum_plus_50.moon`, not the "+50 m/s over direct" row (audit major finding 2).
+5. **Phase 0.** Interpolated widths were added beside the grid counts (audit minor finding 7). The JSON output now states two limits: the survey's launch-energy step of about 45 m/s, and that powered-flyby burns are counted in the budget (audit major findings 3 and 4).
+6. **Moon-distance sampling** went from 400 to 2,000 points per arc (audit minor finding 8).
+8. **Apogee trims gained an orbit-normal component** (GMAT VNB: V and N). With the 29° cap, along-track-only trims forced every plane correction into the perigee burn, which is expensive. One loop launched 12 days early cost 258 m/s extra; with the normal component it costs 10.7 m/s. Out-of-plane trims at apogee are how flown missions correct the plane. The protocol's own words, "one along-track trim at each loop apogee", described a narrower model than flight practice, so this is a correction, not tuning to a result. All sweep results are from this version.
+9. **New test:** a forward-closure test flies a stored loop case forward and must reach the departure state within 2 km and 2 m/s (audit minor finding 10).

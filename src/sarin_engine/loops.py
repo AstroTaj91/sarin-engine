@@ -116,14 +116,16 @@ class LoopProblem:
         self.B = B or Bodies(self.tL - 3 - 3.2 * P, self.tN + 3)   # margin: segments may integrate past the apsis
         self.rhs = geo_rhs(self.B)
         self.cache = {}
-        self.nvar = 3 + self.N
+        self.nvar = 3 + 2 * self.N
 
-    # x = [10 m/s units of speed change, tilt in-plane (mrad), tilt out-of-plane (mrad), N apogee trims in 10 m/s]
+    # x = [10 m/s units of speed change, tilt in-plane (mrad), tilt out-of-plane (mrad),
+    #      N along-track apogee trims, N orbit-normal apogee trims (10 m/s units)]
     def _unpack(self, x):
         vph = self.vph0 + x[0] * 0.01
         d = self.uv + 1e-3 * (x[1] * self.ur + x[2] * self.uh)
         v_minus = vph * d / np.linalg.norm(d)
-        trims = np.asarray(x[3:], float) * 0.01
+        t = np.asarray(x[3:], float) * 0.01
+        trims = np.stack([t[:self.N], t[self.N:]], axis=1)      # (N, 2): along-track, orbit-normal
         return v_minus, trims
 
     def _seg(self, t_days, y, want, max_days):
@@ -173,7 +175,10 @@ class LoopProblem:
             moon_min = min(moon_min, self._moon_min(s1, ta, t))
             apos.append(float(np.linalg.norm(ya[:3]))); apo_t.append(float(ta))
             vh = ya[3:] / np.linalg.norm(ya[3:])
-            ya = ya.copy(); ya[3:] = ya[3:] - trims[loop - 1] * vh     # undo the forward-time trim
+            hh = np.cross(ya[:3], ya[3:]); hh /= np.linalg.norm(hh)
+            # undo the forward-time trim (GMAT VNB: V = velocity, N = orbit normal); V and N are unchanged
+            # by a burn along them, so the same unit vectors serve before and after the burn
+            ya = ya.copy(); ya[3:] = ya[3:] - trims[loop - 1, 0] * vh - trims[loop - 1, 1] * hh
             p = self._seg(ta, ya, "peri", maxd)
             if p is None:
                 self.cache[k] = bad; return bad
@@ -186,7 +191,7 @@ class LoopProblem:
         burnL = float(np.linalg.norm(vL) - np.sqrt(muE / rl))
         h = np.cross(rL, vL)
         inc = float(np.degrees(np.arccos(h[2] / np.linalg.norm(h))))
-        J = burnL + float(np.sum(np.abs(trims))) + burnN
+        J = burnL + float(np.sum(np.sqrt((trims ** 2).sum(axis=1) + 1e-12))) + burnN
         out = dict(J=J, ok=True, burn_launch=burnL, burn_depart=burnN, trims=trims.tolist(), t_launch=t,
                    r_launch=rl, inc=inc, apogees=apos, perigees=peris, moon_min=moon_min,
                    state_launch=np.concatenate([rL, vL]).tolist(),
@@ -275,7 +280,7 @@ def solve_one(sol, n_loops, t_launch_days, x0=None, B=None):
             "extra_dv_ms": round((o["J"] - pr.single_burn) * 1000, 2),
             "burn_launch_ms": round(o["burn_launch"] * 1000, 2),
             "burn_depart_ms": round(o["burn_depart"] * 1000, 2),
-            "trims_ms": [round(t * 1000, 2) for t in o["trims"]],
+            "trims_ms": [[round(a * 1000, 2), round(n * 1000, 2)] for a, n in o["trims"]],   # [along, normal]
             "apogees_km": [round(a) for a in o["apogees"]],
             "perigee_alts_km": [round(p - RE, 2) for p in o["perigees"]],
             "launch_epoch_tdb": _iso(o["t_launch"]),
@@ -285,7 +290,7 @@ def solve_one(sol, n_loops, t_launch_days, x0=None, B=None):
             # for the GMAT check, in forward-time order (first loop first)
             "apogee_epochs_tdb": [_iso(t) for t in o["apo_t"][::-1]],
             "perigee_epochs_tdb": [_iso(t) for t in o["peri_t"][::-1]],
-            "trims_forward_kms": [float(t) for t in o["trims"]],
+            "trims_forward_kms": [[float(a), float(n)] for a, n in o["trims"]],   # VNB [V, N] per apogee
             "depart_dv_eme2000_kms": o["depart_dv_vec"],
         })
     return row, pr

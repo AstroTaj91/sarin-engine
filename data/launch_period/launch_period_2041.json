@@ -12,12 +12,19 @@
     "direct_step_days": 0.5,
     "moon_bin_days": 0.25
   },
+  "limits": [
+    "Moon-flyby burns include any burn the survey allows at the flyby (powered flyby), counted in the budget.",
+    "The survey's launch-energy step (1 km2/s2, about 45 m/s of departure burn) is coarser than the 25 m/s margin steps, so Moon-day differences between neighbouring margins are not resolved.",
+    "Day counts are grid points x step (bias up to one step); *_interpolated gives the interpolated length."
+  ],
   "by_margin": [
     {
       "margin_ms": 0.0,
       "budget_dv_ms": 3659.1,
       "direct_days": 0.5,
       "moon_days": 3.0,
+      "direct_days_interpolated": 0.0,
+      "moon_days_interpolated": 2.93,
       "direct_intervals": [
         [
           "2041-10-21",
@@ -36,6 +43,8 @@
       "budget_dv_ms": 3684.1,
       "direct_days": 16.5,
       "moon_days": 5.75,
+      "direct_days_interpolated": 16.26,
+      "moon_days_interpolated": 5.57,
       "direct_intervals": [
         [
           "2041-10-12",
@@ -58,6 +67,8 @@
       "budget_dv_ms": 3709.1,
       "direct_days": 25.5,
       "moon_days": 6.5,
+      "direct_days_interpolated": 25.27,
+      "moon_days_interpolated": 6.61,
       "direct_intervals": [
         [
           "2041-10-08",
@@ -80,6 +91,8 @@
       "budget_dv_ms": 3759.1,
       "direct_days": 50.0,
       "moon_days": 9.0,
+      "direct_days_interpolated": 49.74,
+      "moon_days_interpolated": 9.09,
       "direct_intervals": [
         [
           "2041-10-02",
