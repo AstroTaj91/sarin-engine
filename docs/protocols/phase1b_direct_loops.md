@@ -1,0 +1,51 @@
+# Protocol: direct launch with loops vs Moon flyby with loops (Phase 1b)
+
+Committed on 7 December 2026, before any Phase 1b run. It closes red-team checks 1 to 3 of `phase1_loops.md`.
+
+## Question
+
+Phasing loops widen any launch's period, not only a lunar flyby's. For the 2035 window, how many launch days does each of the four options give, at the same rocket budget?
+
+1. direct, no loops
+2. direct with loops
+3. Moon flyby, no loops
+4. Moon flyby with loops
+
+## Method (all T2: Sun-Earth-Moon near Earth, then heliocentric, DE442)
+
+1. **Direct optimum.** `sarin optimize`'s direct step (`fd_opt`), with the same constraints: 200 km parking orbit and inclination ≥ 28.5°. Its total is the departure burn plus the residual correction burn.
+2. **Direct, no loops, per launch date.** The same direct problem with the launch epoch fixed, every 2 days from 20 days before to 20 days after the direct optimum. Seeded from the optimum, then warm-started from the neighbouring date. This is the direct family's own T2 launch period.
+3. **Direct with loops.** `sarin loops` machinery from the direct optimum's departure perigee state, 1 and 2 loops, launch 2 to 25 days before that departure, every day. The declared limits are the same as Phase 1 (inclination 28.5° to 29.0°, apogee 120,000 to 450,000 km, perigee ≥ 180 km, Moon ≥ 66,000 km). The total is the direct optimum's total plus the loop extra burn.
+4. **Moon flyby with loops.** Phase 1's results (`data/loops/loops_2035.json`). The total is 3570.5 m/s plus the extra burn.
+5. **Moon flyby, no loops.** The stored solution on its one date. The T1 count from Phase 0 (1.75 days) is quoted beside it, not mixed in.
+
+## Measure
+
+Rocket budget B is the burn a rocket can give from the parking orbit. Count, for each option, the launch days (1-day grid; 2-day grid for option 2, each point counting 2 days) whose total burn is at most B. Three budgets are declared now:
+
+- **B1 = flyby optimum + 50 m/s.** A rocket sized for the Moon route.
+- **B2 = direct optimum.** A rocket sized exactly for the best direct launch.
+- **B3 = direct optimum + 50 m/s.**
+
+Also report each option's earliest and latest usable launch date.
+
+## Red-team checks closed here
+
+- **Check 1 (direct with loops):** steps 3 and 4 above.
+- **Check 2 (other local optima):** every Phase 1 flyby-loop date is solved again, warm-started from both neighbouring dates' solutions. The lowest feasible result is kept and every change is reported. The day-25 jump is examined in particular.
+- **Check 3 (Oliveira 2017 out-of-plane limit):** for the four stored windows, the angle between the post-flyby escape asymptote and the Moon's orbit plane at the flyby. Oliveira reports flybys becoming infeasible above about 0.35 rad (20°).
+- **Three loops:** a continuation run, 3 loops from 15 to 37 days early, each date warm-started from the last. Only dates 26 to 37 days early add new days.
+
+## Pass marks
+
+- Each T2 point meets Phase 1's feasibility tolerances.
+- Extras above 60 m/s are flagged, not counted.
+- Before any claim, a GMAT check of one direct-with-loops case and the costliest flyby-loop case (25 days early).
+
+## Not done here
+
+Double lunar swingbys and solar-gravity loops (Phases 2 and 3).
+
+## Changes after the first run
+
+(none yet)
