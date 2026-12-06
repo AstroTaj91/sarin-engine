@@ -1,6 +1,6 @@
 {
  "window": "2035",
- "note": "Representative phasing-loop cases from sarin loops (T2: VNB apogee trims in the pre-burn frame, launch inclination 28.5-29.0 deg) for the GMAT check (T3).",
+ "note": "Phasing-loop cases for the GMAT check (T3): launch 2, 9, 13 and 25 days early (25 = costliest, 30.8 m/s).",
  "source_solution": "stored Sarin window solution 2035 (sarin_windows.json)",
  "rows": [
   {
@@ -193,6 +193,80 @@
     -0.4250192516972664,
     0.15006316495916838
    ]
+  },
+  {
+   "n_loops": 2,
+   "launch_date": "2035-05-31",
+   "launch_days_after_J0": 2707.3345,
+   "feasible": true,
+   "slsqp_success": true,
+   "slsqp_message": "Optimization terminated successfully",
+   "x": [
+    0.11165112851298677,
+    0.9816193331413441,
+    -0.4118740194007605,
+    0.6505438882896518,
+    -1.5707885463598126,
+    -0.6464013625655155,
+    -1.6188788921102948
+   ],
+   "total_dv_ms": 3601.3,
+   "extra_dv_ms": 30.77,
+   "burn_launch_ms": 3144.48,
+   "burn_depart_ms": 425.09,
+   "trims_ms": [
+    [
+     6.51,
+     -6.46
+    ],
+    [
+     -15.71,
+     -16.19
+    ]
+   ],
+   "apogees_km": [
+    450000,
+    448846
+   ],
+   "perigee_alts_km": [
+    693.73,
+    200.0
+   ],
+   "launch_epoch_tdb": "2035-05-31T08:01:37.401",
+   "inclination_deg": 29.0,
+   "moon_min_km": 175410,
+   "launch_state_eme2000_km_kms": [
+    -6019.663353114116,
+    -932.7415277075199,
+    2483.0490827142003,
+    2.9198574376215474,
+    -9.992852950953242,
+    3.3248677780044327
+   ],
+   "apogee_epochs_tdb": [
+    "2035-06-06T13:03:07.361",
+    "2035-06-19T01:58:29.638"
+   ],
+   "perigee_epochs_tdb": [
+    "2035-05-31T08:01:37.401",
+    "2035-06-12T19:04:40.419"
+   ],
+   "trims_forward_kms": [
+    [
+     0.006505438882896519,
+     -0.0064640136256551555
+    ],
+    [
+     -0.015707885463598126,
+     -0.016188788921102946
+    ]
+   ],
+   "depart_dv_eme2000_kms": [
+    0.12737555556170221,
+    -0.38395124404861214,
+    0.13061677314565
+   ],
+   "flag_investigate": false
   }
  ]
 }

@@ -1,0 +1,88 @@
+{
+  "direct_optimum_ms": 3678.0,
+  "flyby_total_ms": 3570.5,
+  "saving_ms": 107.5,
+  "budgets_ms": {
+    "B1_flyby_opt_plus_50": 3620.5,
+    "B2_direct_opt": 3678.0,
+    "B3_direct_opt_plus_50": 3728.0
+  },
+  "by_budget": {
+    "B1_flyby_opt_plus_50": {
+      "direct_no_loops": {
+        "days": 0,
+        "earliest": null,
+        "latest": null
+      },
+      "direct_with_loops": {
+        "days": 0.0,
+        "earliest": null,
+        "latest": null
+      },
+      "flyby_no_loops": {
+        "days": 1.0,
+        "earliest": "2035-06-25",
+        "latest": "2035-06-25"
+      },
+      "flyby_with_loops": {
+        "days": 25.0,
+        "earliest": "2035-05-31",
+        "latest": "2035-06-25"
+      },
+      "any_option_days": 25
+    },
+    "B2_direct_opt": {
+      "direct_no_loops": {
+        "days": 2,
+        "earliest": "2035-06-28",
+        "latest": "2035-06-28"
+      },
+      "direct_with_loops": {
+        "days": 1.0,
+        "earliest": "2035-06-28",
+        "latest": "2035-06-28"
+      },
+      "flyby_no_loops": {
+        "days": 1.0,
+        "earliest": "2035-06-25",
+        "latest": "2035-06-25"
+      },
+      "flyby_with_loops": {
+        "days": 25.0,
+        "earliest": "2035-05-31",
+        "latest": "2035-06-25"
+      },
+      "any_option_days": 27
+    },
+    "B3_direct_opt_plus_50": {
+      "direct_no_loops": {
+        "days": 30,
+        "earliest": "2035-06-08",
+        "latest": "2035-07-06"
+      },
+      "direct_with_loops": {
+        "days": 24.0,
+        "earliest": "2035-06-04",
+        "latest": "2035-06-28"
+      },
+      "flyby_no_loops": {
+        "days": 1.0,
+        "earliest": "2035-06-25",
+        "latest": "2035-06-25"
+      },
+      "flyby_with_loops": {
+        "days": 25.0,
+        "earliest": "2035-05-31",
+        "latest": "2035-06-25"
+      },
+      "any_option_days": 37
+    }
+  },
+  "inputs": {
+    "direct_family": "data/compare/direct_family_2035.json (fixed dates, every 2 days)",
+    "direct_optimum": "data/compare/direct_solution_2035_refined.json",
+    "direct_loops": "data/compare/loops_2035_direct.json",
+    "flyby_loops": "data/loops/loops_2035.json",
+    "loop_counts": "1 or 2 loops for both families (fewest that fit), 2 to 25 days before departure"
+  }
+}

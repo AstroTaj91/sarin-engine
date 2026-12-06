@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import math
 from dataclasses import dataclass, asdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from importlib import resources
 from pathlib import Path
 
@@ -45,7 +45,8 @@ def bplane_radius(vinf_kms: float, alt_km: float = 300.0) -> float:
 
 def write_script(sol: dict, path: str | Path, target_alt_km: float = 300.0, report_name: str = "results.txt") -> Path:
     t_dep = datetime.fromisoformat(sol["tli_epoch_tdb"])
-    t_fb = datetime.fromisoformat(sol["flyby_epoch_tdb"])
+    direct = not sol.get("flyby_epoch_tdb")        # a direct launch (no lunar flyby): coast 1.5 days instead
+    t_fb = t_dep + timedelta(days=1.5) if direct else datetime.fromisoformat(sol["flyby_epoch_tdb"])
     t_arr = datetime.fromisoformat(sol["mars_arrival_tdb"])
     cruise_days = (t_arr - t_fb).total_seconds() / 86400 - 3.0 - 1.5 - 25.0
     B = bplane_radius(sol["arrival_vinf_kms"], target_alt_km)
@@ -145,7 +146,7 @@ vCirc = sqrt(398600.4418 / Sat.Earth.RMAG);
 dvBurn = (Sat.EarthMJ2000Eq.VMAG - vCirc) * 1000;
 Report Results Sat.TDBGregorian Sat.Earth.Altitude Sat.EarthMJ2000Eq.INC dvBurn Sat.Earth.C3Energy;
 
-Propagate NearEarthProp(Sat) {{Sat.Luna.Periapsis}};
+Propagate NearEarthProp(Sat) {{{"Sat.ElapsedDays = 1.5" if direct else "Sat.Luna.Periapsis"}}};
 Report Results Sat.TDBGregorian Sat.Luna.Altitude Sat.Luna.RMAG Sat.Earth.C3Energy;
 
 Propagate NearEarthProp(Sat) {{Sat.ElapsedDays = 3.0}};
@@ -270,11 +271,12 @@ def check(sol: dict, report: str | Path) -> Check:
     (t0, a), (t1, b), _, (t3, d) = r[0], r[1], r[2], r[3]
     dv_g = a[2]
     dv_e = sol["departure_dv_kms"] * 1000
-    dt = (t1 - datetime.fromisoformat(sol["flyby_epoch_tdb"])).total_seconds()
+    direct = not sol.get("flyby_epoch_tdb")
+    dt = 0.0 if direct else (t1 - datetime.fromisoformat(sol["flyby_epoch_tdb"])).total_seconds()
     # Compare flyby distance from the Moon's centre, expressed as altitude with the engine's lunar radius.
     # GMAT's own Luna.Altitude uses a 1738.2 km radius, the engine 1737.4 km (IAU mean radius), which
     # would add a constant 0.8 km to every comparison without any difference in the trajectory.
-    alt_g, alt_e = b[1] - R_MOON_ENGINE, sol["flyby_altitude_km"]
+    alt_g, alt_e = (b[1] - R_MOON_ENGINE, sol["flyby_altitude_km"]) if not direct else (b[1] - R_MOON_ENGINE, float("nan"))
     corr, malt = d[3], d[0]
     gates = {
         "departure_dv": abs(dv_g - dv_e) <= TOL_DEPARTURE_DV_MS,
@@ -283,6 +285,8 @@ def check(sol: dict, report: str | Path) -> Check:
         "correction": corr <= MAX_CORRECTION_MS,
         "mars_arrival": MARS_ALT_RANGE_KM[0] <= malt <= MARS_ALT_RANGE_KM[1],
     }
+    if direct:                      # no flyby to check on a direct launch
+        gates.pop("flyby_time"); gates.pop("flyby_altitude")
     return Check(sol["window"], round(dv_g, 3), round(dv_e, 3), round(dt, 4), round(alt_g, 3), round(alt_e, 3),
                  round(corr, 3), round(malt, 1), t3.isoformat(), gates)
 

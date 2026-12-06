@@ -5,7 +5,7 @@ name: loops-gmat
 on:
   push:
     branches: ["feat/**"]
-    paths: ["data/loops/**", "src/sarin_engine/gmat.py", "src/sarin_engine/loops.py", ".github/workflows/loops-gmat.yml"]
+    paths: ["data/loops/**", "data/compare/**", "src/sarin_engine/gmat.py", "src/sarin_engine/loops.py", ".github/workflows/loops-gmat.yml"]
   pull_request:
     paths: ["data/loops/**", "src/sarin_engine/gmat.py", "src/sarin_engine/loops.py"]
   workflow_dispatch:
@@ -22,6 +22,9 @@ jobs:
         run: sarin verify 2035 --outdir gmat_runs
       - name: Phasing-loop cases for 2035
         run: sarin loops 2035 --gmat data/loops/loops_2035_cases.json --gmat-outdir gmat_loops
+      - name: Direct launch with phasing loops for 2035 (Phase 1b)
+        if: always()
+        run: sarin loops 2035 --gmat data/compare/loops_2035_direct_cases.json --gmat-outdir gmat_loops_direct
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -29,3 +32,4 @@ jobs:
           path: |
             gmat_runs
             gmat_loops
+            gmat_loops_direct

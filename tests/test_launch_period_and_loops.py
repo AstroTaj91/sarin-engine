@@ -82,7 +82,8 @@ def test_vnb_burn_inverts():
     assert np.allclose(L.pre_burn_velocity(r, va, -0.0054, -0.0028), v, atol=1e-13)
 
 
-def test_loop_cases_close_forward():
+@pytest.mark.parametrize("cases_path", ["data/loops/loops_2035_cases.json", "data/compare/loops_2035_direct_cases.json"])
+def test_loop_cases_close_forward(cases_path):
     """Fly every stored loop case FORWARD (launch state, VNB apogee trims in the pre-burn frame as GMAT
     applies them, departure burn) and check that it reaches the stored departure perigee: an independent
     check of the backward shooting, in the engine's own dynamics."""
@@ -92,8 +93,8 @@ def test_loop_cases_close_forward():
     from sarin_engine.core import DAY
     from sarin_engine.fullmodel import Bodies, geo_rhs
     from sarin_engine.gmat import solutions
-    d = json.loads(Path(__file__).parents[1].joinpath("data/loops/loops_2035_cases.json").read_text())
-    sol = solutions()["2035"]
+    d = json.loads(Path(__file__).parents[1].joinpath(cases_path).read_text())
+    sol = d.get("source_solution_full") or solutions()["2035"]
     target = np.asarray(sol["state_eme2000_km_kms"], float)
     tN = L._days(sol["tli_epoch_tdb"])
     for case in (r for r in d["rows"] if r["feasible"]):
@@ -102,9 +103,11 @@ def test_loop_cases_close_forward():
         y, t = np.asarray(case["launch_state_eme2000_km_kms"], float), tL
         for ta_iso, (tv, tn) in zip(case["apogee_epochs_tdb"], case["trims_forward_kms"]):
             ta = L._days(ta_iso)
-            y = solve_ivp(f, (t * DAY, ta * DAY), y, method="DOP853", rtol=1e-11, atol=1e-6).y[:, -1].copy()
+            # atol 1e-9: on the 25-day, 450,000 km-apogee case the engine's default 1e-6 alone moves the
+            # perigee by about 2 km (closure 3.3 km at 1e-6, 1.23 km at 1e-9 and 1e-13; see protocol 1b)
+            y = solve_ivp(f, (t * DAY, ta * DAY), y, method="DOP853", rtol=1e-12, atol=1e-9).y[:, -1].copy()
             y[3:] = L.vnb_burn(y[:3], y[3:], tv, tn); t = ta
-        y = solve_ivp(f, (t * DAY, tN * DAY), y, method="DOP853", rtol=1e-11, atol=1e-6).y[:, -1].copy()
+        y = solve_ivp(f, (t * DAY, tN * DAY), y, method="DOP853", rtol=1e-12, atol=1e-9).y[:, -1].copy()
         y[3:] += np.asarray(case["depart_dv_eme2000_kms"])
         assert np.linalg.norm(y[:3] - target[:3]) < 2.0, case["launch_date"]       # km
         assert np.linalg.norm(y[3:] - target[3:]) < 2e-3, case["launch_date"]      # km/s
