@@ -51,6 +51,8 @@ APOGEE_MAX_KM = 450_000.0
 MIN_MOON_DIST_KM = 66_000.0
 INC_MIN_DEG = 28.5
 INC_MAX_DEG = 29.0     # added after the Fable 5.2 code audit: an unbounded launch inclination costs
+INC_MAX_ABOVE_SOURCE_DEG = 0.5   # Phase 1b: the cap is max(29.0, the source departure's own inclination + 0.5),
+                                 # so a source trajectory that already leaves at 30.5 deg is not forced into a plane change
                        # Earth-rotation help that the burn total does not show
 FLAG_EXTRA_MS = 60.0   # protocol: extra burns above this are investigated, not reported as results
 RTOL, ATOL = 1e-11, 1e-6
@@ -135,6 +137,9 @@ class LoopProblem:
         self.rhs = geo_rhs(self.B)
         self.cache = {}
         self.nvar = 3 + 2 * self.N
+        h0 = np.cross(self.rN, self.vN)
+        inc_src = float(np.degrees(np.arccos(h0[2] / np.linalg.norm(h0))))
+        self.inc_max = max(INC_MAX_DEG, round(inc_src + INC_MAX_ABOVE_SOURCE_DEG, 1))
 
     # x = [10 m/s units of speed change, tilt in-plane (mrad), tilt out-of-plane (mrad),
     #      N along-track apogee trims, N orbit-normal apogee trims (10 m/s units)]
@@ -229,7 +234,7 @@ class LoopProblem:
             dict(type="eq", fun=lambda x: (e(x)["r_launch"] - r0) / 10.0 if e(x)["ok"] else 100.0),
             dict(type="eq", fun=lambda x: (e(x)["t_launch"] - self.tL) * 24.0 if e(x)["ok"] else 100.0),
             dict(type="ineq", fun=lambda x: e(x)["inc"] - INC_MIN_DEG if e(x)["ok"] else -100.0),
-            dict(type="ineq", fun=lambda x: INC_MAX_DEG - e(x)["inc"] if e(x)["ok"] else -100.0),
+            dict(type="ineq", fun=lambda x: self.inc_max - e(x)["inc"] if e(x)["ok"] else -100.0),
             dict(type="ineq", fun=lambda x: (e(x)["moon_min"] - MIN_MOON_DIST_KM) / 1e4 if e(x)["ok"] else -100.0),
         ]
         for i in range(self.N - 1):        # intermediate perigees (the last one is the launch)
@@ -273,7 +278,7 @@ class LoopProblem:
         feasible = bool(o["ok"]
                         and abs(o["r_launch"] - r0) <= TOL_PERIGEE_KM
                         and abs(o["t_launch"] - self.tL) * DAY <= TOL_LAUNCH_S
-                        and INC_MIN_DEG - 1e-3 <= o["inc"] <= INC_MAX_DEG + 1e-3
+                        and INC_MIN_DEG - 1e-3 <= o["inc"] <= self.inc_max + 1e-3
                         and o["moon_min"] >= MIN_MOON_DIST_KM - 1
                         and all(p >= RE + MIN_PERIGEE_ALT_KM - 0.5 for p in o["perigees"][:-1])
                         and all(APOGEE_MIN_KM - 100 <= a <= APOGEE_MAX_KM + 100 for a in o["apogees"]))
@@ -365,7 +370,8 @@ def run(window, outdir="runs", counts=(1, 2, 3), step_days=1.0, from_file=None, 
                             "single_burn_ms": round(single * 1000, 2), "from_file": from_file or "stored Sarin window solution"},
         "declared_limits": {"min_perigee_alt_km": MIN_PERIGEE_ALT_KM, "apogee_km": [APOGEE_MIN_KM, APOGEE_MAX_KM],
                             "min_moon_dist_km": MIN_MOON_DIST_KM, "min_inclination_deg": INC_MIN_DEG,
-                            "max_inclination_deg": INC_MAX_DEG, "flag_extra_above_ms": FLAG_EXTRA_MS,
+                            "max_inclination_deg": f"max({INC_MAX_DEG}, source inclination + {INC_MAX_ABOVE_SOURCE_DEG})",
+                            "flag_extra_above_ms": FLAG_EXTRA_MS,
                             "loop_period_days": [round(Pmin, 3), round(Pmax, 3)]},
         "rows": rows,
         "summary": {

@@ -48,4 +48,9 @@ Double lunar swingbys and solar-gravity loops (Phases 2 and 3).
 
 ## Changes after the first run
 
-(none yet)
+All dated 7 December 2026.
+
+1. **Inclination cap made relative to the source trajectory.** The best direct trajectory leaves from a 30.50° parking orbit. Phase 1's fixed 29.0° cap forced the direct loops into a plane change at perigee, costing 14 to 23 m/s even 2 days early (first run; superseded). The cap is now max(29.0°, source inclination + 0.5°). That is 29.0° for the Moon-flyby source (28.50°), so Phase 1's flyby results are unchanged, and 31.0° for the direct source. Neither burn total counts the Earth-rotation help that is lost above 28.5°. This favours the direct launch slightly, by an amount not computed here.
+2. **Direct optimum refined.** The fixed-date direct run found 2035-06-28 at 3678.0 m/s, below the optimiser's "best" of 3678.8 m/s on 2035-06-24 (the value behind the published 108.3 m/s saving). The direct problem is now also solved free from the best fixed date, and the lower optimum is used.
+3. **Red-team check 2 done.** Every Phase 1 flyby-loop date re-solved from both neighbours changes by at most 0.01 m/s, including day 25 (30.77 m/s). See `data/loops/loops_2035_restarted.json`.
+4. **Red-team check 3 done.** The post-flyby escape direction lies 7.20° (2035), 5.69° (2037), 3.46° (2039) and 3.42° (2041) from the Moon's orbit plane, all inside Oliveira's limit of about 20°. See `data/compare/out_of_plane_check.json`.
