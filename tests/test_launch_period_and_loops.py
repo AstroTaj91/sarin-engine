@@ -111,3 +111,23 @@ def test_loop_cases_close_forward(cases_path):
         y[3:] += np.asarray(case["depart_dv_eme2000_kms"])
         assert np.linalg.norm(y[:3] - target[:3]) < 2.0, case["launch_date"]       # km
         assert np.linalg.norm(y[3:] - target[3:]) < 2e-3, case["launch_date"]      # km/s
+
+
+def test_summarise_comparison_counts():
+    from sarin_engine import compare as C
+    direct_curve = [("2035-06-20", 3700.0), ("2035-06-22", 3680.0), ("2035-06-24", 3700.0)]
+    loops = {"source_solution": {"departure_epoch_tdb": "2035-06-22T00:00:00"},
+             "rows": [{"launch_date": "2035-06-18", "extra_dv_ms": 5.0, "feasible": True},
+                      {"launch_date": "2035-06-17", "extra_dv_ms": 70.0, "feasible": True, "flag_investigate": True}]}
+    flyby = [("2035-06-15", 3590.0), ("2035-06-16", 3580.0), ("2035-06-21", 3570.0)]
+    r = C.summarise_comparison(direct_curve, 3680.0, [(3680.0, loops)], flyby, 3570.0)
+    b1, b2 = r["by_budget"]["B1_flyby_opt_plus_50"], r["by_budget"]["B2_direct_opt"]
+    assert b1["direct_no_loops"]["calendar_days"] == 0 and b1["direct_with_loops"]["dates"] == 0
+    assert b1["flyby_with_loops"]["dates"] == 3 and b1["flyby_no_loops"]["dates"] == 1
+    assert b2["direct_no_loops"]["days_interpolated"] == 0.0          # a single optimum point has zero width
+    assert b2["direct_with_loops"]["dates"] == 1                       # the flagged 70 m/s row is not counted
+    b3 = r["by_budget"]["B3_direct_opt_plus_50"]
+    assert b3["direct_no_loops"]["days_interpolated"] == pytest.approx(4.0)
+    assert b3["direct_with_loops"]["dates"] == 2
+    assert b3["any_option_days"] == len(set(["2035-06-15", "2035-06-16", "2035-06-21", "2035-06-18", "2035-06-22"])
+                                        | {"2035-06-20", "2035-06-21", "2035-06-22", "2035-06-23", "2035-06-24"})

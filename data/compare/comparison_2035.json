@@ -1,88 +1,152 @@
 {
-  "direct_optimum_ms": 3678.0,
-  "flyby_total_ms": 3570.5,
-  "saving_ms": 107.5,
+  "direct_optimum_ms": 3676.91,
+  "flyby_total_ms": 3570.54,
+  "saving_ms": 106.37,
   "budgets_ms": {
-    "B1_flyby_opt_plus_50": 3620.5,
-    "B2_direct_opt": 3678.0,
-    "B3_direct_opt_plus_50": 3728.0
+    "B1_flyby_opt_plus_50": 3620.54,
+    "B2_direct_opt": 3676.91,
+    "B3_direct_opt_plus_50": 3726.91
   },
+  "counting": "direct_no_loops: interpolated length of the fixed-date curve, and the calendar days under it; other options: number of launch dates (1-day grid where run) within budget; any_option: union of calendar days",
   "by_budget": {
     "B1_flyby_opt_plus_50": {
       "direct_no_loops": {
-        "days": 0,
+        "days_interpolated": 0.0,
+        "calendar_days": 0,
         "earliest": null,
         "latest": null
       },
       "direct_with_loops": {
-        "days": 0.0,
+        "dates": 0,
         "earliest": null,
         "latest": null
       },
       "flyby_no_loops": {
-        "days": 1.0,
-        "earliest": "2035-06-25",
-        "latest": "2035-06-25"
+        "dates": 1
       },
       "flyby_with_loops": {
-        "days": 25.0,
+        "dates": 25,
         "earliest": "2035-05-31",
         "latest": "2035-06-25"
       },
-      "any_option_days": 25
+      "any_direct_days": 0,
+      "any_option_days": 25,
+      "flyby_only_days": [
+        "2035-05-31",
+        "2035-06-01",
+        "2035-06-02",
+        "2035-06-03",
+        "2035-06-04",
+        "2035-06-05",
+        "2035-06-06",
+        "2035-06-07",
+        "2035-06-08",
+        "2035-06-09",
+        "2035-06-10",
+        "2035-06-11",
+        "2035-06-12",
+        "2035-06-13",
+        "2035-06-14",
+        "2035-06-15",
+        "2035-06-16",
+        "2035-06-17",
+        "2035-06-18",
+        "2035-06-19",
+        "2035-06-20",
+        "2035-06-21",
+        "2035-06-22",
+        "2035-06-23",
+        "2035-06-25"
+      ]
     },
     "B2_direct_opt": {
       "direct_no_loops": {
-        "days": 2,
-        "earliest": "2035-06-28",
-        "latest": "2035-06-28"
+        "days_interpolated": 0.0,
+        "calendar_days": 0,
+        "earliest": null,
+        "latest": null
       },
       "direct_with_loops": {
-        "days": 1.0,
-        "earliest": "2035-06-28",
-        "latest": "2035-06-28"
+        "dates": 0,
+        "earliest": null,
+        "latest": null
       },
       "flyby_no_loops": {
-        "days": 1.0,
-        "earliest": "2035-06-25",
-        "latest": "2035-06-25"
+        "dates": 1
       },
       "flyby_with_loops": {
-        "days": 25.0,
+        "dates": 25,
         "earliest": "2035-05-31",
         "latest": "2035-06-25"
       },
-      "any_option_days": 27
+      "any_direct_days": 0,
+      "any_option_days": 25,
+      "flyby_only_days": [
+        "2035-05-31",
+        "2035-06-01",
+        "2035-06-02",
+        "2035-06-03",
+        "2035-06-04",
+        "2035-06-05",
+        "2035-06-06",
+        "2035-06-07",
+        "2035-06-08",
+        "2035-06-09",
+        "2035-06-10",
+        "2035-06-11",
+        "2035-06-12",
+        "2035-06-13",
+        "2035-06-14",
+        "2035-06-15",
+        "2035-06-16",
+        "2035-06-17",
+        "2035-06-18",
+        "2035-06-19",
+        "2035-06-20",
+        "2035-06-21",
+        "2035-06-22",
+        "2035-06-23",
+        "2035-06-25"
+      ]
     },
     "B3_direct_opt_plus_50": {
       "direct_no_loops": {
-        "days": 30,
+        "days_interpolated": 30.23,
+        "calendar_days": 30,
         "earliest": "2035-06-08",
-        "latest": "2035-07-06"
+        "latest": "2035-07-07"
       },
       "direct_with_loops": {
-        "days": 24.0,
-        "earliest": "2035-06-04",
+        "dates": 25,
+        "earliest": "2035-05-25",
         "latest": "2035-06-28"
       },
       "flyby_no_loops": {
-        "days": 1.0,
-        "earliest": "2035-06-25",
-        "latest": "2035-06-25"
+        "dates": 1
       },
       "flyby_with_loops": {
-        "days": 25.0,
+        "dates": 25,
         "earliest": "2035-05-31",
         "latest": "2035-06-25"
       },
-      "any_option_days": 37
+      "any_direct_days": 35,
+      "any_option_days": 39,
+      "flyby_only_days": [
+        "2035-05-31",
+        "2035-06-01",
+        "2035-06-02",
+        "2035-06-03"
+      ]
     }
   },
   "inputs": {
-    "direct_family": "data/compare/direct_family_2035.json (fixed dates, every 2 days)",
-    "direct_optimum": "data/compare/direct_solution_2035_refined.json",
-    "direct_loops": "data/compare/loops_2035_direct.json",
-    "flyby_loops": "data/loops/loops_2035.json",
-    "loop_counts": "1 or 2 loops for both families (fewest that fit), 2 to 25 days before departure"
+    "direct_curve": "direct_family_2035.json (2-day grid) + direct_refine_scan_2035.json (0.5-day, 06-24..07-02), lowest per calendar day",
+    "direct_optimum": "direct_refine_scan_2035.json best (fixed-epoch scan; the optimiser cannot move the epoch)",
+    "direct_loop_anchors": [
+      "2035-06-28 (3678.04 m/s): loops_2035_direct.json",
+      "2035-06-14 (3696.21 m/s): loops_2035_direct_anchor_0614.json"
+    ],
+    "flyby_loops": "loops_2035.json (1-2 loops) + loops_2035_3loops_continuation.json (3 loops, 15-25 days early), lowest per date",
+    "note": "Both families are lower bounds: the flyby uses one stored flyby; direct loops use two anchors."
   }
 }

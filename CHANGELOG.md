@@ -28,6 +28,43 @@ Caveats:
 - **Not modelled:** finite burns, Earth oblateness over weeks of loops, repeated radiation-belt passes, navigation errors, and the launch site's node and time-of-day constraints.
 - **Survey grid.** The Phase 0 launch-energy step (about 45 m/s) is close to the 50 m/s threshold.
 
+### Phase 1b: direct launch vs Moon flyby, each with and without loops (2035, T2)
+
+Pre-declared in `docs/protocols/phase1b_direct_loops.md`, which also holds the change log. Saved outputs are in `data/compare/` and the figure is `docs/figures/launch_options_2035.png`.
+
+**Direct optimum.** 3676.9 m/s on 2035-06-27, from a 0.5-day fixed-epoch scan; the optimiser cannot move the launch epoch on its own. The Moon flyby saves **106.4 m/s**. The published 108.3 m/s came from a direct local optimum about 2 m/s higher. Neighbouring direct solutions differ by 1 to 2 m/s, so the saving is about 106 to 108 m/s.
+
+**Launch dates within each rocket budget:**
+
+| Rocket budget | Direct | Direct with loops | Moon flyby | Moon flyby with loops | Any option |
+|---|---|---|---|---|---|
+| Moon-sized: flyby + 50 (3620.5 m/s) | 0 | 0 | 1 | 25 (05-31 to 06-25) | 25 |
+| Direct-sized: direct optimum (3676.9 m/s) | 0 (one instant) | 0 | 1 | 25 | 25 |
+| Direct + 50 m/s (3726.9 m/s) | 30.2 days (06-08 to 07-07) | 25 (05-25 to 06-28) | 1 | 25 | 39 |
+
+At the largest budget only 4 days are reachable solely through the Moon (05-31 to 06-03). The Moon's value is its roughly 106 m/s saving. Loops turn that saving into about 25 launch days for a rocket too small for any direct launch. With 50 m/s spare over the direct optimum, direct launches already give 30 to 35 days.
+
+**Checks:**
+
+- Every flyby-loop date re-solved from both neighbours changes by at most 0.01 m/s.
+- The escape direction is 3.4° to 7.2° from the Moon's orbit plane in all four windows, inside Oliveira's limit of about 20°.
+- Three loops converge 15 to 25 days early, often cheaper than two loops. From 26 days early they do not converge.
+
+**GMAT:**
+
+- Direct with loops: both cases pass every gate (Mars correction 2.7 m/s).
+- Flyby with loops: of four cases (launch 2, 9, 13 and 25 days early), only the 2-day case passes. The others fail only the 1 km flyby-altitude gate, by 0.45, 0.61 and 8.2 km, with Mars corrections of 3.0 to 5.1 m/s.
+- The flyby route is far more sensitive than the direct route, as Martin Ozimek warned. In operations it would need retargeting of the departure burn.
+
+**Caveats:**
+
+- Both families are lower bounds: one stored flyby, and two direct anchors.
+- T2 only, one window.
+- Impulsive burns; the split burn needs a restartable stage.
+- Earth-rotation help is not counted. That favours direct by an estimated 7.5 to 9.5 m/s and changes no conclusion.
+- The inclination cap binds on most loop dates; a sensitivity run is open.
+- Audited by Claude Fable 5.2 (`docs/protocols/phase1b_audit_fable.md`).
+
 **New: GMAT check of loop cases** (`sarin loops <year> --gmat`, `loops-gmat` workflow). Three cases were checked (launch days 2, 9 and 13 early, extras 1.5 to 5.7 m/s; the costlier dates are untested). One passes every gate (T3). The other two pass every gate except flyby altitude: 125.14 and 125.30 km in GMAT against 123.69 km in the engine, outside the 1 km gate. In all three, GMAT reaches the departure perigee within 0.07 s, 1 m and 0.1 mm/s, and the Mars correction is 2.5 to 3.0 m/s. The flyby gate is kept, so these two are T2, not T3.
 
 **Audits by Claude Fable 5.2**, both in `docs/protocols/`:
