@@ -1,0 +1,35 @@
+{
+  "engine": "sarin-engine",
+  "engine_version": "0.4.0",
+  "git_commit": null,
+  "command": "window-width",
+  "args": {
+    "window": "2037",
+    "margins_ms": [
+      0.0,
+      25.0,
+      50.0,
+      100.0
+    ]
+  },
+  "utc": "2026-12-06T16:25:18+00:00",
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "packages": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "astropy": "8.0.3",
+    "jplephem": "2.24",
+    "de421": "2008.1",
+    "spiceypy": "8.4.0"
+  },
+  "ephemeris": "JPL DE442 (SPICE SPK)",
+  "mode": "spice",
+  "spk_file": "de442_2025_2051.bsp",
+  "spk_sha256": "6d6c4b6e5e952034c0dae0e6c35ce35cae2fdd6d68babf62778244f71791acb9",
+  "outputs": {
+    "phase0/launch_period_2037.json": "74799f632e8a154ac4de044c0c5ab81fe7a4682b44008dd80bda69d7ca28bb44",
+    "phase0/launch_period_2037.csv": "b7d21a4ae75d368a5403dfa161217c92bc4f2c7742a309361abbc75069c16848",
+    "phase0/w421_2037.npz": "1e871cd689c9c13a78d7723c175c900312dd6a59ed8fcc24352dcf922dddcbec"
+  }
+}

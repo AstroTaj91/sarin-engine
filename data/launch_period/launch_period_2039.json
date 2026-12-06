@@ -1,0 +1,113 @@
+{
+  "window": "2039",
+  "trust_level": "T1",
+  "reference": {
+    "definition": "budget = best direct-launch departure burn of the window + margin",
+    "direct_min_dv_ms": 3765.3,
+    "direct_min_launch_date": "2039-09-25",
+    "moon_min_dv_ms": 3712.9,
+    "moon_min_launch_date": "2039-10-06"
+  },
+  "grid": {
+    "direct_step_days": 0.5,
+    "moon_bin_days": 0.25
+  },
+  "by_margin": [
+    {
+      "margin_ms": 0.0,
+      "budget_dv_ms": 3765.3,
+      "direct_days": 0.5,
+      "moon_days": 4.25,
+      "direct_intervals": [
+        [
+          "2039-09-25",
+          "2039-09-26"
+        ]
+      ],
+      "moon_intervals": [
+        [
+          "2039-09-09",
+          "2039-09-10"
+        ],
+        [
+          "2039-10-05",
+          "2039-10-09"
+        ]
+      ]
+    },
+    {
+      "margin_ms": 25.0,
+      "budget_dv_ms": 3790.3,
+      "direct_days": 22.5,
+      "moon_days": 5.5,
+      "direct_intervals": [
+        [
+          "2039-09-17",
+          "2039-10-09"
+        ]
+      ],
+      "moon_intervals": [
+        [
+          "2039-09-09",
+          "2039-09-11"
+        ],
+        [
+          "2039-10-05",
+          "2039-10-09"
+        ]
+      ]
+    },
+    {
+      "margin_ms": 50.0,
+      "budget_dv_ms": 3815.3,
+      "direct_days": 34.0,
+      "moon_days": 7.0,
+      "direct_intervals": [
+        [
+          "2039-09-13",
+          "2039-10-17"
+        ]
+      ],
+      "moon_intervals": [
+        [
+          "2039-09-09",
+          "2039-09-11"
+        ],
+        [
+          "2039-10-05",
+          "2039-10-10"
+        ]
+      ]
+    },
+    {
+      "margin_ms": 100.0,
+      "budget_dv_ms": 3865.3,
+      "direct_days": 51.5,
+      "moon_days": 10.25,
+      "direct_intervals": [
+        [
+          "2039-09-08",
+          "2039-10-30"
+        ]
+      ],
+      "moon_intervals": [
+        [
+          "2039-09-09",
+          "2039-09-12"
+        ],
+        [
+          "2039-10-05",
+          "2039-10-11"
+        ],
+        [
+          "2039-11-05",
+          "2039-11-07"
+        ]
+      ]
+    }
+  ],
+  "own_minimum_plus_50": {
+    "direct": 34.0,
+    "moon": 4.25
+  }
+}

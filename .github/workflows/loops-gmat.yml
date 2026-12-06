@@ -1,0 +1,31 @@
+name: loops-gmat
+# T3 check of phasing-loop cases (sarin loops) in NASA GMAT R2026a, headless, on GitHub's runners.
+# Each case flies the loops forward in GMAT from the launch perigee, applies the engine's departure
+# burn at the last perigee, then runs every single-flyby gate. No API keys are needed.
+on:
+  push:
+    branches: ["feat/**"]
+    paths: ["data/loops/**", "src/sarin_engine/gmat.py", "src/sarin_engine/loops.py", ".github/workflows/loops-gmat.yml"]
+  pull_request:
+    paths: ["data/loops/**", "src/sarin_engine/gmat.py", "src/sarin_engine/loops.py"]
+  workflow_dispatch:
+jobs:
+  verify-loops:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/astro-tools/gmat:R2026a
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: pip install -e ".[dev,gmat]" || pip install --break-system-packages -e ".[dev,gmat]"
+      - name: Regression - the 2035 single-flyby check still passes
+        run: sarin verify 2035 --outdir gmat_runs
+      - name: Phasing-loop cases for 2035
+        run: sarin loops 2035 --gmat data/loops/loops_2035_cases.json --gmat-outdir gmat_loops
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gmat-loops
+          path: |
+            gmat_runs
+            gmat_loops

@@ -1,0 +1,105 @@
+{
+  "window": "2041",
+  "trust_level": "T1",
+  "reference": {
+    "definition": "budget = best direct-launch departure burn of the window + margin",
+    "direct_min_dv_ms": 3659.1,
+    "direct_min_launch_date": "2041-10-21",
+    "moon_min_dv_ms": 3548.9,
+    "moon_min_launch_date": "2041-10-14"
+  },
+  "grid": {
+    "direct_step_days": 0.5,
+    "moon_bin_days": 0.25
+  },
+  "by_margin": [
+    {
+      "margin_ms": 0.0,
+      "budget_dv_ms": 3659.1,
+      "direct_days": 0.5,
+      "moon_days": 3.0,
+      "direct_intervals": [
+        [
+          "2041-10-21",
+          "2041-10-21"
+        ]
+      ],
+      "moon_intervals": [
+        [
+          "2041-10-13",
+          "2041-10-16"
+        ]
+      ]
+    },
+    {
+      "margin_ms": 25.0,
+      "budget_dv_ms": 3684.1,
+      "direct_days": 16.5,
+      "moon_days": 5.75,
+      "direct_intervals": [
+        [
+          "2041-10-12",
+          "2041-10-29"
+        ]
+      ],
+      "moon_intervals": [
+        [
+          "2041-10-13",
+          "2041-10-17"
+        ],
+        [
+          "2041-11-11",
+          "2041-11-14"
+        ]
+      ]
+    },
+    {
+      "margin_ms": 50.0,
+      "budget_dv_ms": 3709.1,
+      "direct_days": 25.5,
+      "moon_days": 6.5,
+      "direct_intervals": [
+        [
+          "2041-10-08",
+          "2041-11-03"
+        ]
+      ],
+      "moon_intervals": [
+        [
+          "2041-10-13",
+          "2041-10-17"
+        ],
+        [
+          "2041-11-11",
+          "2041-11-14"
+        ]
+      ]
+    },
+    {
+      "margin_ms": 100.0,
+      "budget_dv_ms": 3759.1,
+      "direct_days": 50.0,
+      "moon_days": 9.0,
+      "direct_intervals": [
+        [
+          "2041-10-02",
+          "2041-11-21"
+        ]
+      ],
+      "moon_intervals": [
+        [
+          "2041-10-13",
+          "2041-10-18"
+        ],
+        [
+          "2041-11-11",
+          "2041-11-15"
+        ]
+      ]
+    }
+  ],
+  "own_minimum_plus_50": {
+    "direct": 25.5,
+    "moon": 2.0
+  }
+}
