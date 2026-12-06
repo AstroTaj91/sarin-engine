@@ -80,6 +80,19 @@ def curves(npz: str | Path) -> dict:
             "moon_flyby_day": flyby_of_bin, "C3L": C3L}
 
 
+def _interp_width(days: np.ndarray, dv: np.ndarray, budget: float) -> float:
+    """Length of launch dates under the budget, with linear interpolation between grid points
+    (counting points x step overstates a single-point minimum by up to one step)."""
+    d, v = np.asarray(days, float), np.where(np.isfinite(dv), dv, 1e9)
+    w = 0.0
+    for a, b, va, vb in zip(d[:-1], d[1:], v[:-1], v[1:]):
+        if va <= budget and vb <= budget:
+            w += b - a
+        elif (va <= budget) != (vb <= budget) and abs(vb - va) < 1e8:
+            w += (b - a) * ((budget - min(va, vb)) / abs(vb - va))
+    return w
+
+
 def launch_period(npz: str | Path, window: str, margins_ms=DEFAULT_MARGINS_MS) -> dict:
     c = curves(npz)
     ref = float(np.min(c["direct_dv"]))
@@ -95,6 +108,12 @@ def launch_period(npz: str | Path, window: str, margins_ms=DEFAULT_MARGINS_MS) -
             "moon_min_launch_date": _iso(c["moon_days"][int(np.argmin(c["moon_dv"]))]),
         },
         "grid": {"direct_step_days": d_step, "moon_bin_days": BIN_DAYS},
+        "limits": [
+            "Moon-flyby burns include any burn the survey allows at the flyby (powered flyby), counted in the budget.",
+            "The survey's launch-energy step (1 km2/s2, about 45 m/s of departure burn) is coarser than the 25 m/s "
+            "margin steps, so Moon-day differences between neighbouring margins are not resolved.",
+            "Day counts are grid points x step (bias up to one step); *_interpolated gives the interpolated length.",
+        ],
         "by_margin": [],
         "own_minimum_plus_50": {},
     }
@@ -107,6 +126,8 @@ def launch_period(npz: str | Path, window: str, margins_ms=DEFAULT_MARGINS_MS) -
             "budget_dv_ms": round(budget * 1000, 1),
             "direct_days": round(float(okd.sum() * d_step), 2),
             "moon_days": round(float(okm.sum() * BIN_DAYS), 2),
+            "direct_days_interpolated": round(_interp_width(c["direct_days"], c["direct_dv"], budget), 2),
+            "moon_days_interpolated": round(_interp_width(c["moon_days"], c["moon_dv"], budget), 2),
             "direct_intervals": [[_iso(a), _iso(b)] for a, b in _intervals(c["direct_days"], okd, d_step)],
             "moon_intervals": [[_iso(a), _iso(b)] for a, b in _intervals(c["moon_days"], okm, BIN_DAYS)],
         })

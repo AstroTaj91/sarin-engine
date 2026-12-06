@@ -50,6 +50,9 @@ APOGEE_MIN_KM = 120_000.0
 APOGEE_MAX_KM = 450_000.0
 MIN_MOON_DIST_KM = 66_000.0
 INC_MIN_DEG = 28.5
+INC_MAX_DEG = 29.0     # added after the Fable 5.2 code audit: an unbounded launch inclination costs
+                       # Earth-rotation help that the burn total does not show
+FLAG_EXTRA_MS = 60.0   # protocol: extra burns above this are investigated, not reported as results
 RTOL, ATOL = 1e-11, 1e-6
 # acceptance for a converged loop solution (all must hold)
 TOL_PERIGEE_KM = 0.1
@@ -110,7 +113,7 @@ class LoopProblem:
         self.P0 = P
         a = (muE * (P * DAY / (2 * np.pi)) ** 2) ** (1 / 3)
         self.vph0 = float(np.sqrt(muE * (2 / rn - 1 / a)))
-        self.B = B or Bodies(self.tL - 3, self.tN + 3)
+        self.B = B or Bodies(self.tL - 3 - 3.2 * P, self.tN + 3)   # margin: segments may integrate past the apsis
         self.rhs = geo_rhs(self.B)
         self.cache = {}
         self.nvar = 3 + self.N
@@ -192,7 +195,7 @@ class LoopProblem:
         return out
 
     def _moon_min(self, s, t_end_days, t_start_days):
-        tt = np.linspace(t_end_days * DAY, s.t[0], 400)
+        tt = np.linspace(t_end_days * DAY, s.t[0], 2000)
         Y = s.sol(tt)[:3].T
         dm = np.linalg.norm(Y - self.B.m(tt / DAY), axis=1)
         return float(dm.min())
@@ -203,6 +206,7 @@ class LoopProblem:
             dict(type="eq", fun=lambda x: (e(x)["r_launch"] - r0) / 10.0 if e(x)["ok"] else 100.0),
             dict(type="eq", fun=lambda x: (e(x)["t_launch"] - self.tL) * 24.0 if e(x)["ok"] else 100.0),
             dict(type="ineq", fun=lambda x: e(x)["inc"] - INC_MIN_DEG if e(x)["ok"] else -100.0),
+            dict(type="ineq", fun=lambda x: INC_MAX_DEG - e(x)["inc"] if e(x)["ok"] else -100.0),
             dict(type="ineq", fun=lambda x: (e(x)["moon_min"] - MIN_MOON_DIST_KM) / 1e4 if e(x)["ok"] else -100.0),
         ]
         for i in range(self.N - 1):        # intermediate perigees (the last one is the launch)
@@ -246,7 +250,7 @@ class LoopProblem:
         feasible = bool(o["ok"]
                         and abs(o["r_launch"] - r0) <= TOL_PERIGEE_KM
                         and abs(o["t_launch"] - self.tL) * DAY <= TOL_LAUNCH_S
-                        and o["inc"] >= INC_MIN_DEG - 1e-3
+                        and INC_MIN_DEG - 1e-3 <= o["inc"] <= INC_MAX_DEG + 1e-3
                         and o["moon_min"] >= MIN_MOON_DIST_KM - 1
                         and all(p >= RE + MIN_PERIGEE_ALT_KM - 0.5 for p in o["perigees"][:-1])
                         and all(APOGEE_MIN_KM - 100 <= a <= APOGEE_MAX_KM + 100 for a in o["apogees"]))
@@ -309,7 +313,7 @@ def run(window, outdir="runs", counts=(1, 2, 3), step_days=1.0, from_file=None, 
     sol = load_solution(window, from_file)
     tN = _days(sol["tli_epoch_tdb"])
     plan, (Pmin, Pmax) = plan_dates(sol, counts, step_days)
-    B = Bodies(tN - max(counts) * Pmax - 5, tN + 3)
+    B = Bodies(tN - (max(counts) + 2) * Pmax - 5, tN + 3)
     rows, warm = [], {}
     t_start = time.time()
     with warnings.catch_warnings(), np.errstate(all="ignore"):
@@ -325,7 +329,10 @@ def run(window, outdir="runs", counts=(1, 2, 3), step_days=1.0, from_file=None, 
                         f"{'OK' if row['feasible'] else 'NOT feasible'}" if 'extra_dv_ms' in row else "no solution")
                      + f"  ({time.time()-t0:.0f} s)")
     single = float(np.linalg.norm(np.asarray(sol['state_eme2000_km_kms'])[3:]) - np.sqrt(muE / np.linalg.norm(np.asarray(sol['state_eme2000_km_kms'])[:3])))
-    ok = [r for r in rows if r["feasible"]]
+    for r in rows:
+        r["flag_investigate"] = bool(r.get("extra_dv_ms") is not None and r["extra_dv_ms"] > FLAG_EXTRA_MS)
+    ok = [r for r in rows if r["feasible"] and not r["flag_investigate"]]
+    le50 = sorted(r["launch_date"] for r in ok if r["extra_dv_ms"] <= 50.0)
     res = {
         "window": str(window),
         "trust_level": "T2" if ok else "none",
@@ -334,10 +341,17 @@ def run(window, outdir="runs", counts=(1, 2, 3), step_days=1.0, from_file=None, 
                             "single_burn_ms": round(single * 1000, 2), "from_file": from_file or "stored Sarin window solution"},
         "declared_limits": {"min_perigee_alt_km": MIN_PERIGEE_ALT_KM, "apogee_km": [APOGEE_MIN_KM, APOGEE_MAX_KM],
                             "min_moon_dist_km": MIN_MOON_DIST_KM, "min_inclination_deg": INC_MIN_DEG,
+                            "max_inclination_deg": INC_MAX_DEG, "flag_extra_above_ms": FLAG_EXTRA_MS,
                             "loop_period_days": [round(Pmin, 3), round(Pmax, 3)]},
         "rows": rows,
         "summary": {
             "dates_tried": len(rows), "dates_feasible": len(ok),
+            "baseline": "extra burn is measured from the stored single-flyby T2 departure burn; compare with "
+                        "Phase 0 own_minimum_plus_50.moon (days within 50 m/s of the flyby's own minimum)",
+            "headline_launch_days_within_50ms": len(le50) + 1,   # + the stored departure date itself (extra 0)
+            "headline_note": f"1-day launch-date steps; the stored single-flyby date counts as one day",
+            "dates_flagged_above_60ms": [r["launch_date"] for r in rows if r["flag_investigate"]],
+            "dates_not_converged": [r["launch_date"] for r in rows if not r["feasible"]],
             "earliest_feasible_launch": min((r["launch_date"] for r in ok), default=None),
             "max_extra_dv_ms": max((r["extra_dv_ms"] for r in ok), default=None),
             "median_extra_dv_ms": float(np.median([r["extra_dv_ms"] for r in ok])) if ok else None,
@@ -356,5 +370,7 @@ def summarise(r):
     lines = [f"Mars window {r['window']}: phasing loops before the lunar flyby (trust level {r['trust_level']})",
              f"  Departure from perigee {src['departure_epoch_tdb'][:10]} (single burn {src['single_burn_ms']:.1f} m/s), flyby {str(src['flyby_epoch_tdb'])[:10]}",
              f"  Launch dates tried {s['dates_tried']}, feasible {s['dates_feasible']}; earliest feasible {s['earliest_feasible_launch']}",
-             f"  Extra burn for the loops: median {s['median_extra_dv_ms']} m/s, worst {s['max_extra_dv_ms']} m/s"]
+             f"  Extra burn for the loops: median {s['median_extra_dv_ms']} m/s, worst {s['max_extra_dv_ms']} m/s",
+             f"  Launch days with extra burn <= 50 m/s: {s['headline_launch_days_within_50ms']} (single flyby alone: 1)",
+             f"  Flagged (> 60 m/s): {s['dates_flagged_above_60ms'] or 'none'}; not converged: {s['dates_not_converged'] or 'none'}"]
     return "\n".join(lines)

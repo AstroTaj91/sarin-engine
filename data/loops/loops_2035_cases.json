@@ -1,119 +1,8 @@
 {
  "window": "2035",
- "note": "Representative phasing-loop cases from sarin loops (T2) for the GMAT check (T3).",
+ "note": "Representative phasing-loop cases from sarin loops (T2, inclination 28.5-29.0 deg) for the GMAT check (T3).",
  "source_solution": "stored Sarin window solution 2035 (sarin_windows.json)",
  "rows": [
-  {
-   "n_loops": 1,
-   "launch_date": "2035-06-17",
-   "launch_days_after_J0": 2724.3345,
-   "feasible": true,
-   "slsqp_success": true,
-   "slsqp_message": "Optimization terminated successfully",
-   "x": [
-    0.07076275761051501,
-    0.001395093312230522,
-    0.00015528392760497724,
-    -0.38180179842963424
-   ],
-   "total_dv_ms": 3574.06,
-   "extra_dv_ms": 3.53,
-   "burn_launch_ms": 3117.09,
-   "burn_depart_ms": 453.15,
-   "trims_ms": [
-    -3.82
-   ],
-   "apogees_km": [
-    331904
-   ],
-   "perigee_alts_km": [
-    200.0
-   ],
-   "launch_epoch_tdb": "2035-06-17T08:01:37.401",
-   "inclination_deg": 29.165,
-   "moon_min_km": 368334,
-   "launch_state_eme2000_km_kms": [
-    -6037.166679903511,
-    -1007.9083097253222,
-    2410.109065791652,
-    3.0451902881710255,
-    -9.863861765827163,
-    3.5029340462113723
-   ],
-   "apogee_epochs_tdb": [
-    "2035-06-21T08:05:09.330"
-   ],
-   "perigee_epochs_tdb": [
-    "2035-06-17T08:01:37.401"
-   ],
-   "trims_forward_kms": [
-    -0.0038180179842963427
-   ],
-   "depart_dv_eme2000_kms": [
-    0.12396601709821198,
-    -0.41302118012044176,
-    0.13924091466322341
-   ]
-  },
-  {
-   "n_loops": 2,
-   "launch_date": "2035-06-09",
-   "launch_days_after_J0": 2716.3345,
-   "feasible": true,
-   "slsqp_success": true,
-   "slsqp_message": "Optimization terminated successfully",
-   "x": [
-    0.041400565103886,
-    0.0014969364214697867,
-    4.392715620967363e-05,
-    0.20106268891365864,
-    -0.3442031461740706
-   ],
-   "total_dv_ms": 3575.68,
-   "extra_dv_ms": 5.16,
-   "burn_launch_ms": 3116.79,
-   "burn_depart_ms": 453.44,
-   "trims_ms": [
-    2.01,
-    -3.44
-   ],
-   "apogees_km": [
-    330995,
-    332118
-   ],
-   "perigee_alts_km": [
-    180.0,
-    200.0
-   ],
-   "launch_epoch_tdb": "2035-06-09T08:01:37.401",
-   "inclination_deg": 29.766,
-   "moon_min_km": 361478,
-   "launch_state_eme2000_km_kms": [
-    -6039.53728247879,
-    -1021.4790033892166,
-    2398.4279121917066,
-    3.1127761386709762,
-    -9.780213946300647,
-    3.6730077652971658
-   ],
-   "apogee_epochs_tdb": [
-    "2035-06-13T08:24:54.296",
-    "2035-06-21T08:28:14.731"
-   ],
-   "perigee_epochs_tdb": [
-    "2035-06-09T08:01:37.401",
-    "2035-06-17T08:48:26.817"
-   ],
-   "trims_forward_kms": [
-    0.0020106268891365866,
-    -0.0034420314617407063
-   ],
-   "depart_dv_eme2000_kms": [
-    0.12404769997214515,
-    -0.4132881700919029,
-    0.13933180363092346
-   ]
-  },
   {
    "n_loops": 1,
    "launch_date": "2035-06-23",
@@ -122,10 +11,10 @@
    "slsqp_success": true,
    "slsqp_message": "Optimization terminated successfully",
    "x": [
-    0.008796521113138427,
-    -0.014013376355631501,
-    1.2560752566481674,
-    0.14381977917115105
+    0.008796521127162308,
+    -0.014013393407228111,
+    1.2560752564482147,
+    0.14381977915620883
    ],
    "total_dv_ms": 3572.09,
    "extra_dv_ms": 1.56,
@@ -144,12 +33,12 @@
    "inclination_deg": 28.5,
    "moon_min_km": 340137,
    "launch_state_eme2000_km_kms": [
-    -6040.842591628558,
-    -1005.7886637178215,
-    2401.7694181318234,
-    2.9402060144691617,
-    -9.783928315076269,
-    3.29788424893571
+    -6040.84259154242,
+    -1005.7886640037008,
+    2401.7694182284504,
+    2.9402060148846867,
+    -9.78392831500751,
+    3.2978842487700044
    ],
    "apogee_epochs_tdb": [
     "2035-06-24T08:01:33.506"
@@ -158,12 +47,123 @@
     "2035-06-23T08:01:37.401"
    ],
    "trims_forward_kms": [
-    0.0014381977917115106
+    0.0014381977915620884
    ],
    "depart_dv_eme2000_kms": [
-    0.16545969132223926,
-    -0.5698119203245469,
-    0.17856878138172227
+    0.16545969115470216,
+    -0.5698119203515173,
+    0.17856878145040422
+   ]
+  },
+  {
+   "n_loops": 1,
+   "launch_date": "2035-06-19",
+   "launch_days_after_J0": 2726.3345,
+   "feasible": true,
+   "slsqp_success": true,
+   "slsqp_message": "Optimization terminated successfully",
+   "x": [
+    0.05227411121229196,
+    0.00013365915362803033,
+    2.7369322616152653e-06,
+    -0.04017004969110243
+   ],
+   "total_dv_ms": 3570.89,
+   "extra_dv_ms": 0.36,
+   "burn_launch_ms": 3094.25,
+   "burn_depart_ms": 476.23,
+   "trims_ms": [
+    -0.4
+   ],
+   "apogees_km": [
+    272716
+   ],
+   "perigee_alts_km": [
+    200.0
+   ],
+   "launch_epoch_tdb": "2035-06-19T08:01:37.401",
+   "inclination_deg": 28.594,
+   "moon_min_km": 364609,
+   "launch_state_eme2000_km_kms": [
+    -6038.384014838723,
+    -1010.5022817119036,
+    2405.9696628287165,
+    2.995428906341756,
+    -9.904193848880249,
+    3.35803882613724
+   ],
+   "apogee_epochs_tdb": [
+    "2035-06-22T08:02:08.676"
+   ],
+   "perigee_epochs_tdb": [
+    "2035-06-19T08:01:37.401"
+   ],
+   "trims_forward_kms": [
+    -0.0004017004969110243
+   ],
+   "depart_dv_eme2000_kms": [
+    0.13026847897108773,
+    -0.43406361394689696,
+    0.1463412244526916
+   ]
+  },
+  {
+   "n_loops": 2,
+   "launch_date": "2035-06-12",
+   "launch_days_after_J0": 2719.3345,
+   "feasible": true,
+   "slsqp_success": true,
+   "slsqp_message": "Optimization terminated successfully",
+   "x": [
+    0.03007823917151349,
+    1.0259929166699637,
+    -11.675899105132938,
+    -1.4253125616584748e-06,
+    -0.2905073518691746
+   ],
+   "total_dv_ms": 3590.88,
+   "extra_dv_ms": 20.35,
+   "burn_launch_ms": 3100.6,
+   "burn_depart_ms": 487.37,
+   "trims_ms": [
+    -0.0,
+    -2.91
+   ],
+   "apogees_km": [
+    287423,
+    288148
+   ],
+   "perigee_alts_km": [
+    293.38,
+    200.0
+   ],
+   "launch_epoch_tdb": "2035-06-12T08:01:37.401",
+   "inclination_deg": 29.0,
+   "moon_min_km": 365535,
+   "launch_state_eme2000_km_kms": [
+    -6042.694733794653,
+    -1002.7884350221631,
+    2398.3623787011243,
+    3.017281737718116,
+    -9.862971943227677,
+    3.4782226158611
+   ],
+   "apogee_epochs_tdb": [
+    "2035-06-15T14:15:50.339",
+    "2035-06-22T02:17:49.589"
+   ],
+   "perigee_epochs_tdb": [
+    "2035-06-12T08:01:37.401",
+    "2035-06-18T20:29:47.859"
+   ],
+   "trims_forward_kms": [
+    -1.4253125616584749e-08,
+    -0.002905073518691746
+   ],
+   "depart_dv_eme2000_kms": [
+    0.17525970936058943,
+    -0.37846743821661377,
+    0.2521451896261584
    ]
   }
  ]

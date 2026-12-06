@@ -74,3 +74,28 @@ def test_unpack_zero_is_kepler_speed_along_velocity():
     assert np.linalg.norm(v) == pytest.approx(10.5)
     assert np.allclose(v / 10.5, pr.uv)
     assert trims.shape == (1,) and trims[0] == 0
+
+
+def test_loop_case_closes_forward():
+    """Fly a stored loop case FORWARD (launch state, apogee trims, departure burn) and check that it
+    reaches the stored departure perigee: an independent check of the backward shooting."""
+    import json
+    from pathlib import Path
+    from scipy.integrate import solve_ivp
+    from sarin_engine.core import DAY
+    from sarin_engine.fullmodel import Bodies, geo_rhs
+    from sarin_engine.gmat import solutions
+    d = json.loads(Path(__file__).parents[1].joinpath("data/loops/loops_2035_cases.json").read_text())
+    sol = solutions()["2035"]
+    case = next(r for r in d["rows"] if r["feasible"] and r["n_loops"] == 1)
+    tL, tN = L._days(case["launch_epoch_tdb"]), L._days(sol["tli_epoch_tdb"])
+    B = Bodies(tL - 2, tN + 2); f = geo_rhs(B)
+    y = np.asarray(case["launch_state_eme2000_km_kms"], float)
+    ta = L._days(case["apogee_epochs_tdb"][0])
+    s = solve_ivp(f, (tL * DAY, ta * DAY), y, method="DOP853", rtol=1e-11, atol=1e-6)
+    y = s.y[:, -1].copy(); y[3:] += case["trims_forward_kms"][0] * y[3:] / np.linalg.norm(y[3:])
+    s = solve_ivp(f, (ta * DAY, tN * DAY), y, method="DOP853", rtol=1e-11, atol=1e-6)
+    y = s.y[:, -1].copy(); y[3:] += np.asarray(case["depart_dv_eme2000_kms"])
+    target = np.asarray(sol["state_eme2000_km_kms"], float)
+    assert np.linalg.norm(y[:3] - target[:3]) < 2.0          # km
+    assert np.linalg.norm(y[3:] - target[3:]) < 2e-3         # km/s
