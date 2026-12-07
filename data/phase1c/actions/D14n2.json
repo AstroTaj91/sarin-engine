@@ -1,0 +1,185 @@
+{
+ "chain": "D14n2",
+ "window": "2035",
+ "n_loops": 2,
+ "source": "data/compare/direct_anchor_0614.json",
+ "departure_epoch_tdb": "2035-06-14T00:10:16.791",
+ "source_total_ms": 3696.21,
+ "leads": [
+  10.0,
+  12.0,
+  14.0,
+  16.0,
+  18.0,
+  20.0,
+  22.0,
+  24.0,
+  26.0,
+  28.0,
+  30.0,
+  32.0,
+  34.0,
+  36.0
+ ],
+ "rows": [
+  {
+   "n_loops": 2,
+   "launch_date": "2035-06-04",
+   "launch_days_after_J0": 2711.0071,
+   "feasible": false,
+   "slsqp_success": false,
+   "slsqp_message": "stopped after 900 evaluations",
+   "x": [
+    6.5856425163,
+    -16.3380123354,
+    0.509564659,
+    -18.3717117267,
+    -22.6402063184,
+    -21.6593093138,
+    18.138795308
+   ],
+   "total_dv_ms": 2241.01,
+   "extra_dv_ms": -1455.19,
+   "burn_launch_ms": 1083.85,
+   "burn_depart_ms": 583.05,
+   "trims_ms": [
+    [
+     -183.72,
+     -216.59
+    ],
+    [
+     -226.4,
+     181.39
+    ]
+   ],
+   "apogees_km": [
+    440082,
+    439128
+   ],
+   "perigee_alts_km": [
+    3574.96,
+    35401.71
+   ],
+   "launch_epoch_tdb": "2035-05-19T19:15:50.197",
+   "inclination_deg": 46.085,
+   "inclination_cap_deg": 30.6,
+   "moon_min_km": 142817,
+   "launch_state_eme2000_km_kms": [
+    -31909.749104743823,
+    -21320.559896420087,
+    -16515.373486022578,
+    0.8512190682750059,
+    -3.220508966170371,
+    2.5128627847013973
+   ],
+   "apogee_epochs_tdb": [
+    "2035-05-26T15:45:09.132",
+    "2035-06-07T22:20:46.832"
+   ],
+   "perigee_epochs_tdb": [
+    "2035-05-19T19:15:50.197",
+    "2035-06-01T19:04:27.602"
+   ],
+   "trims_forward_kms": [
+    [
+     -0.1837171172670364,
+     -0.21659309313828645
+    ],
+    [
+     -0.22640206318418257,
+     0.1813879530804893
+    ]
+   ],
+   "depart_dv_eme2000_kms": [
+    0.210331742563711,
+    -0.47490902749935326,
+    -0.2648929043274677
+   ],
+   "lead_days": 10.0,
+   "attempts": [
+    "kepler"
+   ],
+   "seconds": 460
+  },
+  {
+   "n_loops": 2,
+   "launch_date": "2035-06-02",
+   "launch_days_after_J0": 2709.0071,
+   "feasible": false,
+   "slsqp_success": false,
+   "slsqp_message": "stopped after 900 evaluations",
+   "x": [
+    -0.2322018697,
+    -20.5367166212,
+    1.4037799014,
+    46.1414011848,
+    -17.7505402899,
+    -0.1095043884,
+    -5.7870532478
+   ],
+   "total_dv_ms": 3014.41,
+   "extra_dv_ms": -681.79,
+   "burn_launch_ms": 1719.29,
+   "burn_depart_ms": 647.01,
+   "trims_ms": [
+    [
+     461.41,
+     -1.1
+    ],
+    [
+     -177.51,
+     -57.87
+    ]
+   ],
+   "apogees_km": [
+    267930,
+    269724
+   ],
+   "perigee_alts_km": [
+    12313.71,
+    11902.26
+   ],
+   "launch_epoch_tdb": "2035-06-01T14:23:33.079",
+   "inclination_deg": 32.998,
+   "inclination_cap_deg": 30.6,
+   "moon_min_km": 129156,
+   "launch_state_eme2000_km_kms": [
+    -13720.857263532082,
+    -9911.693223160675,
+    -6904.3076659628905,
+    2.5597954082655123,
+    -5.289710872989847,
+    2.506754453735368
+   ],
+   "apogee_epochs_tdb": [
+    "2035-06-04T18:55:10.156",
+    "2035-06-11T01:50:22.888"
+   ],
+   "perigee_epochs_tdb": [
+    "2035-06-01T14:23:33.079",
+    "2035-06-07T22:52:29.415"
+   ],
+   "trims_forward_kms": [
+    [
+     0.46141401184751724,
+     -0.0010950438839709164
+    ],
+    [
+     -0.1775054028985134,
+     -0.05787053247849709
+    ]
+   ],
+   "depart_dv_eme2000_kms": [
+    0.20884309448594163,
+    -0.5294816010405876,
+    -0.30765256881688074
+   ],
+   "lead_days": 12.0,
+   "attempts": [
+    "kepler"
+   ],
+   "seconds": 475
+  }
+ ],
+ "method": "continuation in launch lead; on failure: half-step retry, then Kepler seed; stop after 2 failures in a row or extra > 80.0 m/s"
+}

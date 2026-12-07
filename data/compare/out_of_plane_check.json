@@ -1,0 +1,26 @@
+{
+  "2035": {
+    "angle_to_moon_orbit_plane_deg": 7.2,
+    "oliveira_limit_deg": 20.1,
+    "inside_limit": true,
+    "earth_distance_after_6d_km": 1721233
+  },
+  "2037": {
+    "angle_to_moon_orbit_plane_deg": 5.69,
+    "oliveira_limit_deg": 20.1,
+    "inside_limit": true,
+    "earth_distance_after_6d_km": 2075932
+  },
+  "2039": {
+    "angle_to_moon_orbit_plane_deg": 3.46,
+    "oliveira_limit_deg": 20.1,
+    "inside_limit": true,
+    "earth_distance_after_6d_km": 1902746
+  },
+  "2041": {
+    "angle_to_moon_orbit_plane_deg": 3.42,
+    "oliveira_limit_deg": 20.1,
+    "inside_limit": true,
+    "earth_distance_after_6d_km": 1711123
+  }
+}

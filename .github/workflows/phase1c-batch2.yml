@@ -1,0 +1,60 @@
+name: phase1c-batch2
+# Phase 1c, after the Fable 5.2 audit (finding 1): direct anchors get the same loop allowance as the
+# Moon flyby (4 and 5 loops), so the two families are compared at equal loop counts past 16 days early.
+on:
+  push:
+    branches: ["feat/**"]
+    paths: [".github/workflows/phase1c-batch2.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: phase1c-batch2-${{ github.ref }}
+jobs:
+  chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: D27n4, args: "loops --source data/compare/direct_solution_2035_refined.json --n 4 --leads 16:36:2"}
+          - {name: D27n5, args: "loops --source data/compare/direct_solution_2035_refined.json --n 5 --leads 20:36:2"}
+          - {name: D22n4, args: "loops --source data/phase1c/direct_anchor_0622.json --n 4 --leads 16:36:2"}
+          - {name: D22n5, args: "loops --source data/phase1c/direct_anchor_0622.json --n 5 --leads 20:36:2"}
+          - {name: D18n4, args: "loops --source data/phase1c/direct_anchor_0618.json --n 4 --leads 16:36:2"}
+          - {name: D18n5, args: "loops --source data/phase1c/direct_anchor_0618.json --n 5 --leads 20:36:2"}
+          - {name: D14n4, args: "loops --source data/compare/direct_anchor_0614.json --n 4 --leads 16:36:2"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Chain ${{ matrix.name }}
+        run: python tools/phase1c_chain.py ${{ matrix.args }} --name ${{ matrix.name }} --out out/${{ matrix.name }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chain-${{ matrix.name }}
+          path: out/${{ matrix.name }}.json
+          if-no-files-found: ignore
+  collect:
+    needs: chain
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+          pattern: chain-*
+          merge-multiple: true
+      - name: Commit chain results to the branch
+        run: |
+          mkdir -p data/phase1c/actions
+          cp art/*.json data/phase1c/actions/ || true
+          git config user.name "sarin-engine phase1c batch"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/phase1c/actions
+          git commit -m "Phase 1c batch 2 chain results from Actions run ${{ github.run_id }} (commit ${{ github.sha }})" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep 10; done; exit 1

@@ -12,6 +12,9 @@
     sarin windows                list the Mars windows the engine knows
     sarin plane-change GEO-50    LEO to GEO (or retrograde GEO) with one lunar flyby vs Hohmann/bi-elliptic (T2)
     sarin plane-change --gmat    GMAT check of every saved plane-change case (T3)
+    sarin window-width 2035      launch period in days for a rocket budget, direct vs Moon flyby (T1)
+    sarin loops 2035             phasing loops before the lunar flyby, launch dates vs extra burn (T2)
+    sarin loops 2035 --gmat data/loops/loops_2035_cases.json   GMAT check of loop cases (T3)
     sarin plane-change --cr3bp   method check: reproduce He, Ma & Li (2021) in the planar three-body problem
 """
 from __future__ import annotations
@@ -168,6 +171,32 @@ def _windows(_a) -> int:
 from .report import summarise  # noqa: E402,F401
 
 
+def _window_width(a) -> int:
+    from .search421 import OPT
+    from .window_width import run, summarise as ww_summary
+    if a.window not in OPT:
+        print(f"Unknown window {a.window}. Known: {', '.join(sorted(OPT))}")
+        return 2
+    margins = tuple(float(x) for x in a.margins.split(","))
+    r = run(a.window, a.outdir, margins)
+    print(json.dumps(r, indent=2) if a.json else ww_summary(r))
+    print(f"wrote {a.outdir}/launch_period_{a.window}.json")
+    return 0
+
+
+def _loops(a) -> int:
+    if a.gmat:
+        from .gmat import verify_loops
+        res = verify_loops(a.gmat, a.gmat_outdir, a.window)
+        return 0 if res and all(r.get("passed") for r in res.values()) else 1
+    from .loops import run, summarise as lp_summary
+    counts = tuple(int(x) for x in a.loops.split(","))
+    r = run(a.window, a.outdir, counts=counts, step_days=a.step, from_file=a.from_file, progress=print)
+    print(json.dumps(r, indent=2, default=str) if a.json else lp_summary(r))
+    print(f"wrote {a.outdir}/loops_{a.window}.json")
+    return 0
+
+
 def _plane_change(a) -> int:
     if a.cr3bp:
         from .cr3bp import reproduce
@@ -209,6 +238,18 @@ def main(argv=None) -> int:
     k.add_argument("--rundir", default="runs"); k.add_argument("--gmatdir", default="gmat_runs")
     k.add_argument("--outdir", default="publish"); k.set_defaults(f=_kit)
     sub.add_parser("windows").set_defaults(f=_windows)
+    ww = sub.add_parser("window-width", help="launch period in days for a rocket budget (T1)")
+    ww.add_argument("window"); ww.add_argument("--outdir", default="runs")
+    ww.add_argument("--margins", default="0,25,50,100", help="m/s above the window's best direct launch")
+    ww.add_argument("--json", action="store_true"); ww.set_defaults(f=_window_width)
+    lp = sub.add_parser("loops", help="phasing loops before the lunar flyby, full model (T2)")
+    lp.add_argument("window"); lp.add_argument("--outdir", default="runs")
+    lp.add_argument("--loops", default="1,2,3", help="numbers of phasing revolutions to try")
+    lp.add_argument("--step", type=float, default=1.0, help="launch-date step, days")
+    lp.add_argument("--from", dest="from_file", help="optimize_<year>.json (default: stored Sarin window solution)")
+    lp.add_argument("--gmat", metavar="CASES_JSON", help="GMAT check (T3) of every feasible case in a loops JSON")
+    lp.add_argument("--gmat-outdir", default="gmat_loops")
+    lp.add_argument("--json", action="store_true"); lp.set_defaults(f=_loops)
     pc = sub.add_parser("plane-change"); pc.add_argument("case", nargs="?")
     pc.add_argument("--gmat", action="store_true"); pc.add_argument("--cr3bp", action="store_true")
     pc.add_argument("--outdir", default="data/earthplane"); pc.add_argument("--gmat-outdir", default="earthplane_gmat")

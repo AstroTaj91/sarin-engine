@@ -1,0 +1,46 @@
+{
+ "chain": "TM12",
+ "family": "direct",
+ "lead_days": 12.0,
+ "launch_date": "2035-06-15",
+ "n_loops": 2,
+ "source_inclination_deg": 30.738,
+ "by_cap": [
+  {
+   "cap_deg": 28.51,
+   "feasible": true,
+   "extra_dv_ms": 21.77,
+   "inclination_deg": 28.51,
+   "ascent_penalty_vs_source_ms": -9.38,
+   "net_ms": 12.39,
+   "trims_ms": [
+    [
+     -6.37,
+     7.49
+    ],
+    [
+     -7.49,
+     9.21
+    ]
+   ]
+  },
+  {
+   "cap_deg": 29.0,
+   "feasible": true,
+   "extra_dv_ms": 19.38,
+   "inclination_deg": 29.0,
+   "ascent_penalty_vs_source_ms": -7.38,
+   "net_ms": 12.0,
+   "trims_ms": [
+    [
+     -6.01,
+     5.84
+    ],
+    [
+     -7.74,
+     7.75
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2904 @@
+{
+ "direct_optimum_ms": 3676.91,
+ "direct_optimum_epoch_tdb": "2035-06-27T12:10:16.791",
+ "flyby_total_ms": 3570.54,
+ "anchors_total_ms": {
+  "2035-06-28": 3678.04,
+  "2035-06-27": 3676.91,
+  "2035-06-14": 3696.21,
+  "2035-06-18": 3685.62,
+  "2035-06-22": 3679.8
+ },
+ "counting": "compare.launch_window(): widest run of in-budget launch dates (lowest cost per date over the options named), broken by a solved date that failed, was flagged (> 60 m/s) or is over budget, or by more than one unsampled date. span_days counts calendar days earliest..latest; sampled_days counts solved dates; bridged lists unsampled dates inside the span. Flyby-only windows bridge nothing (1-day grid).",
+ "censored_budgets": [
+  "B3_plus_25",
+  "B3_plus_50"
+ ],
+ "chains": {
+  "D14n2": {
+   "n_loops": 2,
+   "departure": "2035-06-14T00:10:16.791",
+   "leads_planned": [
+    10.0,
+    12.0,
+    14.0,
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0,
+    34.0,
+    36.0
+   ],
+   "leads_done": [
+    10.0,
+    12.0
+   ],
+   "counted": 0,
+   "end": "stop rule: two failures in a row",
+   "not_counted": {
+    "10.0": "inclination, launch perigee not reached",
+    "12.0": "inclination, launch perigee not reached"
+   }
+  },
+  "D14n3": {
+   "n_loops": 3,
+   "departure": "2035-06-14T00:10:16.791",
+   "leads_planned": [
+    12.0,
+    14.0,
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0,
+    34.0,
+    36.0
+   ],
+   "leads_done": [
+    12.0,
+    14.0,
+    16.0,
+    18.0
+   ],
+   "counted": 2,
+   "end": "stop rule: two failures in a row",
+   "not_counted": {
+    "16.0": "inclination, launch perigee not reached",
+    "18.0": "inclination, launch perigee not reached"
+   }
+  },
+  "D14n4": {
+   "n_loops": 4,
+   "departure": "2035-06-14T00:10:16.791",
+   "leads_planned": [
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0,
+    34.0,
+    36.0
+   ],
+   "leads_done": [
+    16.0,
+    18.0
+   ],
+   "counted": 0,
+   "end": "stop rule: two failures in a row",
+   "not_counted": {
+    "16.0": "inclination, apogee range, launch perigee not reached",
+    "18.0": "inclination, launch perigee not reached"
+   }
+  },
+  "D18n2": {
+   "n_loops": 2,
+   "departure": "2035-06-18T00:10:16.791",
+   "leads_planned": [
+    12.0,
+    14.0,
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0,
+    34.0,
+    36.0
+   ],
+   "leads_done": [
+    12.0,
+    14.0,
+    16.0,
+    18.0,
+    20.0
+   ],
+   "counted": 3,
+   "end": "stop rule: two failures in a row",
+   "not_counted": {
+    "18.0": "inclination, launch perigee not reached",
+    "20.0": "inclination, launch perigee not reached"
+   }
+  },
+  "D18n3": {
+   "n_loops": 3,
+   "departure": "2035-06-18T00:10:16.791",
+   "leads_planned": [
+    12.0,
+    14.0,
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0,
+    34.0,
+    36.0
+   ],
+   "leads_done": [
+    12.0,
+    14.0,
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0
+   ],
+   "counted": 5,
+   "end": "stop rule: two failures in a row",
+   "not_counted": {
+    "18.0": "inclination, launch perigee not reached",
+    "24.0": "flagged: extra above 60 m/s",
+    "26.0": "inclination, launch perigee not reached",
+    "28.0": "inclination, launch perigee not reached"
+   }
+  },
+  "D18n4": {
+   "n_loops": 4,
+   "departure": "2035-06-18T00:10:16.791",
+   "leads_planned": [
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0,
+    34.0,
+    36.0
+   ],
+   "leads_done": [
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0
+   ],
+   "counted": 3,
+   "end": "stop rule: two failures in a row",
+   "not_counted": {
+    "16.0": "inclination, intermediate perigee, launch perigee not reached",
+    "24.0": "inclination, launch perigee not reached",
+    "26.0": "intermediate perigee, launch perigee not reached"
+   }
+  },
+  "D18n5": {
+   "n_loops": 5,
+   "departure": "2035-06-18T00:10:16.791",
+   "leads_planned": [
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0,
+    34.0,
+    36.0
+   ],
+   "leads_done": [
+    20.0,
+    22.0
+   ],
+   "counted": 0,
+   "end": "stop rule: two failures in a row",
+   "not_counted": {
+    "20.0": "inclination, intermediate perigee, launch perigee not reached",
+    "22.0": "inclination, intermediate perigee, launch perigee not reached"
+   }
+  },
+  "D22n1": {
+   "n_loops": 1,
+   "departure": "2035-06-22T00:10:16.791",
+   "leads_planned": [
+    2.0,
+    4.0,
+    6.0,
+    8.0,
+    10.0,
+    12.0,
+    14.0
+   ],
+   "leads_done": [
+    2.0,
+    4.0,
+    6.0,
+    8.0,
+    10.0,
+    12.0,
+    14.0
+   ],
+   "counted": 6,
+   "end": "all planned leads done",
+   "not_counted": {
+    "14.0": "inclination, apogee range, launch perigee not reached"
+   }
+  },
+  "D22n2": {
+   "n_loops": 2,
+   "departure": "2035-06-22T00:10:16.791",
+   "leads_planned": [
+    4.0,
+    6.0,
+    8.0,
+    10.0,
+    12.0,
+    14.0,
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0,
+    34.0,
+    36.0
+   ],
+   "leads_done": [
+    4.0,
+    6.0,
+    8.0,
+    10.0,
+    12.0,
+    14.0,
+    16.0,
+    18.0,
+    20.0,
+    22.0
+   ],
+   "counted": 9,
+   "end": "stop rule: extra above 80 m/s",
+   "not_counted": {
+    "22.0": "flagged: extra above 60 m/s"
+   }
+  },
+  "D22n3": {
+   "n_loops": 3,
+   "departure": "2035-06-22T00:10:16.791",
+   "leads_planned": [
+    6.0,
+    8.0,
+    10.0,
+    12.0,
+    14.0,
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0,
+    34.0,
+    36.0
+   ],
+   "leads_done": [
+    6.0,
+    8.0,
+    10.0,
+    12.0,
+    14.0,
+    16.0,
+    18.0,
+    20.0,
+    22.0
+   ],
+   "counted": 7,
+   "end": "stop rule: two failures in a row",
+   "not_counted": {
+    "20.0": "inclination, launch perigee not reached",
+    "22.0": "inclination, launch perigee not reached"
+   }
+  },
+  "D22n4": {
+   "n_loops": 4,
+   "departure": "2035-06-22T00:10:16.791",
+   "leads_planned": [
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0,
+    34.0,
+    36.0
+   ],
+   "leads_done": [
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0
+   ],
+   "counted": 4,
+   "end": "stop rule: two failures in a row",
+   "not_counted": {
+    "20.0": "inclination, launch perigee not reached",
+    "26.0": "inclination, launch perigee not reached",
+    "28.0": "inclination, launch perigee not reached"
+   }
+  },
+  "D22n5": {
+   "n_loops": 5,
+   "departure": "2035-06-22T00:10:16.791",
+   "leads_planned": [
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0,
+    34.0,
+    36.0
+   ],
+   "leads_done": [
+    20.0,
+    22.0,
+    24.0,
+    26.0
+   ],
+   "counted": 2,
+   "end": "stop rule: two failures in a row",
+   "not_counted": {
+    "24.0": "inclination, launch perigee not reached",
+    "26.0": "launch perigee not reached"
+   }
+  },
+  "D27n4": {
+   "n_loops": 4,
+   "departure": "2035-06-27T12:10:16.791",
+   "leads_planned": [
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0,
+    34.0,
+    36.0
+   ],
+   "leads_done": [
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0
+   ],
+   "counted": 5,
+   "end": "stop rule: two failures in a row",
+   "not_counted": {
+    "26.0": "inclination, launch perigee not reached",
+    "28.0": "inclination, launch perigee not reached"
+   }
+  },
+  "D27n5": {
+   "n_loops": 5,
+   "departure": "2035-06-27T12:10:16.791",
+   "leads_planned": [
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0,
+    34.0,
+    36.0
+   ],
+   "leads_done": [
+    20.0,
+    22.0,
+    24.0
+   ],
+   "counted": 1,
+   "end": "stop rule: two failures in a row",
+   "not_counted": {
+    "22.0": "inclination, launch perigee not reached",
+    "24.0": "inclination, launch perigee not reached"
+   }
+  },
+  "D28n2": {
+   "n_loops": 2,
+   "departure": "2035-06-27T12:10:16.791",
+   "leads_planned": [
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0,
+    34.0,
+    36.0
+   ],
+   "leads_done": [
+    24.0,
+    26.0
+   ],
+   "counted": 1,
+   "end": "stop rule: extra above 80 m/s",
+   "not_counted": {
+    "26.0": "flagged: extra above 60 m/s"
+   }
+  },
+  "D28n3": {
+   "n_loops": 3,
+   "departure": "2035-06-27T12:10:16.791",
+   "leads_planned": [
+    12.0,
+    14.0,
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0,
+    34.0,
+    36.0
+   ],
+   "leads_done": [
+    12.0,
+    14.0,
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0
+   ],
+   "counted": 7,
+   "end": "stop rule: two failures in a row",
+   "not_counted": {
+    "26.0": "inclination, launch perigee not reached",
+    "28.0": "inclination, launch perigee not reached"
+   }
+  },
+  "F3half": {
+   "n_loops": 3,
+   "departure": "2035-06-25T08:01:37.401",
+   "leads_planned": [
+    25.5,
+    26.0,
+    26.5,
+    27.0,
+    27.5,
+    28.0,
+    28.5,
+    29.0,
+    29.5,
+    30.0
+   ],
+   "leads_done": [
+    25.5,
+    26.0,
+    26.5
+   ],
+   "counted": 1,
+   "end": "stop rule: two failures in a row",
+   "not_counted": {
+    "26.0": "inclination, intermediate perigee, launch perigee not reached",
+    "26.5": "inclination, launch perigee not reached"
+   }
+  },
+  "F4": {
+   "n_loops": 4,
+   "departure": "2035-06-25T08:01:37.401",
+   "leads_planned": [
+    20.0,
+    21.0,
+    22.0,
+    23.0,
+    24.0,
+    25.0,
+    26.0,
+    27.0,
+    28.0,
+    29.0,
+    30.0,
+    31.0,
+    32.0,
+    33.0,
+    34.0,
+    35.0,
+    36.0,
+    37.0
+   ],
+   "leads_done": [
+    20.0,
+    21.0,
+    22.0,
+    23.0,
+    24.0,
+    25.0,
+    26.0
+   ],
+   "counted": 6,
+   "end": "stop rule: extra above 80 m/s",
+   "not_counted": {
+    "26.0": "flagged: extra above 60 m/s"
+   }
+  },
+  "F5": {
+   "n_loops": 5,
+   "departure": "2035-06-25T08:01:37.401",
+   "leads_planned": [
+    24.0,
+    25.0,
+    26.0,
+    27.0,
+    28.0,
+    29.0,
+    30.0,
+    31.0,
+    32.0,
+    33.0,
+    34.0,
+    35.0,
+    36.0,
+    37.0
+   ],
+   "leads_done": [
+    24.0,
+    25.0,
+    26.0
+   ],
+   "counted": 1,
+   "end": "stop rule: two failures in a row",
+   "not_counted": {
+    "25.0": "inclination, launch perigee not reached",
+    "26.0": "inclination, intermediate perigee, launch perigee not reached"
+   }
+  },
+  "F6": {
+   "n_loops": 6,
+   "departure": "2035-06-25T08:01:37.401",
+   "leads_planned": [
+    28.0,
+    29.0,
+    30.0,
+    31.0,
+    32.0,
+    33.0,
+    34.0,
+    35.0,
+    36.0,
+    37.0
+   ],
+   "leads_done": [
+    28.0,
+    29.0
+   ],
+   "counted": 0,
+   "end": "stop rule: two failures in a row",
+   "not_counted": {
+    "28.0": "inclination, apogee range, intermediate perigee, launch perigee not reached",
+    "29.0": "inclination, apogee range, intermediate perigee, launch perigee not reached"
+   }
+  }
+ },
+ "by_budget": {
+  "B1_flyby_opt_plus_50": {
+   "budget_ms": 3620.54,
+   "censored": false,
+   "direct_no_loops": {
+    "span_days": 0,
+    "earliest": null,
+    "latest": null,
+    "sampled_days": 0,
+    "bridged": [],
+    "labels": {}
+   },
+   "direct_with_loops_up_to_3": {
+    "span_days": 0,
+    "earliest": null,
+    "latest": null,
+    "sampled_days": 0,
+    "bridged": [],
+    "labels": {}
+   },
+   "direct_with_loops_all": {
+    "span_days": 0,
+    "earliest": null,
+    "latest": null,
+    "sampled_days": 0,
+    "bridged": [],
+    "labels": {}
+   },
+   "flyby_with_loops_up_to_3": {
+    "span_days": 25,
+    "earliest": "2035-05-30",
+    "latest": "2035-06-23",
+    "sampled_days": 25,
+    "bridged": [],
+    "labels": {
+     "flyby, 3 loops": 11,
+     "flyby, 2 loops": 3,
+     "flyby, 1 loops": 11
+    },
+    "cheapest": {
+     "date": "2035-06-19",
+     "total_ms": 3570.9
+    }
+   },
+   "flyby_with_loops_all": {
+    "span_days": 25,
+    "earliest": "2035-05-30",
+    "latest": "2035-06-23",
+    "sampled_days": 25,
+    "bridged": [],
+    "labels": {
+     "flyby, 3 loops": 5,
+     "flyby, 4 loops": 5,
+     "flyby, 5 loops": 1,
+     "flyby, 2 loops": 3,
+     "flyby, 1 loops": 11
+    },
+    "cheapest": {
+     "date": "2035-06-19",
+     "total_ms": 3570.9
+    }
+   },
+   "either_route": {
+    "span_days": 25,
+    "earliest": "2035-05-30",
+    "latest": "2035-06-23",
+    "sampled_days": 25,
+    "bridged": [],
+    "labels": {
+     "flyby, 3 loops": 5,
+     "flyby, 4 loops": 5,
+     "flyby, 5 loops": 1,
+     "flyby, 2 loops": 3,
+     "flyby, 1 loops": 11
+    },
+    "cheapest": {
+     "date": "2035-06-19",
+     "total_ms": 3570.9
+    }
+   }
+  },
+  "B2_direct_opt": {
+   "budget_ms": 3676.91,
+   "censored": false,
+   "direct_no_loops": {
+    "span_days": 1,
+    "earliest": "2035-06-27",
+    "latest": "2035-06-27",
+    "sampled_days": 1,
+    "bridged": [],
+    "labels": {
+     "direct, no loops (optimum, 06-27 12:10)": 1
+    },
+    "cheapest": {
+     "date": "2035-06-27",
+     "total_ms": 3676.91
+    }
+   },
+   "direct_with_loops_up_to_3": {
+    "span_days": 1,
+    "earliest": "2035-06-27",
+    "latest": "2035-06-27",
+    "sampled_days": 1,
+    "bridged": [],
+    "labels": {
+     "direct, no loops (optimum, 06-27 12:10)": 1
+    },
+    "cheapest": {
+     "date": "2035-06-27",
+     "total_ms": 3676.91
+    }
+   },
+   "direct_with_loops_all": {
+    "span_days": 1,
+    "earliest": "2035-06-27",
+    "latest": "2035-06-27",
+    "sampled_days": 1,
+    "bridged": [],
+    "labels": {
+     "direct, no loops (optimum, 06-27 12:10)": 1
+    },
+    "cheapest": {
+     "date": "2035-06-27",
+     "total_ms": 3676.91
+    }
+   },
+   "flyby_with_loops_up_to_3": {
+    "span_days": 25,
+    "earliest": "2035-05-30",
+    "latest": "2035-06-23",
+    "sampled_days": 25,
+    "bridged": [],
+    "labels": {
+     "flyby, 3 loops": 11,
+     "flyby, 2 loops": 3,
+     "flyby, 1 loops": 11
+    },
+    "cheapest": {
+     "date": "2035-06-19",
+     "total_ms": 3570.9
+    }
+   },
+   "flyby_with_loops_all": {
+    "span_days": 25,
+    "earliest": "2035-05-30",
+    "latest": "2035-06-23",
+    "sampled_days": 25,
+    "bridged": [],
+    "labels": {
+     "flyby, 3 loops": 5,
+     "flyby, 4 loops": 5,
+     "flyby, 5 loops": 1,
+     "flyby, 2 loops": 3,
+     "flyby, 1 loops": 11
+    },
+    "cheapest": {
+     "date": "2035-06-19",
+     "total_ms": 3570.9
+    }
+   },
+   "either_route": {
+    "span_days": 25,
+    "earliest": "2035-05-30",
+    "latest": "2035-06-23",
+    "sampled_days": 25,
+    "bridged": [],
+    "labels": {
+     "flyby, 3 loops": 5,
+     "flyby, 4 loops": 5,
+     "flyby, 5 loops": 1,
+     "flyby, 2 loops": 3,
+     "flyby, 1 loops": 11
+    },
+    "cheapest": {
+     "date": "2035-06-19",
+     "total_ms": 3570.9
+    }
+   }
+  },
+  "B3_direct_opt_plus_50": {
+   "budget_ms": 3726.91,
+   "censored": false,
+   "direct_no_loops": {
+    "span_days": 30,
+    "earliest": "2035-06-08",
+    "latest": "2035-07-07",
+    "sampled_days": 30,
+    "bridged": [],
+    "labels": {
+     "direct, no loops": 29,
+     "direct, no loops (optimum, 06-27 12:10)": 1
+    },
+    "cheapest": {
+     "date": "2035-06-27",
+     "total_ms": 3676.91
+    }
+   },
+   "direct_with_loops_up_to_3": {
+    "span_days": 36,
+    "earliest": "2035-06-02",
+    "latest": "2035-07-07",
+    "sampled_days": 36,
+    "bridged": [],
+    "labels": {
+     "anchor 06-14, 3 loop(s)": 1,
+     "anchor 06-27, 3 loop(s)": 7,
+     "anchor 06-22, 2 loop(s)": 2,
+     "anchor 06-18, 1 loop(s)": 1,
+     "anchor 06-18, 3 loop(s)": 2,
+     "anchor 06-22, 3 loop(s)": 3,
+     "direct, no loops": 16,
+     "anchor 06-22, 1 loop(s)": 1,
+     "anchor 06-28, 1 loop(s)": 2,
+     "direct, no loops (optimum, 06-27 12:10)": 1
+    },
+    "cheapest": {
+     "date": "2035-06-27",
+     "total_ms": 3676.91
+    }
+   },
+   "direct_with_loops_all": {
+    "span_days": 36,
+    "earliest": "2035-06-02",
+    "latest": "2035-07-07",
+    "sampled_days": 36,
+    "bridged": [],
+    "labels": {
+     "anchor 06-22, 5 loop(s)": 1,
+     "anchor 06-27, 4 loop(s)": 4,
+     "anchor 06-22, 4 loop(s)": 2,
+     "anchor 06-27, 5 loop(s)": 1,
+     "anchor 06-18, 3 loop(s)": 2,
+     "anchor 06-22, 3 loop(s)": 3,
+     "anchor 06-27, 3 loop(s)": 2,
+     "direct, no loops": 16,
+     "anchor 06-22, 2 loop(s)": 1,
+     "anchor 06-22, 1 loop(s)": 1,
+     "anchor 06-28, 1 loop(s)": 2,
+     "direct, no loops (optimum, 06-27 12:10)": 1
+    },
+    "cheapest": {
+     "date": "2035-06-27",
+     "total_ms": 3676.91
+    }
+   },
+   "flyby_with_loops_up_to_3": {
+    "span_days": 25,
+    "earliest": "2035-05-30",
+    "latest": "2035-06-23",
+    "sampled_days": 25,
+    "bridged": [],
+    "labels": {
+     "flyby, 3 loops": 11,
+     "flyby, 2 loops": 3,
+     "flyby, 1 loops": 11
+    },
+    "cheapest": {
+     "date": "2035-06-19",
+     "total_ms": 3570.9
+    }
+   },
+   "flyby_with_loops_all": {
+    "span_days": 25,
+    "earliest": "2035-05-30",
+    "latest": "2035-06-23",
+    "sampled_days": 25,
+    "bridged": [],
+    "labels": {
+     "flyby, 3 loops": 5,
+     "flyby, 4 loops": 5,
+     "flyby, 5 loops": 1,
+     "flyby, 2 loops": 3,
+     "flyby, 1 loops": 11
+    },
+    "cheapest": {
+     "date": "2035-06-19",
+     "total_ms": 3570.9
+    }
+   },
+   "either_route": {
+    "span_days": 40,
+    "earliest": "2035-05-29",
+    "latest": "2035-07-07",
+    "sampled_days": 40,
+    "bridged": [],
+    "labels": {
+     "anchor 06-18, 4 loop(s)": 1,
+     "flyby, 3 loops": 5,
+     "flyby, 4 loops": 5,
+     "flyby, 5 loops": 1,
+     "flyby, 2 loops": 3,
+     "flyby, 1 loops": 11,
+     "direct, no loops": 11,
+     "flyby, no loops": 1,
+     "anchor 06-28, 1 loop(s)": 1,
+     "direct, no loops (optimum, 06-27 12:10)": 1
+    },
+    "cheapest": {
+     "date": "2035-06-25",
+     "total_ms": 3570.54
+    }
+   }
+  },
+  "B3_plus_25": {
+   "budget_ms": 3751.91,
+   "censored": true,
+   "direct_no_loops": {
+    "span_days": 37,
+    "earliest": "2035-06-04",
+    "latest": "2035-07-10",
+    "sampled_days": 37,
+    "bridged": [],
+    "labels": {
+     "direct, no loops": 36,
+     "direct, no loops (optimum, 06-27 12:10)": 1
+    },
+    "cheapest": {
+     "date": "2035-06-27",
+     "total_ms": 3676.91
+    }
+   },
+   "direct_with_loops_up_to_3": {
+    "span_days": 39,
+    "earliest": "2035-06-02",
+    "latest": "2035-07-10",
+    "sampled_days": 39,
+    "bridged": [],
+    "labels": {
+     "anchor 06-14, 3 loop(s)": 1,
+     "anchor 06-27, 3 loop(s)": 7,
+     "anchor 06-22, 2 loop(s)": 2,
+     "anchor 06-18, 1 loop(s)": 1,
+     "anchor 06-18, 3 loop(s)": 2,
+     "anchor 06-22, 3 loop(s)": 3,
+     "direct, no loops": 19,
+     "anchor 06-22, 1 loop(s)": 1,
+     "anchor 06-28, 1 loop(s)": 2,
+     "direct, no loops (optimum, 06-27 12:10)": 1
+    },
+    "cheapest": {
+     "date": "2035-06-27",
+     "total_ms": 3676.91
+    }
+   },
+   "direct_with_loops_all": {
+    "span_days": 39,
+    "earliest": "2035-06-02",
+    "latest": "2035-07-10",
+    "sampled_days": 39,
+    "bridged": [],
+    "labels": {
+     "anchor 06-22, 5 loop(s)": 1,
+     "anchor 06-27, 4 loop(s)": 4,
+     "anchor 06-22, 4 loop(s)": 2,
+     "anchor 06-27, 5 loop(s)": 1,
+     "anchor 06-18, 3 loop(s)": 2,
+     "anchor 06-22, 3 loop(s)": 3,
+     "anchor 06-27, 3 loop(s)": 2,
+     "direct, no loops": 19,
+     "anchor 06-22, 2 loop(s)": 1,
+     "anchor 06-22, 1 loop(s)": 1,
+     "anchor 06-28, 1 loop(s)": 2,
+     "direct, no loops (optimum, 06-27 12:10)": 1
+    },
+    "cheapest": {
+     "date": "2035-06-27",
+     "total_ms": 3676.91
+    }
+   },
+   "flyby_with_loops_up_to_3": {
+    "span_days": 25,
+    "earliest": "2035-05-30",
+    "latest": "2035-06-23",
+    "sampled_days": 25,
+    "bridged": [],
+    "labels": {
+     "flyby, 3 loops": 11,
+     "flyby, 2 loops": 3,
+     "flyby, 1 loops": 11
+    },
+    "cheapest": {
+     "date": "2035-06-19",
+     "total_ms": 3570.9
+    }
+   },
+   "flyby_with_loops_all": {
+    "span_days": 25,
+    "earliest": "2035-05-30",
+    "latest": "2035-06-23",
+    "sampled_days": 25,
+    "bridged": [],
+    "labels": {
+     "flyby, 3 loops": 5,
+     "flyby, 4 loops": 5,
+     "flyby, 5 loops": 1,
+     "flyby, 2 loops": 3,
+     "flyby, 1 loops": 11
+    },
+    "cheapest": {
+     "date": "2035-06-19",
+     "total_ms": 3570.9
+    }
+   },
+   "either_route": {
+    "span_days": 43,
+    "earliest": "2035-05-29",
+    "latest": "2035-07-10",
+    "sampled_days": 43,
+    "bridged": [],
+    "labels": {
+     "anchor 06-18, 4 loop(s)": 1,
+     "flyby, 3 loops": 5,
+     "flyby, 4 loops": 5,
+     "flyby, 5 loops": 1,
+     "flyby, 2 loops": 3,
+     "flyby, 1 loops": 11,
+     "direct, no loops": 14,
+     "flyby, no loops": 1,
+     "anchor 06-28, 1 loop(s)": 1,
+     "direct, no loops (optimum, 06-27 12:10)": 1
+    },
+    "cheapest": {
+     "date": "2035-06-25",
+     "total_ms": 3570.54
+    }
+   }
+  },
+  "B3_plus_50": {
+   "budget_ms": 3776.91,
+   "censored": true,
+   "direct_no_loops": {
+    "span_days": 39,
+    "earliest": "2035-06-04",
+    "latest": "2035-07-12",
+    "sampled_days": 39,
+    "bridged": [],
+    "labels": {
+     "direct, no loops": 38,
+     "direct, no loops (optimum, 06-27 12:10)": 1
+    },
+    "cheapest": {
+     "date": "2035-06-27",
+     "total_ms": 3676.91
+    }
+   },
+   "direct_with_loops_up_to_3": {
+    "span_days": 41,
+    "earliest": "2035-06-02",
+    "latest": "2035-07-12",
+    "sampled_days": 41,
+    "bridged": [],
+    "labels": {
+     "anchor 06-14, 3 loop(s)": 1,
+     "anchor 06-27, 3 loop(s)": 7,
+     "anchor 06-22, 2 loop(s)": 2,
+     "anchor 06-18, 1 loop(s)": 1,
+     "anchor 06-18, 3 loop(s)": 2,
+     "anchor 06-22, 3 loop(s)": 3,
+     "direct, no loops": 21,
+     "anchor 06-22, 1 loop(s)": 1,
+     "anchor 06-28, 1 loop(s)": 2,
+     "direct, no loops (optimum, 06-27 12:10)": 1
+    },
+    "cheapest": {
+     "date": "2035-06-27",
+     "total_ms": 3676.91
+    }
+   },
+   "direct_with_loops_all": {
+    "span_days": 41,
+    "earliest": "2035-06-02",
+    "latest": "2035-07-12",
+    "sampled_days": 41,
+    "bridged": [],
+    "labels": {
+     "anchor 06-22, 5 loop(s)": 1,
+     "anchor 06-27, 4 loop(s)": 4,
+     "anchor 06-22, 4 loop(s)": 2,
+     "anchor 06-27, 5 loop(s)": 1,
+     "anchor 06-18, 3 loop(s)": 2,
+     "anchor 06-22, 3 loop(s)": 3,
+     "anchor 06-27, 3 loop(s)": 2,
+     "direct, no loops": 21,
+     "anchor 06-22, 2 loop(s)": 1,
+     "anchor 06-22, 1 loop(s)": 1,
+     "anchor 06-28, 1 loop(s)": 2,
+     "direct, no loops (optimum, 06-27 12:10)": 1
+    },
+    "cheapest": {
+     "date": "2035-06-27",
+     "total_ms": 3676.91
+    }
+   },
+   "flyby_with_loops_up_to_3": {
+    "span_days": 25,
+    "earliest": "2035-05-30",
+    "latest": "2035-06-23",
+    "sampled_days": 25,
+    "bridged": [],
+    "labels": {
+     "flyby, 3 loops": 11,
+     "flyby, 2 loops": 3,
+     "flyby, 1 loops": 11
+    },
+    "cheapest": {
+     "date": "2035-06-19",
+     "total_ms": 3570.9
+    }
+   },
+   "flyby_with_loops_all": {
+    "span_days": 25,
+    "earliest": "2035-05-30",
+    "latest": "2035-06-23",
+    "sampled_days": 25,
+    "bridged": [],
+    "labels": {
+     "flyby, 3 loops": 5,
+     "flyby, 4 loops": 5,
+     "flyby, 5 loops": 1,
+     "flyby, 2 loops": 3,
+     "flyby, 1 loops": 11
+    },
+    "cheapest": {
+     "date": "2035-06-19",
+     "total_ms": 3570.9
+    }
+   },
+   "either_route": {
+    "span_days": 45,
+    "earliest": "2035-05-29",
+    "latest": "2035-07-12",
+    "sampled_days": 45,
+    "bridged": [],
+    "labels": {
+     "anchor 06-18, 4 loop(s)": 1,
+     "flyby, 3 loops": 5,
+     "flyby, 4 loops": 5,
+     "flyby, 5 loops": 1,
+     "flyby, 2 loops": 3,
+     "flyby, 1 loops": 11,
+     "direct, no loops": 16,
+     "flyby, no loops": 1,
+     "anchor 06-28, 1 loop(s)": 1,
+     "direct, no loops (optimum, 06-27 12:10)": 1
+    },
+    "cheapest": {
+     "date": "2035-06-25",
+     "total_ms": 3570.54
+    }
+   }
+  }
+ },
+ "per_anchor_B3": {
+  "2035-06-28": {
+   "span_days": 23,
+   "earliest": "2035-06-04",
+   "latest": "2035-06-26",
+   "sampled_days": 23,
+   "bridged": [],
+   "labels": {
+    "anchor 06-28, 2 loop(s)": 12,
+    "anchor 06-28, 1 loop(s)": 11
+   },
+   "cheapest": {
+    "date": "2035-06-23",
+    "total_ms": 3678.6
+   },
+   "solved_dates": 24,
+   "median_total_ms": 3695.53
+  },
+  "2035-06-27": {
+   "span_days": 13,
+   "earliest": "2035-06-03",
+   "latest": "2035-06-15",
+   "sampled_days": 7,
+   "bridged": [
+    "2035-06-04",
+    "2035-06-06",
+    "2035-06-08",
+    "2035-06-10",
+    "2035-06-12",
+    "2035-06-14"
+   ],
+   "labels": {
+    "anchor 06-27, 4 loop(s)": 4,
+    "anchor 06-27, 5 loop(s)": 1,
+    "anchor 06-27, 3 loop(s)": 2
+   },
+   "cheapest": {
+    "date": "2035-06-11",
+    "total_ms": 3685.52
+   },
+   "solved_dates": 9,
+   "median_total_ms": 3689.3
+  },
+  "2035-06-14": {
+   "span_days": 13,
+   "earliest": "2035-05-31",
+   "latest": "2035-06-12",
+   "sampled_days": 7,
+   "bridged": [
+    "2035-06-01",
+    "2035-06-03",
+    "2035-06-05",
+    "2035-06-07",
+    "2035-06-09",
+    "2035-06-11"
+   ],
+   "labels": {
+    "anchor 06-14, 3 loop(s)": 2,
+    "anchor 06-14, 1 loop(s)": 5
+   },
+   "cheapest": {
+    "date": "2035-06-12",
+    "total_ms": 3696.77
+   },
+   "solved_dates": 12,
+   "median_total_ms": 3698.66
+  },
+  "2035-06-18": {
+   "span_days": 21,
+   "earliest": "2035-05-27",
+   "latest": "2035-06-16",
+   "sampled_days": 11,
+   "bridged": [
+    "2035-05-28",
+    "2035-05-30",
+    "2035-06-01",
+    "2035-06-03",
+    "2035-06-05",
+    "2035-06-07",
+    "2035-06-09",
+    "2035-06-11",
+    "2035-06-13",
+    "2035-06-15"
+   ],
+   "labels": {
+    "anchor 06-18, 3 loop(s)": 5,
+    "anchor 06-18, 4 loop(s)": 2,
+    "anchor 06-18, 2 loop(s)": 2,
+    "anchor 06-18, 1 loop(s)": 2
+   },
+   "cheapest": {
+    "date": "2035-06-12",
+    "total_ms": 3686.15
+   },
+   "solved_dates": 14,
+   "median_total_ms": 3689.82
+  },
+  "2035-06-22": {
+   "span_days": 23,
+   "earliest": "2035-05-29",
+   "latest": "2035-06-20",
+   "sampled_days": 12,
+   "bridged": [
+    "2035-05-30",
+    "2035-06-01",
+    "2035-06-03",
+    "2035-06-05",
+    "2035-06-07",
+    "2035-06-09",
+    "2035-06-11",
+    "2035-06-13",
+    "2035-06-15",
+    "2035-06-17",
+    "2035-06-19"
+   ],
+   "labels": {
+    "anchor 06-22, 4 loop(s)": 3,
+    "anchor 06-22, 5 loop(s)": 2,
+    "anchor 06-22, 3 loop(s)": 5,
+    "anchor 06-22, 2 loop(s)": 1,
+    "anchor 06-22, 1 loop(s)": 1
+   },
+   "cheapest": {
+    "date": "2035-06-20",
+    "total_ms": 3681.6
+   },
+   "solved_dates": 14,
+   "median_total_ms": 3689.25
+  }
+ },
+ "best_direct_anchor_B3": "2035-06-22",
+ "best_direct_anchor_rule": "widest calendar span of one window at B3 (anchors are solved on 1- or 2-day grids, so sampled-day counts would favour the daily one); ties to the lower median total",
+ "tilt_limit": [
+  {
+   "family": "direct",
+   "lead_days": 5.0,
+   "source_inclination_deg": 30.738,
+   "base_cap_deg": 31.2,
+   "base_extra_ms": 2.26,
+   "base_net_ms": 2.51,
+   "best_cap_deg": 30.4,
+   "best_net_ms": 2.02,
+   "net_gain_vs_base_ms": 0.49,
+   "caps_tested_deg": [
+    28.51,
+    29.0,
+    29.5,
+    30.0,
+    30.4,
+    30.75,
+    31.2,
+    31.7,
+    32.2,
+    33.2
+   ],
+   "net_by_cap_ms": {
+    "28.51": 7.17,
+    "29.0": 5.57,
+    "29.5": 4.07,
+    "30.0": 2.75,
+    "30.4": 2.02,
+    "30.75": 2.33,
+    "31.2": 2.51,
+    "31.7": 2.51,
+    "32.2": 2.51,
+    "33.2": 2.51
+   },
+   "extra_by_cap_ms": {
+    "28.51": 16.55,
+    "29.0": 12.95,
+    "29.5": 9.36,
+    "30.0": 5.93,
+    "30.4": 3.48,
+    "30.75": 2.28,
+    "31.2": 2.26,
+    "31.7": 2.26,
+    "32.2": 2.26,
+    "33.2": 2.26
+   },
+   "failed_caps_deg": []
+  },
+  {
+   "family": "direct",
+   "lead_days": 12.0,
+   "source_inclination_deg": 30.738,
+   "base_cap_deg": 31.2,
+   "base_extra_ms": 13.43,
+   "base_net_ms": 15.46,
+   "best_cap_deg": 29.5,
+   "best_net_ms": 11.95,
+   "net_gain_vs_base_ms": 3.51,
+   "caps_tested_deg": [
+    28.51,
+    29.0,
+    29.5,
+    30.0,
+    30.4,
+    30.75,
+    31.2,
+    31.7,
+    32.2,
+    33.2
+   ],
+   "net_by_cap_ms": {
+    "28.51": 12.39,
+    "29.0": 12.0,
+    "29.5": 11.95,
+    "30.0": 12.3,
+    "30.4": 12.94,
+    "30.75": 13.82,
+    "31.2": 15.46,
+    "31.7": 15.8,
+    "32.2": 15.8,
+    "33.2": 15.8
+   },
+   "extra_by_cap_ms": {
+    "28.51": 21.77,
+    "29.0": 19.38,
+    "29.5": 17.24,
+    "30.0": 15.48,
+    "30.4": 14.4,
+    "30.75": 13.77,
+    "31.2": 13.43,
+    "31.7": 13.41,
+    "32.2": 13.41,
+    "33.2": 13.41
+   },
+   "failed_caps_deg": []
+  },
+  {
+   "family": "direct",
+   "lead_days": 24.0,
+   "source_inclination_deg": 30.738,
+   "base_cap_deg": 31.2,
+   "base_extra_ms": 33.86,
+   "base_net_ms": 35.89,
+   "best_cap_deg": 29.5,
+   "best_net_ms": 30.62,
+   "net_gain_vs_base_ms": 5.27,
+   "caps_tested_deg": [
+    29.5,
+    30.4,
+    30.75,
+    31.2,
+    31.7,
+    32.2,
+    33.2
+   ],
+   "net_by_cap_ms": {
+    "29.5": 30.62,
+    "30.4": 33.24,
+    "30.75": 34.35,
+    "31.2": 35.89,
+    "31.7": 37.71,
+    "32.2": 39.65,
+    "33.2": 43.89
+   },
+   "extra_by_cap_ms": {
+    "29.5": 35.91,
+    "30.4": 34.7,
+    "30.75": 34.3,
+    "31.2": 33.86,
+    "31.7": 33.46,
+    "32.2": 33.14,
+    "33.2": 32.78
+   },
+   "failed_caps_deg": [
+    30.0,
+    28.51,
+    29.0
+   ]
+  },
+  {
+   "family": "flyby",
+   "lead_days": 2.0,
+   "source_inclination_deg": 28.505,
+   "base_cap_deg": 29.0,
+   "base_extra_ms": 1.48,
+   "base_net_ms": 1.46,
+   "best_cap_deg": 28.51,
+   "best_net_ms": 1.46,
+   "net_gain_vs_base_ms": 0.0,
+   "caps_tested_deg": [
+    28.51,
+    29.0,
+    29.5,
+    30.0,
+    31.0
+   ],
+   "net_by_cap_ms": {
+    "28.51": 1.46,
+    "29.0": 1.46,
+    "29.5": 1.46,
+    "30.0": 1.46,
+    "31.0": 1.46
+   },
+   "extra_by_cap_ms": {
+    "28.51": 1.48,
+    "29.0": 1.48,
+    "29.5": 1.48,
+    "30.0": 1.48,
+    "31.0": 1.48
+   },
+   "failed_caps_deg": []
+  },
+  {
+   "family": "flyby",
+   "lead_days": 9.0,
+   "source_inclination_deg": 28.505,
+   "base_cap_deg": 29.0,
+   "base_extra_ms": 5.66,
+   "base_net_ms": 7.69,
+   "best_cap_deg": 28.51,
+   "best_net_ms": 7.25,
+   "net_gain_vs_base_ms": 0.44,
+   "caps_tested_deg": [
+    28.51,
+    29.0,
+    29.5,
+    30.0,
+    31.0
+   ],
+   "net_by_cap_ms": {
+    "28.51": 7.25,
+    "29.0": 7.69,
+    "29.5": 9.05,
+    "30.0": 9.33,
+    "31.0": 9.33
+   },
+   "extra_by_cap_ms": {
+    "28.51": 7.23,
+    "29.0": 5.66,
+    "29.5": 4.94,
+    "30.0": 4.92,
+    "31.0": 4.92
+   },
+   "failed_caps_deg": []
+  },
+  {
+   "family": "flyby",
+   "lead_days": 13.0,
+   "source_inclination_deg": 28.505,
+   "base_cap_deg": 29.0,
+   "base_extra_ms": 3.8,
+   "base_net_ms": 5.83,
+   "best_cap_deg": 29.0,
+   "best_net_ms": 5.83,
+   "net_gain_vs_base_ms": 0.0,
+   "caps_tested_deg": [
+    28.51,
+    29.0,
+    29.5,
+    30.0,
+    31.0
+   ],
+   "net_by_cap_ms": {
+    "28.51": 6.51,
+    "29.0": 5.83,
+    "29.5": 6.53,
+    "30.0": 6.53,
+    "31.0": 6.53
+   },
+   "extra_by_cap_ms": {
+    "28.51": 6.49,
+    "29.0": 3.8,
+    "29.5": 2.56,
+    "30.0": 2.56,
+    "31.0": 2.56
+   },
+   "failed_caps_deg": []
+  },
+  {
+   "family": "flyby",
+   "lead_days": 18.0,
+   "source_inclination_deg": 28.505,
+   "base_cap_deg": 29.0,
+   "base_extra_ms": 11.04,
+   "base_net_ms": 13.07,
+   "best_cap_deg": 28.51,
+   "best_net_ms": 12.23,
+   "net_gain_vs_base_ms": 0.84,
+   "caps_tested_deg": [
+    28.51,
+    29.0,
+    29.5,
+    30.0,
+    31.0
+   ],
+   "net_by_cap_ms": {
+    "28.51": 12.23,
+    "29.0": 13.07,
+    "29.5": 14.51,
+    "30.0": 15.49,
+    "31.0": 15.49
+   },
+   "extra_by_cap_ms": {
+    "28.51": 12.21,
+    "29.0": 11.04,
+    "29.5": 10.4,
+    "30.0": 10.31,
+    "31.0": 10.31
+   },
+   "failed_caps_deg": []
+  },
+  {
+   "family": "flyby",
+   "lead_days": 25.0,
+   "source_inclination_deg": 28.505,
+   "base_cap_deg": 29.0,
+   "base_extra_ms": 30.77,
+   "base_net_ms": 32.8,
+   "best_cap_deg": 28.51,
+   "best_net_ms": 32.22,
+   "net_gain_vs_base_ms": 0.58,
+   "caps_tested_deg": [
+    28.51,
+    29.0,
+    29.5,
+    30.0,
+    31.0
+   ],
+   "net_by_cap_ms": {
+    "28.51": 32.22,
+    "29.0": 32.8,
+    "29.5": 33.55,
+    "30.0": 34.45,
+    "31.0": 36.7
+   },
+   "extra_by_cap_ms": {
+    "28.51": 32.2,
+    "29.0": 30.77,
+    "29.5": 29.44,
+    "30.0": 28.22,
+    "31.0": 26.15
+   },
+   "failed_caps_deg": []
+  }
+ ],
+ "points": {
+  "direct_with_loops": [
+   [
+    "2035-05-21",
+    3755.29,
+    "anchor 06-14, 2 loop(s)"
+   ],
+   [
+    "2035-05-21",
+    Infinity,
+    "anchor 06-18, 3 loop(s)"
+   ],
+   [
+    "2035-05-23",
+    Infinity,
+    "anchor 06-14, 2 loop(s)"
+   ],
+   [
+    "2035-05-23",
+    Infinity,
+    "anchor 06-18, 3 loop(s)"
+   ],
+   [
+    "2035-05-23",
+    Infinity,
+    "anchor 06-18, 4 loop(s)"
+   ],
+   [
+    "2035-05-25",
+    3708.64,
+    "anchor 06-14, 2 loop(s)"
+   ],
+   [
+    "2035-05-25",
+    Infinity,
+    "anchor 06-18, 3 loop(s)"
+   ],
+   [
+    "2035-05-25",
+    Infinity,
+    "anchor 06-18, 4 loop(s)"
+   ],
+   [
+    "2035-05-25",
+    Infinity,
+    "anchor 06-22, 4 loop(s)"
+   ],
+   [
+    "2035-05-27",
+    3715.93,
+    "anchor 06-18, 3 loop(s)"
+   ],
+   [
+    "2035-05-27",
+    3726.05,
+    "anchor 06-18, 4 loop(s)"
+   ],
+   [
+    "2035-05-27",
+    3730.28,
+    "anchor 06-14, 2 loop(s)"
+   ],
+   [
+    "2035-05-27",
+    Infinity,
+    "anchor 06-14, 3 loop(s)"
+   ],
+   [
+    "2035-05-27",
+    Infinity,
+    "anchor 06-14, 4 loop(s)"
+   ],
+   [
+    "2035-05-27",
+    Infinity,
+    "anchor 06-18, 5 loop(s)"
+   ],
+   [
+    "2035-05-27",
+    Infinity,
+    "anchor 06-22, 4 loop(s)"
+   ],
+   [
+    "2035-05-27",
+    Infinity,
+    "anchor 06-22, 5 loop(s)"
+   ],
+   [
+    "2035-05-29",
+    3720.67,
+    "anchor 06-18, 4 loop(s)"
+   ],
+   [
+    "2035-05-29",
+    3722.98,
+    "anchor 06-22, 4 loop(s)"
+   ],
+   [
+    "2035-05-29",
+    3727.07,
+    "anchor 06-18, 3 loop(s)"
+   ],
+   [
+    "2035-05-29",
+    Infinity,
+    "anchor 06-14, 2 loop(s)"
+   ],
+   [
+    "2035-05-29",
+    Infinity,
+    "anchor 06-14, 3 loop(s)"
+   ],
+   [
+    "2035-05-29",
+    Infinity,
+    "anchor 06-14, 4 loop(s)"
+   ],
+   [
+    "2035-05-29",
+    Infinity,
+    "anchor 06-18, 2 loop(s)"
+   ],
+   [
+    "2035-05-29",
+    Infinity,
+    "anchor 06-18, 5 loop(s)"
+   ],
+   [
+    "2035-05-29",
+    Infinity,
+    "anchor 06-22, 5 loop(s)"
+   ],
+   [
+    "2035-05-30",
+    Infinity,
+    "anchor 06-27, 3 loop(s)"
+   ],
+   [
+    "2035-05-30",
+    Infinity,
+    "anchor 06-27, 4 loop(s)"
+   ],
+   [
+    "2035-05-31",
+    3711.63,
+    "anchor 06-22, 5 loop(s)"
+   ],
+   [
+    "2035-05-31",
+    3713.12,
+    "anchor 06-18, 4 loop(s)"
+   ],
+   [
+    "2035-05-31",
+    3720.19,
+    "anchor 06-22, 4 loop(s)"
+   ],
+   [
+    "2035-05-31",
+    3723.25,
+    "anchor 06-14, 3 loop(s)"
+   ],
+   [
+    "2035-05-31",
+    Infinity,
+    "anchor 06-14, 2 loop(s)"
+   ],
+   [
+    "2035-05-31",
+    Infinity,
+    "anchor 06-18, 2 loop(s)"
+   ],
+   [
+    "2035-05-31",
+    Infinity,
+    "anchor 06-18, 3 loop(s)"
+   ],
+   [
+    "2035-05-31",
+    Infinity,
+    "anchor 06-22, 2 loop(s)"
+   ],
+   [
+    "2035-05-31",
+    Infinity,
+    "anchor 06-22, 3 loop(s)"
+   ],
+   [
+    "2035-06-01",
+    Infinity,
+    "anchor 06-27, 2 loop(s)"
+   ],
+   [
+    "2035-06-01",
+    Infinity,
+    "anchor 06-27, 3 loop(s)"
+   ],
+   [
+    "2035-06-01",
+    Infinity,
+    "anchor 06-27, 4 loop(s)"
+   ],
+   [
+    "2035-06-02",
+    3701.97,
+    "anchor 06-22, 5 loop(s)"
+   ],
+   [
+    "2035-06-02",
+    3709.17,
+    "anchor 06-14, 3 loop(s)"
+   ],
+   [
+    "2035-06-02",
+    3721.46,
+    "anchor 06-18, 3 loop(s)"
+   ],
+   [
+    "2035-06-02",
+    3727.85,
+    "anchor 06-22, 2 loop(s)"
+   ],
+   [
+    "2035-06-02",
+    3731.39,
+    "anchor 06-14, 1 loop(s)"
+   ],
+   [
+    "2035-06-02",
+    3734.23,
+    "anchor 06-18, 2 loop(s)"
+   ],
+   [
+    "2035-06-02",
+    Infinity,
+    "anchor 06-14, 2 loop(s)"
+   ],
+   [
+    "2035-06-02",
+    Infinity,
+    "anchor 06-18, 4 loop(s)"
+   ],
+   [
+    "2035-06-02",
+    Infinity,
+    "anchor 06-22, 3 loop(s)"
+   ],
+   [
+    "2035-06-02",
+    Infinity,
+    "anchor 06-22, 4 loop(s)"
+   ],
+   [
+    "2035-06-03",
+    3706.5,
+    "anchor 06-27, 4 loop(s)"
+   ],
+   [
+    "2035-06-03",
+    3708.07,
+    "anchor 06-27, 3 loop(s)"
+   ],
+   [
+    "2035-06-03",
+    3710.77,
+    "anchor 06-27, 2 loop(s)"
+   ],
+   [
+    "2035-06-03",
+    Infinity,
+    "anchor 06-27, 5 loop(s)"
+   ],
+   [
+    "2035-06-03",
+    Infinity,
+    "anchor 06-28, 2 loop(s)"
+   ],
+   [
+    "2035-06-04",
+    3700.75,
+    "anchor 06-22, 4 loop(s)"
+   ],
+   [
+    "2035-06-04",
+    3700.94,
+    "anchor 06-22, 2 loop(s)"
+   ],
+   [
+    "2035-06-04",
+    3701.39,
+    "anchor 06-18, 2 loop(s)"
+   ],
+   [
+    "2035-06-04",
+    3701.39,
+    "anchor 06-18, 2 loop(s)"
+   ],
+   [
+    "2035-06-04",
+    3701.87,
+    "anchor 06-18, 3 loop(s)"
+   ],
+   [
+    "2035-06-04",
+    3701.9,
+    "anchor 06-18, 3 loop(s)"
+   ],
+   [
+    "2035-06-04",
+    3702.29,
+    "anchor 06-22, 3 loop(s)"
+   ],
+   [
+    "2035-06-04",
+    3705.39,
+    "anchor 06-14, 1 loop(s)"
+   ],
+   [
+    "2035-06-04",
+    3709.02,
+    "anchor 06-28, 2 loop(s)"
+   ],
+   [
+    "2035-06-04",
+    Infinity,
+    "anchor 06-14, 2 loop(s)"
+   ],
+   [
+    "2035-06-05",
+    3692.32,
+    "anchor 06-27, 4 loop(s)"
+   ],
+   [
+    "2035-06-05",
+    3695.35,
+    "anchor 06-27, 3 loop(s)"
+   ],
+   [
+    "2035-06-05",
+    3704.48,
+    "anchor 06-28, 2 loop(s)"
+   ],
+   [
+    "2035-06-05",
+    Infinity,
+    "anchor 06-27, 5 loop(s)"
+   ],
+   [
+    "2035-06-06",
+    3689.56,
+    "anchor 06-22, 4 loop(s)"
+   ],
+   [
+    "2035-06-06",
+    3689.82,
+    "anchor 06-18, 1 loop(s)"
+   ],
+   [
+    "2035-06-06",
+    3689.91,
+    "anchor 06-18, 2 loop(s)"
+   ],
+   [
+    "2035-06-06",
+    3689.92,
+    "anchor 06-18, 2 loop(s)"
+   ],
+   [
+    "2035-06-06",
+    3690.28,
+    "anchor 06-22, 3 loop(s)"
+   ],
+   [
+    "2035-06-06",
+    3690.48,
+    "anchor 06-18, 3 loop(s)"
+   ],
+   [
+    "2035-06-06",
+    3690.48,
+    "anchor 06-18, 3 loop(s)"
+   ],
+   [
+    "2035-06-06",
+    3691.86,
+    "anchor 06-22, 2 loop(s)"
+   ],
+   [
+    "2035-06-06",
+    3696.94,
+    "anchor 06-14, 1 loop(s)"
+   ],
+   [
+    "2035-06-06",
+    3701.65,
+    "anchor 06-28, 2 loop(s)"
+   ],
+   [
+    "2035-06-07",
+    3686.08,
+    "anchor 06-27, 5 loop(s)"
+   ],
+   [
+    "2035-06-07",
+    3689.3,
+    "anchor 06-27, 4 loop(s)"
+   ],
+   [
+    "2035-06-07",
+    3694.68,
+    "anchor 06-27, 3 loop(s)"
+   ],
+   [
+    "2035-06-07",
+    3699.93,
+    "anchor 06-28, 2 loop(s)"
+   ],
+   [
+    "2035-06-08",
+    3687.29,
+    "anchor 06-18, 3 loop(s)"
+   ],
+   [
+    "2035-06-08",
+    3687.76,
+    "anchor 06-18, 1 loop(s)"
+   ],
+   [
+    "2035-06-08",
+    3688.34,
+    "anchor 06-22, 3 loop(s)"
+   ],
+   [
+    "2035-06-08",
+    3688.69,
+    "anchor 06-18, 2 loop(s)"
+   ],
+   [
+    "2035-06-08",
+    3691.94,
+    "anchor 06-22, 2 loop(s)"
+   ],
+   [
+    "2035-06-08",
+    3698.66,
+    "anchor 06-14, 1 loop(s)"
+   ],
+   [
+    "2035-06-08",
+    3698.87,
+    "anchor 06-28, 2 loop(s)"
+   ],
+   [
+    "2035-06-08",
+    Infinity,
+    "anchor 06-22, 1 loop(s)"
+   ],
+   [
+    "2035-06-09",
+    3688.39,
+    "anchor 06-27, 4 loop(s)"
+   ],
+   [
+    "2035-06-09",
+    3691.33,
+    "anchor 06-27, 3 loop(s)"
+   ],
+   [
+    "2035-06-09",
+    3698.16,
+    "anchor 06-28, 2 loop(s)"
+   ],
+   [
+    "2035-06-10",
+    3686.93,
+    "anchor 06-18, 3 loop(s)"
+   ],
+   [
+    "2035-06-10",
+    3687.55,
+    "anchor 06-18, 1 loop(s)"
+   ],
+   [
+    "2035-06-10",
+    3687.71,
+    "anchor 06-22, 3 loop(s)"
+   ],
+   [
+    "2035-06-10",
+    3688.18,
+    "anchor 06-18, 2 loop(s)"
+   ],
+   [
+    "2035-06-10",
+    3688.93,
+    "anchor 06-22, 2 loop(s)"
+   ],
+   [
+    "2035-06-10",
+    3693.97,
+    "anchor 06-22, 1 loop(s)"
+   ],
+   [
+    "2035-06-10",
+    3697.57,
+    "anchor 06-28, 2 loop(s)"
+   ],
+   [
+    "2035-06-10",
+    3697.94,
+    "anchor 06-14, 1 loop(s)"
+   ],
+   [
+    "2035-06-11",
+    3685.52,
+    "anchor 06-27, 4 loop(s)"
+   ],
+   [
+    "2035-06-11",
+    3688.76,
+    "anchor 06-27, 3 loop(s)"
+   ],
+   [
+    "2035-06-11",
+    3696.92,
+    "anchor 06-28, 2 loop(s)"
+   ],
+   [
+    "2035-06-12",
+    3685.7,
+    "anchor 06-22, 3 loop(s)"
+   ],
+   [
+    "2035-06-12",
+    3686.15,
+    "anchor 06-18, 3 loop(s)"
+   ],
+   [
+    "2035-06-12",
+    3686.53,
+    "anchor 06-18, 2 loop(s)"
+   ],
+   [
+    "2035-06-12",
+    3687.68,
+    "anchor 06-22, 2 loop(s)"
+   ],
+   [
+    "2035-06-12",
+    3687.78,
+    "anchor 06-18, 1 loop(s)"
+   ],
+   [
+    "2035-06-12",
+    3692.88,
+    "anchor 06-22, 1 loop(s)"
+   ],
+   [
+    "2035-06-12",
+    3696.1,
+    "anchor 06-28, 2 loop(s)"
+   ],
+   [
+    "2035-06-12",
+    3696.77,
+    "anchor 06-14, 1 loop(s)"
+   ],
+   [
+    "2035-06-13",
+    3687.73,
+    "anchor 06-27, 3 loop(s)"
+   ],
+   [
+    "2035-06-13",
+    3695.06,
+    "anchor 06-28, 2 loop(s)"
+   ],
+   [
+    "2035-06-14",
+    3685.35,
+    "anchor 06-22, 3 loop(s)"
+   ],
+   [
+    "2035-06-14",
+    3686.67,
+    "anchor 06-18, 2 loop(s)"
+   ],
+   [
+    "2035-06-14",
+    3687.04,
+    "anchor 06-22, 2 loop(s)"
+   ],
+   [
+    "2035-06-14",
+    3687.49,
+    "anchor 06-18, 1 loop(s)"
+   ],
+   [
+    "2035-06-14",
+    3691.05,
+    "anchor 06-22, 1 loop(s)"
+   ],
+   [
+    "2035-06-14",
+    3693.71,
+    "anchor 06-28, 2 loop(s)"
+   ],
+   [
+    "2035-06-15",
+    3685.86,
+    "anchor 06-27, 3 loop(s)"
+   ],
+   [
+    "2035-06-15",
+    3692.09,
+    "anchor 06-28, 2 loop(s)"
+   ],
+   [
+    "2035-06-16",
+    3684.18,
+    "anchor 06-22, 3 loop(s)"
+   ],
+   [
+    "2035-06-16",
+    3685.48,
+    "anchor 06-22, 2 loop(s)"
+   ],
+   [
+    "2035-06-16",
+    3686.55,
+    "anchor 06-18, 1 loop(s)"
+   ],
+   [
+    "2035-06-16",
+    3688.39,
+    "anchor 06-22, 1 loop(s)"
+   ],
+   [
+    "2035-06-16",
+    3702.61,
+    "anchor 06-28, 1 loop(s)"
+   ],
+   [
+    "2035-06-17",
+    3699.42,
+    "anchor 06-28, 1 loop(s)"
+   ],
+   [
+    "2035-06-18",
+    3683.2,
+    "anchor 06-22, 2 loop(s)"
+   ],
+   [
+    "2035-06-18",
+    3685.03,
+    "anchor 06-22, 1 loop(s)"
+   ],
+   [
+    "2035-06-18",
+    3696.0,
+    "anchor 06-28, 1 loop(s)"
+   ],
+   [
+    "2035-06-19",
+    3692.4,
+    "anchor 06-28, 1 loop(s)"
+   ],
+   [
+    "2035-06-20",
+    3681.6,
+    "anchor 06-22, 1 loop(s)"
+   ],
+   [
+    "2035-06-20",
+    3688.71,
+    "anchor 06-28, 1 loop(s)"
+   ],
+   [
+    "2035-06-21",
+    3685.02,
+    "anchor 06-28, 1 loop(s)"
+   ],
+   [
+    "2035-06-22",
+    3681.55,
+    "anchor 06-28, 1 loop(s)"
+   ],
+   [
+    "2035-06-23",
+    3678.6,
+    "anchor 06-28, 1 loop(s)"
+   ],
+   [
+    "2035-06-24",
+    3679.63,
+    "anchor 06-28, 1 loop(s)"
+   ],
+   [
+    "2035-06-25",
+    3680.14,
+    "anchor 06-28, 1 loop(s)"
+   ],
+   [
+    "2035-06-26",
+    3679.42,
+    "anchor 06-28, 1 loop(s)"
+   ]
+  ],
+  "flyby_with_loops": [
+   [
+    "2035-05-27",
+    Infinity,
+    "flyby, 6 loops"
+   ],
+   [
+    "2035-05-28",
+    Infinity,
+    "flyby, 6 loops"
+   ],
+   [
+    "2035-05-29",
+    Infinity,
+    "flyby, 3 loops"
+   ],
+   [
+    "2035-05-30",
+    3605.52,
+    "flyby, 3 loops"
+   ],
+   [
+    "2035-05-30",
+    Infinity,
+    "flyby, 3 loops"
+   ],
+   [
+    "2035-05-30",
+    Infinity,
+    "flyby, 3 loops"
+   ],
+   [
+    "2035-05-30",
+    Infinity,
+    "flyby, 4 loops"
+   ],
+   [
+    "2035-05-30",
+    Infinity,
+    "flyby, 5 loops"
+   ],
+   [
+    "2035-05-31",
+    3596.36,
+    "flyby, 4 loops"
+   ],
+   [
+    "2035-05-31",
+    3598.1,
+    "flyby, 3 loops"
+   ],
+   [
+    "2035-05-31",
+    3601.31,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-05-31",
+    3601.31,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-05-31",
+    Infinity,
+    "flyby, 5 loops"
+   ],
+   [
+    "2035-06-01",
+    3583.38,
+    "flyby, 5 loops"
+   ],
+   [
+    "2035-06-01",
+    3583.38,
+    "flyby, 5 loops"
+   ],
+   [
+    "2035-06-01",
+    3586.04,
+    "flyby, 4 loops"
+   ],
+   [
+    "2035-06-01",
+    3586.52,
+    "flyby, 3 loops"
+   ],
+   [
+    "2035-06-01",
+    3588.25,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-01",
+    3588.25,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-02",
+    3578.35,
+    "flyby, 4 loops"
+   ],
+   [
+    "2035-06-02",
+    3578.97,
+    "flyby, 3 loops"
+   ],
+   [
+    "2035-06-02",
+    3586.84,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-02",
+    3586.84,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-03",
+    3575.71,
+    "flyby, 4 loops"
+   ],
+   [
+    "2035-06-03",
+    3576.77,
+    "flyby, 3 loops"
+   ],
+   [
+    "2035-06-03",
+    3586.83,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-03",
+    3586.83,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-04",
+    3576.18,
+    "flyby, 4 loops"
+   ],
+   [
+    "2035-06-04",
+    3576.18,
+    "flyby, 4 loops"
+   ],
+   [
+    "2035-06-04",
+    3577.48,
+    "flyby, 3 loops"
+   ],
+   [
+    "2035-06-04",
+    3586.49,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-04",
+    3586.49,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-05",
+    3576.59,
+    "flyby, 4 loops"
+   ],
+   [
+    "2035-06-05",
+    3576.59,
+    "flyby, 4 loops"
+   ],
+   [
+    "2035-06-05",
+    3578.46,
+    "flyby, 3 loops"
+   ],
+   [
+    "2035-06-05",
+    3585.42,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-05",
+    3585.42,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-06",
+    3583.69,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-06",
+    3583.69,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-06",
+    Infinity,
+    "flyby, 3 loops"
+   ],
+   [
+    "2035-06-07",
+    3577.84,
+    "flyby, 3 loops"
+   ],
+   [
+    "2035-06-07",
+    3581.58,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-07",
+    3581.58,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-08",
+    3576.61,
+    "flyby, 3 loops"
+   ],
+   [
+    "2035-06-08",
+    3579.32,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-08",
+    3579.32,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-09",
+    3575.09,
+    "flyby, 3 loops"
+   ],
+   [
+    "2035-06-09",
+    3577.15,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-09",
+    3577.15,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-10",
+    3573.45,
+    "flyby, 3 loops"
+   ],
+   [
+    "2035-06-10",
+    3575.26,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-10",
+    3575.26,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-11",
+    3574.76,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-11",
+    3574.76,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-12",
+    3574.34,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-12",
+    3574.34,
+    "flyby, 2 loops"
+   ],
+   [
+    "2035-06-13",
+    3581.27,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-13",
+    3581.27,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-14",
+    3579.87,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-14",
+    3579.87,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-15",
+    3578.15,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-15",
+    3578.15,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-16",
+    3576.2,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-16",
+    3576.2,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-17",
+    3574.19,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-17",
+    3574.19,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-18",
+    3572.5,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-18",
+    3572.5,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-19",
+    3570.9,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-19",
+    3570.9,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-20",
+    3571.71,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-20",
+    3571.71,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-21",
+    3572.82,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-21",
+    3572.82,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-22",
+    3572.89,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-22",
+    3572.89,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-23",
+    3572.02,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-23",
+    3572.02,
+    "flyby, 1 loops"
+   ],
+   [
+    "2035-06-25",
+    3570.54,
+    "flyby, no loops"
+   ]
+  ],
+  "direct_no_loops_daily": [
+   [
+    "2035-06-04",
+    3751.54
+   ],
+   [
+    "2035-06-05",
+    3744.02
+   ],
+   [
+    "2035-06-06",
+    3736.5
+   ],
+   [
+    "2035-06-07",
+    3729.93
+   ],
+   [
+    "2035-06-08",
+    3723.36
+   ],
+   [
+    "2035-06-09",
+    3717.87
+   ],
+   [
+    "2035-06-10",
+    3712.38
+   ],
+   [
+    "2035-06-11",
+    3707.9
+   ],
+   [
+    "2035-06-12",
+    3703.42
+   ],
+   [
+    "2035-06-13",
+    3699.78
+   ],
+   [
+    "2035-06-14",
+    3696.14
+   ],
+   [
+    "2035-06-15",
+    3693.19
+   ],
+   [
+    "2035-06-16",
+    3690.25
+   ],
+   [
+    "2035-06-17",
+    3687.93
+   ],
+   [
+    "2035-06-18",
+    3685.6
+   ],
+   [
+    "2035-06-19",
+    3683.85
+   ],
+   [
+    "2035-06-20",
+    3682.09
+   ],
+   [
+    "2035-06-21",
+    3680.93
+   ],
+   [
+    "2035-06-22",
+    3679.77
+   ],
+   [
+    "2035-06-23",
+    3679.31
+   ],
+   [
+    "2035-06-24",
+    3678.85
+   ],
+   [
+    "2035-06-25",
+    3679.12
+   ],
+   [
+    "2035-06-26",
+    3680.09
+   ],
+   [
+    "2035-06-27",
+    3676.91
+   ],
+   [
+    "2035-06-28",
+    3678.02
+   ],
+   [
+    "2035-06-29",
+    3680.49
+   ],
+   [
+    "2035-06-30",
+    3683.07
+   ],
+   [
+    "2035-07-01",
+    3686.1
+   ],
+   [
+    "2035-07-02",
+    3689.75
+   ],
+   [
+    "2035-07-03",
+    3694.57
+   ],
+   [
+    "2035-07-04",
+    3699.39
+   ],
+   [
+    "2035-07-05",
+    3706.0
+   ],
+   [
+    "2035-07-06",
+    3712.61
+   ],
+   [
+    "2035-07-07",
+    3721.07
+   ],
+   [
+    "2035-07-08",
+    3729.52
+   ],
+   [
+    "2035-07-09",
+    3739.68
+   ],
+   [
+    "2035-07-10",
+    3749.84
+   ],
+   [
+    "2035-07-11",
+    3761.49
+   ],
+   [
+    "2035-07-12",
+    3773.13
+   ],
+   [
+    "2035-07-13",
+    3786.11
+   ],
+   [
+    "2035-07-14",
+    3799.1
+   ],
+   [
+    "2035-06-27",
+    3676.91
+   ]
+  ]
+ }
+}

@@ -73,6 +73,16 @@ Fork this repository, open the **Actions** tab, and run **full-pipeline** with a
 **3. Docker**
 The GMAT workflow uses the community image `ghcr.io/astro-tools/gmat:R2026a` (GMAT preinstalled). A Sarin Engine image is planned.
 
+## Launch period and phasing loops (new, unreleased)
+
+`sarin window-width 2035` turns the fast survey into a **launch period**: the number of days a rocket can launch, for a burn budget set relative to the window's best direct launch (margins 0, 25, 50 and 100 m/s). It compares the best direct launch with the best single lunar flyby (trust level T1).
+
+`sarin loops 2035` adds **phasing loops** in front of a stored lunar-flyby trajectory, in the full Sun-Earth-Moon model (trust level T2). The spacecraft first coasts one to three revolutions of a high Earth orbit, then makes the departure burn at its last perigee. The flyby and the Mars transfer are unchanged, so the launch can move days to weeks earlier, at the cost of the small extra burn reported for each date. STEREO (2006) and TESS (2018) flew this way. BepiColombo's mission analysis published the same idea (Campagnola, Jehn & Corral 2004). The numbers for the 2035 to 2041 Mars windows are a data product, not a discovery: see `docs/protocols/phase1_loops.md` and the prior-art audit beside it.
+
+**Phase 1c (2035).** Phase 1c adds loops in front of five direct departures, 3 to 6 loops on the Moon route, and a tilt-limit sweep. With a rocket sized for the Moon route, only the Moon route with loops flies: 25 unbroken launch days (30 May to 23 June). With 50 m/s to spare over the best direct launch, direct with loops gives 36 unbroken days and either route gives 40. Launches around 31 May to 3 June send the loops close to the Moon, which makes them costly. Many solves there stop at the solver's evaluation limit, so the early edges are lower bounds. See `CHANGELOG.md` and `docs/figures/phase1c_launch_windows_2035.png`.
+
+`sarin loops 2035 --gmat data/loops/loops_2035_cases.json` flies selected loop cases forward in GMAT. Each run checks that the spacecraft reaches the departure perigee on time and at the right radius, then applies every single-flyby gate (T3). The `loops-gmat` GitHub Actions workflow runs this check with no install.
+
 ## Earth-orbit plane changes with one lunar flyby (new in 0.4.0)
 
 `sarin plane-change GEO-50` (or `GEO-28.5`, `GEO-51.6`, `GEO-80`, `RGEO-28.5`, `all`) finds the cheapest

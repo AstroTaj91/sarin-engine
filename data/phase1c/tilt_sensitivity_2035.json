@@ -1,0 +1,640 @@
+{
+ "window": "2035",
+ "note": "Phase 1c-3: inclination cap sensitivity; net = extra + ascent penalty(launch incl) - ascent penalty(source incl)",
+ "ascent_penalty": "1.05 * 465.1 m/s * (cos 28.5 - cos i)",
+ "cases": [
+  {
+   "family": "flyby",
+   "lead_days": 2,
+   "launch_date": "2035-06-23",
+   "n_loops": 1,
+   "source_inclination_deg": 28.505,
+   "by_cap": [
+    {
+     "cap_deg": 28.51,
+     "feasible": true,
+     "extra_dv_ms": 1.48,
+     "inclination_deg": 28.5,
+     "ascent_penalty_vs_source_ms": -0.02,
+     "net_ms": 1.46,
+     "trims_ms": [
+      [
+       1.44,
+       0.34
+      ]
+     ]
+    },
+    {
+     "cap_deg": 29.0,
+     "feasible": true,
+     "extra_dv_ms": 1.48,
+     "inclination_deg": 28.5,
+     "ascent_penalty_vs_source_ms": -0.02,
+     "net_ms": 1.46,
+     "trims_ms": [
+      [
+       1.44,
+       0.34
+      ]
+     ]
+    },
+    {
+     "cap_deg": 29.5,
+     "feasible": true,
+     "extra_dv_ms": 1.48,
+     "inclination_deg": 28.5,
+     "ascent_penalty_vs_source_ms": -0.02,
+     "net_ms": 1.46,
+     "trims_ms": [
+      [
+       1.44,
+       0.34
+      ]
+     ]
+    },
+    {
+     "cap_deg": 30.0,
+     "feasible": true,
+     "extra_dv_ms": 1.48,
+     "inclination_deg": 28.5,
+     "ascent_penalty_vs_source_ms": -0.02,
+     "net_ms": 1.46,
+     "trims_ms": [
+      [
+       1.44,
+       0.34
+      ]
+     ]
+    },
+    {
+     "cap_deg": 31.0,
+     "feasible": true,
+     "extra_dv_ms": 1.48,
+     "inclination_deg": 28.5,
+     "ascent_penalty_vs_source_ms": -0.02,
+     "net_ms": 1.46,
+     "trims_ms": [
+      [
+       1.44,
+       0.34
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "family": "flyby",
+   "lead_days": 9,
+   "launch_date": "2035-06-16",
+   "n_loops": 1,
+   "source_inclination_deg": 28.505,
+   "by_cap": [
+    {
+     "cap_deg": 28.51,
+     "feasible": true,
+     "extra_dv_ms": 7.23,
+     "inclination_deg": 28.51,
+     "ascent_penalty_vs_source_ms": 0.02,
+     "net_ms": 7.25,
+     "trims_ms": [
+      [
+       -5.52,
+       -5.29
+      ]
+     ]
+    },
+    {
+     "cap_deg": 29.0,
+     "feasible": true,
+     "extra_dv_ms": 5.66,
+     "inclination_deg": 29.0,
+     "ascent_penalty_vs_source_ms": 2.03,
+     "net_ms": 7.69,
+     "trims_ms": [
+      [
+       -5.43,
+       -2.77
+      ]
+     ]
+    },
+    {
+     "cap_deg": 29.5,
+     "feasible": true,
+     "extra_dv_ms": 4.94,
+     "inclination_deg": 29.5,
+     "ascent_penalty_vs_source_ms": 4.11,
+     "net_ms": 9.05,
+     "trims_ms": [
+      [
+       -5.37,
+       -0.21
+      ]
+     ]
+    },
+    {
+     "cap_deg": 30.0,
+     "feasible": true,
+     "extra_dv_ms": 4.92,
+     "inclination_deg": 29.571,
+     "ascent_penalty_vs_source_ms": 4.41,
+     "net_ms": 9.33,
+     "trims_ms": [
+      [
+       -5.37,
+       0.08
+      ]
+     ]
+    },
+    {
+     "cap_deg": 31.0,
+     "feasible": true,
+     "extra_dv_ms": 4.92,
+     "inclination_deg": 29.571,
+     "ascent_penalty_vs_source_ms": 4.41,
+     "net_ms": 9.33,
+     "trims_ms": [
+      [
+       -5.37,
+       0.08
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "family": "flyby",
+   "lead_days": 13,
+   "launch_date": "2035-06-12",
+   "n_loops": 2,
+   "source_inclination_deg": 28.505,
+   "by_cap": [
+    {
+     "cap_deg": 28.51,
+     "feasible": true,
+     "extra_dv_ms": 6.49,
+     "inclination_deg": 28.51,
+     "ascent_penalty_vs_source_ms": 0.02,
+     "net_ms": 6.51,
+     "trims_ms": [
+      [
+       -1.02,
+       -2.06
+      ],
+      [
+       -1.99,
+       -3.91
+      ]
+     ]
+    },
+    {
+     "cap_deg": 29.0,
+     "feasible": true,
+     "extra_dv_ms": 3.8,
+     "inclination_deg": 29.0,
+     "ascent_penalty_vs_source_ms": 2.03,
+     "net_ms": 5.83,
+     "trims_ms": [
+      [
+       -1.02,
+       -0.99
+      ],
+      [
+       -1.9,
+       -1.8
+      ]
+     ]
+    },
+    {
+     "cap_deg": 29.5,
+     "feasible": true,
+     "extra_dv_ms": 2.56,
+     "inclination_deg": 29.465,
+     "ascent_penalty_vs_source_ms": 3.97,
+     "net_ms": 6.53,
+     "trims_ms": [
+      [
+       -0.77,
+       0.0
+      ],
+      [
+       -2.08,
+       0.05
+      ]
+     ]
+    },
+    {
+     "cap_deg": 30.0,
+     "feasible": true,
+     "extra_dv_ms": 2.56,
+     "inclination_deg": 29.465,
+     "ascent_penalty_vs_source_ms": 3.97,
+     "net_ms": 6.53,
+     "trims_ms": [
+      [
+       -0.78,
+       0.0
+      ],
+      [
+       -2.08,
+       0.05
+      ]
+     ]
+    },
+    {
+     "cap_deg": 31.0,
+     "feasible": true,
+     "extra_dv_ms": 2.56,
+     "inclination_deg": 29.465,
+     "ascent_penalty_vs_source_ms": 3.97,
+     "net_ms": 6.53,
+     "trims_ms": [
+      [
+       -0.78,
+       0.0
+      ],
+      [
+       -2.08,
+       0.05
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "family": "flyby",
+   "lead_days": 18,
+   "launch_date": "2035-06-07",
+   "n_loops": 2,
+   "source_inclination_deg": 28.505,
+   "by_cap": [
+    {
+     "cap_deg": 28.51,
+     "feasible": true,
+     "extra_dv_ms": 12.21,
+     "inclination_deg": 28.51,
+     "ascent_penalty_vs_source_ms": 0.02,
+     "net_ms": 12.23,
+     "trims_ms": [
+      [
+       5.37,
+       -3.36
+      ],
+      [
+       -5.09,
+       -3.09
+      ]
+     ]
+    },
+    {
+     "cap_deg": 29.0,
+     "feasible": true,
+     "extra_dv_ms": 11.04,
+     "inclination_deg": 29.0,
+     "ascent_penalty_vs_source_ms": 2.03,
+     "net_ms": 13.07,
+     "trims_ms": [
+      [
+       5.38,
+       -1.99
+      ],
+      [
+       -5.05,
+       -1.82
+      ]
+     ]
+    },
+    {
+     "cap_deg": 29.5,
+     "feasible": true,
+     "extra_dv_ms": 10.4,
+     "inclination_deg": 29.5,
+     "ascent_penalty_vs_source_ms": 4.11,
+     "net_ms": 14.51,
+     "trims_ms": [
+      [
+       5.39,
+       -0.63
+      ],
+      [
+       -5.03,
+       -0.59
+      ]
+     ]
+    },
+    {
+     "cap_deg": 30.0,
+     "feasible": true,
+     "extra_dv_ms": 10.31,
+     "inclination_deg": 29.753,
+     "ascent_penalty_vs_source_ms": 5.18,
+     "net_ms": 15.49,
+     "trims_ms": [
+      [
+       5.39,
+       0.05
+      ],
+      [
+       -5.02,
+       0.03
+      ]
+     ]
+    },
+    {
+     "cap_deg": 31.0,
+     "feasible": true,
+     "extra_dv_ms": 10.31,
+     "inclination_deg": 29.753,
+     "ascent_penalty_vs_source_ms": 5.18,
+     "net_ms": 15.49,
+     "trims_ms": [
+      [
+       5.39,
+       0.05
+      ],
+      [
+       -5.02,
+       0.03
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "family": "flyby",
+   "lead_days": 25,
+   "launch_date": "2035-05-31",
+   "n_loops": 2,
+   "source_inclination_deg": 28.505,
+   "by_cap": [
+    {
+     "cap_deg": 28.51,
+     "feasible": true,
+     "extra_dv_ms": 32.2,
+     "inclination_deg": 28.51,
+     "ascent_penalty_vs_source_ms": 0.02,
+     "net_ms": 32.22,
+     "trims_ms": [
+      [
+       6.28,
+       -6.83
+      ],
+      [
+       -15.84,
+       -17.84
+      ]
+     ]
+    },
+    {
+     "cap_deg": 29.0,
+     "feasible": true,
+     "extra_dv_ms": 30.77,
+     "inclination_deg": 29.0,
+     "ascent_penalty_vs_source_ms": 2.03,
+     "net_ms": 32.8,
+     "trims_ms": [
+      [
+       6.51,
+       -6.46
+      ],
+      [
+       -15.71,
+       -16.19
+      ]
+     ]
+    },
+    {
+     "cap_deg": 29.5,
+     "feasible": true,
+     "extra_dv_ms": 29.44,
+     "inclination_deg": 29.5,
+     "ascent_penalty_vs_source_ms": 4.11,
+     "net_ms": 33.55,
+     "trims_ms": [
+      [
+       6.73,
+       -6.05
+      ],
+      [
+       -15.6,
+       -14.58
+      ]
+     ]
+    },
+    {
+     "cap_deg": 30.0,
+     "feasible": true,
+     "extra_dv_ms": 28.22,
+     "inclination_deg": 30.0,
+     "ascent_penalty_vs_source_ms": 6.23,
+     "net_ms": 34.45,
+     "trims_ms": [
+      [
+       6.95,
+       -5.61
+      ],
+      [
+       -15.51,
+       -13.05
+      ]
+     ]
+    },
+    {
+     "cap_deg": 31.0,
+     "feasible": true,
+     "extra_dv_ms": 26.15,
+     "inclination_deg": 31.0,
+     "ascent_penalty_vs_source_ms": 10.55,
+     "net_ms": 36.7,
+     "trims_ms": [
+      [
+       7.38,
+       -4.63
+      ],
+      [
+       -15.38,
+       -10.17
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "family": "direct",
+   "lead_days": 5,
+   "launch_date": "2035-06-22",
+   "n_loops": 1,
+   "source_inclination_deg": 30.738,
+   "by_cap": [
+    {
+     "cap_deg": 30.75,
+     "feasible": true,
+     "extra_dv_ms": 2.28,
+     "inclination_deg": 30.75,
+     "ascent_penalty_vs_source_ms": 0.05,
+     "net_ms": 2.33,
+     "trims_ms": [
+      [
+       -2.19,
+       0.31
+      ]
+     ]
+    },
+    {
+     "cap_deg": 31.2,
+     "feasible": true,
+     "extra_dv_ms": 2.26,
+     "inclination_deg": 30.794,
+     "ascent_penalty_vs_source_ms": 0.25,
+     "net_ms": 2.51,
+     "trims_ms": [
+      [
+       -2.19,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "cap_deg": 31.7,
+     "feasible": true,
+     "extra_dv_ms": 2.26,
+     "inclination_deg": 30.794,
+     "ascent_penalty_vs_source_ms": 0.25,
+     "net_ms": 2.51,
+     "trims_ms": [
+      [
+       -2.19,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "cap_deg": 32.2,
+     "feasible": true,
+     "extra_dv_ms": 2.26,
+     "inclination_deg": 30.794,
+     "ascent_penalty_vs_source_ms": 0.25,
+     "net_ms": 2.51,
+     "trims_ms": [
+      [
+       -2.19,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "cap_deg": 33.2,
+     "feasible": true,
+     "extra_dv_ms": 2.26,
+     "inclination_deg": 30.794,
+     "ascent_penalty_vs_source_ms": 0.25,
+     "net_ms": 2.51,
+     "trims_ms": [
+      [
+       -2.19,
+       -0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "family": "direct",
+   "lead_days": 12,
+   "launch_date": "2035-06-15",
+   "n_loops": 2,
+   "source_inclination_deg": 30.738,
+   "by_cap": [
+    {
+     "cap_deg": 30.75,
+     "feasible": true,
+     "extra_dv_ms": 13.77,
+     "inclination_deg": 30.75,
+     "ascent_penalty_vs_source_ms": 0.05,
+     "net_ms": 13.82,
+     "trims_ms": [
+      [
+       -0.01,
+       0.0
+      ],
+      [
+       -13.48,
+       2.91
+      ]
+     ]
+    },
+    {
+     "cap_deg": 31.2,
+     "feasible": true,
+     "extra_dv_ms": 13.43,
+     "inclination_deg": 31.2,
+     "ascent_penalty_vs_source_ms": 2.03,
+     "net_ms": 15.46,
+     "trims_ms": [
+      [
+       -5.2,
+       0.15
+      ],
+      [
+       -8.26,
+       0.17
+      ]
+     ]
+    },
+    {
+     "cap_deg": 31.7,
+     "feasible": true,
+     "extra_dv_ms": 13.41,
+     "inclination_deg": 31.282,
+     "ascent_penalty_vs_source_ms": 2.39,
+     "net_ms": 15.8,
+     "trims_ms": [
+      [
+       -3.9,
+       -0.02
+      ],
+      [
+       -9.55,
+       -0.1
+      ]
+     ]
+    },
+    {
+     "cap_deg": 32.2,
+     "feasible": true,
+     "extra_dv_ms": 13.41,
+     "inclination_deg": 31.282,
+     "ascent_penalty_vs_source_ms": 2.39,
+     "net_ms": 15.8,
+     "trims_ms": [
+      [
+       -3.9,
+       -0.02
+      ],
+      [
+       -9.55,
+       -0.1
+      ]
+     ]
+    },
+    {
+     "cap_deg": 33.2,
+     "feasible": true,
+     "extra_dv_ms": 13.41,
+     "inclination_deg": 31.282,
+     "ascent_penalty_vs_source_ms": 2.39,
+     "net_ms": 15.8,
+     "trims_ms": [
+      [
+       -3.9,
+       -0.02
+      ],
+      [
+       -9.55,
+       -0.1
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

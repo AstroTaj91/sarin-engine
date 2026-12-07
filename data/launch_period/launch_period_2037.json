@@ -1,0 +1,122 @@
+{
+  "window": "2037",
+  "trust_level": "T1",
+  "reference": {
+    "definition": "budget = best direct-launch departure burn of the window + margin",
+    "direct_min_dv_ms": 3875.4,
+    "direct_min_launch_date": "2037-09-08",
+    "moon_min_dv_ms": 3809.0,
+    "moon_min_launch_date": "2037-08-31"
+  },
+  "grid": {
+    "direct_step_days": 0.5,
+    "moon_bin_days": 0.25
+  },
+  "limits": [
+    "Moon-flyby burns include any burn the survey allows at the flyby (powered flyby), counted in the budget.",
+    "The survey's launch-energy step (1 km2/s2, about 45 m/s of departure burn) is coarser than the 25 m/s margin steps, so Moon-day differences between neighbouring margins are not resolved.",
+    "Day counts are grid points x step (bias up to one step); *_interpolated gives the interpolated length."
+  ],
+  "by_margin": [
+    {
+      "margin_ms": 0.0,
+      "budget_dv_ms": 3875.4,
+      "direct_days": 0.5,
+      "moon_days": 3.25,
+      "direct_days_interpolated": 0.0,
+      "moon_days_interpolated": 3.05,
+      "direct_intervals": [
+        [
+          "2037-09-08",
+          "2037-09-08"
+        ]
+      ],
+      "moon_intervals": [
+        [
+          "2037-08-31",
+          "2037-09-03"
+        ],
+        [
+          "2037-09-29",
+          "2037-09-29"
+        ]
+      ]
+    },
+    {
+      "margin_ms": 25.0,
+      "budget_dv_ms": 3900.4,
+      "direct_days": 23.0,
+      "moon_days": 4.75,
+      "direct_days_interpolated": 22.76,
+      "moon_days_interpolated": 4.6,
+      "direct_intervals": [
+        [
+          "2037-08-27",
+          "2037-09-19"
+        ]
+      ],
+      "moon_intervals": [
+        [
+          "2037-08-31",
+          "2037-09-03"
+        ],
+        [
+          "2037-09-28",
+          "2037-09-30"
+        ]
+      ]
+    },
+    {
+      "margin_ms": 50.0,
+      "budget_dv_ms": 3925.4,
+      "direct_days": 37.0,
+      "moon_days": 5.25,
+      "direct_days_interpolated": 36.82,
+      "moon_days_interpolated": 5.41,
+      "direct_intervals": [
+        [
+          "2037-08-21",
+          "2037-09-27"
+        ]
+      ],
+      "moon_intervals": [
+        [
+          "2037-08-31",
+          "2037-09-03"
+        ],
+        [
+          "2037-09-28",
+          "2037-09-30"
+        ]
+      ]
+    },
+    {
+      "margin_ms": 100.0,
+      "budget_dv_ms": 3975.4,
+      "direct_days": 56.0,
+      "moon_days": 7.0,
+      "direct_days_interpolated": 56.11,
+      "moon_days_interpolated": 7.21,
+      "direct_intervals": [
+        [
+          "2037-08-13",
+          "2037-10-08"
+        ]
+      ],
+      "moon_intervals": [
+        [
+          "2037-08-31",
+          "2037-09-04"
+        ],
+        [
+          "2037-09-28",
+          "2037-10-01"
+        ]
+      ]
+    }
+  ],
+  "own_minimum_plus_50": {
+    "direct": 37.0,
+    "moon": 2.5
+  }
+}

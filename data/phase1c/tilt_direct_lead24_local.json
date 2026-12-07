@@ -1,0 +1,100 @@
+{
+ "chain": "T24",
+ "family": "direct",
+ "lead_days": 24.0,
+ "launch_date": "2035-06-03",
+ "n_loops": 2,
+ "source_inclination_deg": 30.738,
+ "by_cap": [
+  {
+   "cap_deg": 30.75,
+   "feasible": true,
+   "extra_dv_ms": 34.3,
+   "inclination_deg": 30.75,
+   "ascent_penalty_vs_source_ms": 0.05,
+   "net_ms": 34.35,
+   "trims_ms": [
+    [
+     -0.01,
+     0.0
+    ],
+    [
+     -33.29,
+     8.17
+    ]
+   ]
+  },
+  {
+   "cap_deg": 31.2,
+   "feasible": true,
+   "extra_dv_ms": 33.86,
+   "inclination_deg": 31.2,
+   "ascent_penalty_vs_source_ms": 2.03,
+   "net_ms": 35.89,
+   "trims_ms": [
+    [
+     -0.01,
+     0.0
+    ],
+    [
+     -33.18,
+     6.74
+    ]
+   ]
+  },
+  {
+   "cap_deg": 31.7,
+   "feasible": true,
+   "extra_dv_ms": 33.46,
+   "inclination_deg": 31.7,
+   "ascent_penalty_vs_source_ms": 4.25,
+   "net_ms": 37.71,
+   "trims_ms": [
+    [
+     -0.01,
+     0.0
+    ],
+    [
+     -33.06,
+     5.15
+    ]
+   ]
+  },
+  {
+   "cap_deg": 32.2,
+   "feasible": true,
+   "extra_dv_ms": 33.14,
+   "inclination_deg": 32.2,
+   "ascent_penalty_vs_source_ms": 6.51,
+   "net_ms": 39.65,
+   "trims_ms": [
+    [
+     -0.01,
+     0.0
+    ],
+    [
+     -32.96,
+     3.58
+    ]
+   ]
+  },
+  {
+   "cap_deg": 33.2,
+   "feasible": true,
+   "extra_dv_ms": 32.78,
+   "inclination_deg": 33.2,
+   "ascent_penalty_vs_source_ms": 11.11,
+   "net_ms": 43.89,
+   "trims_ms": [
+    [
+     -0.01,
+     0.0
+    ],
+    [
+     -32.79,
+     0.49
+    ]
+   ]
+  }
+ ]
+}

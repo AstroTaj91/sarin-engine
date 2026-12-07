@@ -1,0 +1,47 @@
+name: loops-gmat
+# T3 check of phasing-loop cases (sarin loops) in NASA GMAT R2026a, headless, on GitHub's runners.
+# Each case flies the loops forward in GMAT from the launch perigee, applies the engine's departure
+# burn at the last perigee, then runs every single-flyby gate. No API keys are needed.
+on:
+  push:
+    branches: ["feat/**"]
+    paths: ["data/loops/**", "data/compare/**", "src/sarin_engine/gmat.py", "src/sarin_engine/loops.py", ".github/workflows/loops-gmat.yml"]
+  pull_request:
+    paths: ["data/loops/**", "src/sarin_engine/gmat.py", "src/sarin_engine/loops.py"]
+  workflow_dispatch:
+jobs:
+  verify-loops:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/astro-tools/gmat:R2026a
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: pip install -e ".[dev,gmat]" || pip install --break-system-packages -e ".[dev,gmat]"
+      - name: Regression - the 2035 single-flyby check still passes
+        run: sarin verify 2035 --outdir gmat_runs
+      - name: Phasing-loop cases for 2035
+        run: sarin loops 2035 --gmat data/loops/loops_2035_cases.json --gmat-outdir gmat_loops
+      - name: Direct launch with phasing loops for 2035 (Phase 1b)
+        if: always()
+        run: sarin loops 2035 --gmat data/compare/loops_2035_direct_cases.json --gmat-outdir gmat_loops_direct
+      - name: Phase 1c - earliest Moon-flyby launches with 3, 4 and 5 loops
+        if: always()
+        run: sarin loops 2035 --gmat data/phase1c/gmat_cases_flyby_phase1c.json --gmat-outdir gmat_p1c_flyby
+      - name: Phase 1c - earliest direct launches with loops (06-22 departure)
+        if: always()
+        run: sarin loops 2035 --gmat data/phase1c/gmat_cases_direct0622_phase1c.json --gmat-outdir gmat_p1c_direct0622
+      - name: Phase 1c - earliest direct launch with loops (06-18 departure)
+        if: always()
+        run: sarin loops 2035 --gmat data/phase1c/gmat_cases_direct0618_phase1c.json --gmat-outdir gmat_p1c_direct0618
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gmat-loops
+          path: |
+            gmat_runs
+            gmat_loops
+            gmat_loops_direct
+            gmat_p1c_flyby
+            gmat_p1c_direct0622
+            gmat_p1c_direct0618

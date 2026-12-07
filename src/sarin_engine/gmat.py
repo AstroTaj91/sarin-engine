@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import math
 from dataclasses import dataclass, asdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from importlib import resources
 from pathlib import Path
 
@@ -45,7 +45,8 @@ def bplane_radius(vinf_kms: float, alt_km: float = 300.0) -> float:
 
 def write_script(sol: dict, path: str | Path, target_alt_km: float = 300.0, report_name: str = "results.txt") -> Path:
     t_dep = datetime.fromisoformat(sol["tli_epoch_tdb"])
-    t_fb = datetime.fromisoformat(sol["flyby_epoch_tdb"])
+    direct = not sol.get("flyby_epoch_tdb")        # a direct launch (no lunar flyby): coast 1.5 days instead
+    t_fb = t_dep + timedelta(days=1.5) if direct else datetime.fromisoformat(sol["flyby_epoch_tdb"])
     t_arr = datetime.fromisoformat(sol["mars_arrival_tdb"])
     cruise_days = (t_arr - t_fb).total_seconds() / 86400 - 3.0 - 1.5 - 25.0
     B = bplane_radius(sol["arrival_vinf_kms"], target_alt_km)
@@ -145,7 +146,7 @@ vCirc = sqrt(398600.4418 / Sat.Earth.RMAG);
 dvBurn = (Sat.EarthMJ2000Eq.VMAG - vCirc) * 1000;
 Report Results Sat.TDBGregorian Sat.Earth.Altitude Sat.EarthMJ2000Eq.INC dvBurn Sat.Earth.C3Energy;
 
-Propagate NearEarthProp(Sat) {{Sat.Luna.Periapsis}};
+Propagate NearEarthProp(Sat) {{{"Sat.ElapsedDays = 1.5" if direct else "Sat.Luna.Periapsis"}}};
 Report Results Sat.TDBGregorian Sat.Luna.Altitude Sat.Luna.RMAG Sat.Earth.C3Energy;
 
 Propagate NearEarthProp(Sat) {{Sat.ElapsedDays = 3.0}};
@@ -270,11 +271,12 @@ def check(sol: dict, report: str | Path) -> Check:
     (t0, a), (t1, b), _, (t3, d) = r[0], r[1], r[2], r[3]
     dv_g = a[2]
     dv_e = sol["departure_dv_kms"] * 1000
-    dt = (t1 - datetime.fromisoformat(sol["flyby_epoch_tdb"])).total_seconds()
+    direct = not sol.get("flyby_epoch_tdb")
+    dt = 0.0 if direct else (t1 - datetime.fromisoformat(sol["flyby_epoch_tdb"])).total_seconds()
     # Compare flyby distance from the Moon's centre, expressed as altitude with the engine's lunar radius.
     # GMAT's own Luna.Altitude uses a 1738.2 km radius, the engine 1737.4 km (IAU mean radius), which
     # would add a constant 0.8 km to every comparison without any difference in the trajectory.
-    alt_g, alt_e = b[1] - R_MOON_ENGINE, sol["flyby_altitude_km"]
+    alt_g, alt_e = (b[1] - R_MOON_ENGINE, sol["flyby_altitude_km"]) if not direct else (b[1] - R_MOON_ENGINE, float("nan"))
     corr, malt = d[3], d[0]
     gates = {
         "departure_dv": abs(dv_g - dv_e) <= TOL_DEPARTURE_DV_MS,
@@ -283,6 +285,8 @@ def check(sol: dict, report: str | Path) -> Check:
         "correction": corr <= MAX_CORRECTION_MS,
         "mars_arrival": MARS_ALT_RANGE_KM[0] <= malt <= MARS_ALT_RANGE_KM[1],
     }
+    if direct:                      # no flyby to check on a direct launch
+        gates.pop("flyby_time"); gates.pop("flyby_altitude")
     return Check(sol["window"], round(dv_g, 3), round(dv_e, 3), round(dt, 4), round(alt_g, 3), round(alt_e, 3),
                  round(corr, 3), round(malt, 1), t3.isoformat(), gates)
 
@@ -318,3 +322,110 @@ def verify_solution(sol: dict, outdir: str | Path) -> Check:
 def verify(window: str, outdir: str | Path) -> Check:
     """GMAT check of one of the published Sarin windows (2035, 2037, 2039, 2041)."""
     return verify_solution(solutions()[window], outdir)
+
+
+# ---------------------------------------------------------------------------------------------
+# Phasing loops (sarin loops): the same check, preceded by the loops flown forward in GMAT.
+TOL_LOOP_PERIGEE_TIME_S = 60.0     # GMAT's arrival at the departure perigee vs the engine's
+TOL_LOOP_PERIGEE_RADIUS_KM = 1.0
+
+
+def write_loop_script(sol: dict, case: dict, path: str | Path, target_alt_km: float = 300.0) -> Path:
+    """GMAT script for a phasing-loop case from `sarin loops`: start at the launch perigee (after the
+    launch burn), fly every loop with its apogee trim, apply the engine's departure burn (as a fixed
+    EarthMJ2000Eq vector) at the last perigee, then run exactly the single-flyby check that follows."""
+    base = dict(sol)
+    write_script(base, path, target_alt_km)
+    text = Path(path).read_text()
+    x, y, z, vx, vy, vz = case["launch_state_eme2000_km_kms"]
+    # replace the initial state and epoch with the launch perigee
+    old_state = "\n".join(f"Sat.{k} = {v!r};" for k, v in zip(("X", "Y", "Z", "VX", "VY", "VZ"), sol["state_eme2000_km_kms"]))
+    new_state = "\n".join(f"Sat.{k} = {v!r};" for k, v in zip(("X", "Y", "Z", "VX", "VY", "VZ"), (x, y, z, vx, vy, vz)))
+    assert old_state in text
+    text = text.replace(old_state, new_state)
+    text = text.replace(f"Sat.Epoch = '{_gmat_epoch(sol['tli_epoch_tdb'])}';", f"Sat.Epoch = '{_gmat_epoch(case['launch_epoch_tdb'])}';")
+    n = len(case["trims_forward_kms"])
+    burns = []
+    for i, t in enumerate(case["trims_forward_kms"], 1):
+        tv, tn = (t, 0.0) if isinstance(t, (int, float)) else (t[0], t[1])
+        burns.append(f"Create ImpulsiveBurn Trim{i};\nTrim{i}.CoordinateSystem = Local;\nTrim{i}.Origin = Earth;\n"
+                     f"Trim{i}.Axes = VNB;\nTrim{i}.Element1 = {tv!r};\nTrim{i}.Element2 = {tn!r};\nTrim{i}.Element3 = 0;\n"
+                     f"Trim{i}.DecrementMass = false;\n")
+    dvx, dvy, dvz = case["depart_dv_eme2000_kms"]
+    burns.append(f"Create ImpulsiveBurn Depart;\nDepart.CoordinateSystem = EarthMJ2000Eq;\nDepart.Element1 = {dvx!r};\n"
+                 f"Depart.Element2 = {dvy!r};\nDepart.Element3 = {dvz!r};\nDepart.DecrementMass = false;\n")
+    burns.append("Create ReportFile LoopResults;\nLoopResults.Filename = 'loops.txt';\nLoopResults.WriteHeaders = false;\n")
+    text = text.replace("Create Variable vCirc dvBurn tcmSize;", "\n".join(burns) + "\nCreate Variable vCirc dvBurn tcmSize;")
+    seq = ["Report LoopResults Sat.TDBGregorian Sat.Earth.RMAG Sat.EarthMJ2000Eq.INC Sat.EarthMJ2000Eq.VMAG;"]
+    for i in range(1, n + 1):
+        seq += ["Propagate NearEarthProp(Sat) {Sat.Earth.Apoapsis};",
+                "Report LoopResults Sat.TDBGregorian Sat.Earth.RMAG Sat.EarthMJ2000Eq.INC Sat.EarthMJ2000Eq.VMAG;",
+                f"Maneuver Trim{i}(Sat);",
+                "Propagate NearEarthProp(Sat) {Sat.Earth.Periapsis};",
+                "Report LoopResults Sat.TDBGregorian Sat.Earth.RMAG Sat.EarthMJ2000Eq.INC Sat.EarthMJ2000Eq.VMAG;"]
+    seq += ["Maneuver Depart(Sat);", ""]
+    text = text.replace("BeginMissionSequence;\n", "BeginMissionSequence;\n\n" + "\n".join(seq), 1)
+    text = text.replace("% Sarin Engine verification script", f"% Sarin Engine phasing-loop verification ({n} loop(s), launch {case['launch_date']}).\n% Sarin Engine verification script", 1)
+    Path(path).write_text(text)
+    return Path(path)
+
+
+def check_loops(sol: dict, case: dict, report: str | Path, loop_report: str | Path) -> dict:
+    """Gates for a loop case: GMAT reaches the departure perigee on time and at the right radius, and
+    every single-flyby gate passes for the trajectory that follows."""
+    rows = _parse_loop(loop_report)
+    t_peri, r_peri = rows[-1][0], rows[-1][1][0]
+    dt = (t_peri - datetime.fromisoformat(sol["tli_epoch_tdb"])).total_seconds()
+    r_eng = math.sqrt(sum(v * v for v in sol["state_eme2000_km_kms"][:3]))
+    c = check(sol, report)
+    gates = {**c.gates,
+             "loop_perigee_time": abs(dt) <= TOL_LOOP_PERIGEE_TIME_S,
+             "loop_perigee_radius": abs(r_peri - r_eng) <= TOL_LOOP_PERIGEE_RADIUS_KM}
+    v_minus_engine = math.sqrt(sum((a - b) ** 2 for a, b in zip(sol["state_eme2000_km_kms"][3:], case["depart_dv_eme2000_kms"])))
+    speed_diff_mms = (rows[-1][1][2] - v_minus_engine) * 1e6     # GMAT vs engine speed at the departure perigee, before the burn
+    return {**asdict(c), "gates": gates, "passed": all(gates.values()), "n_loops": case["n_loops"],
+            "loop_perigee_speed_diff_mms": round(speed_diff_mms, 3),
+            "launch_date": case["launch_date"], "loop_perigee_time_diff_s": round(dt, 3),
+            "loop_perigee_radius_diff_km": round(r_peri - r_eng, 4),
+            "apsis_rows": [[t.isoformat(), v] for t, v in rows]}
+
+
+def _parse_loop(report):
+    rows = []
+    for line in Path(report).read_text().splitlines():
+        tok = line.split()
+        if len(tok) < 5:
+            continue
+        rows.append((datetime.strptime(" ".join(tok[:4]), "%d %b %Y %H:%M:%S.%f"), [float(v) for v in tok[4:]]))
+    return rows
+
+
+def verify_loops(cases_file: str | Path, outdir: str | Path, window: str | None = None) -> dict:
+    """GMAT check of every case in a loops_<year>.json (or a cases file with the same row format)."""
+    d = json.loads(Path(cases_file).read_text())
+    w = str(window or d["window"])
+    sol = d.get("source_solution_full") or solutions()[w]
+    results = {}
+    for case in d["rows"]:
+        if not case.get("feasible") or "depart_dv_eme2000_kms" not in case:
+            continue
+        name = f"{w}_{case['n_loops']}L_{case['launch_date']}"
+        od = Path(outdir) / name
+        od.mkdir(parents=True, exist_ok=True)
+        script = write_loop_script(sol, case, od / f"{name}.script")
+        try:
+            report = run_script(script, od)
+            res = check_loops(sol, case, report, report.parent / "loops.txt")
+        except Exception as e:
+            res = {"error": f"{type(e).__name__}: {e}", "passed": False}
+        (od / "check.json").write_text(json.dumps(res, indent=2, default=str))
+        results[name] = res
+        print(f"{name}: {'PASS' if res.get('passed') else 'FAIL'} "
+              + (f"failed {[k for k, v in res['gates'].items() if not v]} " if not res.get('passed') and 'gates' in res else "")
+              + (f"perigee dt {res['loop_perigee_time_diff_s']:+.2f} s, dr {res['loop_perigee_radius_diff_km']:+.3f} km, "
+                 f"dv(speed) {res['loop_perigee_speed_diff_mms']:+.1f} mm/s, "
+                 f"departure dv {res['departure_dv_ms_gmat']:.2f} vs {res['departure_dv_ms_engine']:.2f} m/s, "
+                 f"flyby alt {res['flyby_alt_gmat_km']:.2f} vs {res['flyby_alt_engine_km']:.2f} km, "
+                 f"flyby dt {res['flyby_time_diff_s']:+.3f} s, correction {res['correction_ms']:.2f} m/s" if 'gates' in res else res.get("error", "")))
+    (Path(outdir) / "summary.json").write_text(json.dumps(results, indent=2, default=str))
+    return results

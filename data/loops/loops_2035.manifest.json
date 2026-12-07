@@ -1,0 +1,34 @@
+{
+  "engine": "sarin-engine",
+  "engine_version": "0.4.0",
+  "git_commit": null,
+  "command": "loops",
+  "args": {
+    "window": "2035",
+    "counts": [
+      1,
+      2
+    ],
+    "step_days": 1.0,
+    "from": null,
+    "min_lead_days": 0.0
+  },
+  "utc": "2026-12-06T17:31:59+00:00",
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "packages": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "astropy": "8.0.3",
+    "jplephem": "2.24",
+    "de421": "2008.1",
+    "spiceypy": "8.4.0"
+  },
+  "ephemeris": "JPL DE442 (SPICE SPK)",
+  "mode": "spice",
+  "spk_file": "de442_2025_2051.bsp",
+  "spk_sha256": "6d6c4b6e5e952034c0dae0e6c35ce35cae2fdd6d68babf62778244f71791acb9",
+  "outputs": {
+    "phase1/loops_2035.json": "7d36c51ded61adad5c6bafd35f48580dffb6b597a8488f42bec55c090d0b48f3"
+  }
+}
