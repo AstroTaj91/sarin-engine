@@ -65,7 +65,7 @@ def window(w):
         end = ("no lead finished" if last is None else "all planned leads done" if len(rows) == len(c["leads"])
                else "stop rule: extra above 80 m/s" if last["feasible"] and last["extra_dv_ms"] > 80
                else "stop rule: two failures in a row" if len(rows) >= 2 and not rows[-1]["feasible"] and not rows[-2]["feasible"]
-               else "cut off (job time limit)")
+               else "cut off (cancelled or job time limit)")
         chains[c["chain"]] = {"counted": sum(ok(r) for r in rows), "done": len(rows), "end": end,
                               "earliest_counted_lead": max([r["lead_days"] for r in rows if ok(r)], default=None)}
     budgets = {"B1_flyby_plus_50": round(fly_tot + 50, 2), "B2_direct_opt": round(dopt, 2), "B3_direct_opt_plus_50": round(dopt + 50, 2)}

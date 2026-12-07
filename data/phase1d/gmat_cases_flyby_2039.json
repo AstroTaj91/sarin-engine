@@ -1,0 +1,86 @@
+{
+ "window": "2039",
+ "note": "Phase 1d GMAT case: earliest Moon-route-with-loops date at B1",
+ "source_solution": "stored Sarin window solution",
+ "rows": [
+  {
+   "n_loops": 2,
+   "launch_date": "2039-09-13",
+   "launch_days_after_J0": 4273.1821,
+   "feasible": true,
+   "slsqp_success": true,
+   "slsqp_message": "Optimization terminated successfully",
+   "x": [
+    0.0807104835087622,
+    0.8033995601638318,
+    -0.04272513681029578,
+    -0.518469920174786,
+    -3.620305076431581,
+    -0.007941613824739608,
+    -0.12672284220557786
+   ],
+   "total_dv_ms": 3720.99,
+   "extra_dv_ms": 39.97,
+   "burn_launch_ms": 3141.56,
+   "burn_depart_ms": 538.02,
+   "trims_ms": [
+    [
+     -5.18,
+     -0.08
+    ],
+    [
+     -36.2,
+     -1.27
+    ]
+   ],
+   "apogees_km": [
+    437186,
+    435202
+   ],
+   "perigee_alts_km": [
+    1411.56,
+    200.0
+   ],
+   "launch_epoch_tdb": "2039-09-13T04:22:13.269",
+   "inclination_deg": 28.859,
+   "inclination_cap_deg": 29.0,
+   "moon_min_km": 182261,
+   "launch_state_eme2000_km_kms": [
+    2754.9264417799686,
+    -5072.52613762864,
+    -3154.6386915446374,
+    9.427140866749207,
+    5.490655826593462,
+    -0.5960795303249486
+   ],
+   "apogee_epochs_tdb": [
+    "2039-09-19T03:20:09.848",
+    "2039-10-01T04:22:14.248"
+   ],
+   "perigee_epochs_tdb": [
+    "2039-09-13T04:22:13.269",
+    "2039-09-25T03:02:24.258"
+   ],
+   "trims_forward_kms": [
+    [
+     -0.00518469920174786,
+     -7.941613824739609e-05
+    ],
+    [
+     -0.03620305076431581,
+     -0.0012672284220557786
+    ]
+   ],
+   "depart_dv_eme2000_kms": [
+    0.46663920072424503,
+    0.2673523081029323,
+    0.015369672498265013
+   ],
+   "lead_days": 24.0,
+   "attempts": [
+    "warm"
+   ],
+   "seconds": 54
+  }
+ ]
+}
