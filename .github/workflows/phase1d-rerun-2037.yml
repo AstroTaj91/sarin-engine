@@ -1,0 +1,81 @@
+name: phase1d-rerun-2037
+# Rerun of the 2037 direct and direct-with-loops jobs after a fixed-date solve crashed off the ephemeris.
+# Phase 1d (docs/protocols/phase1d_windows_2037_2041.md): 2037, 2039, 2041. T2 physics, no keys.
+# direct: optimum + fixed-date scan per window; flyby: loop chains from the stored Sarin-window solution;
+# dloops: loop chains from the direct optimum (needs direct). collect commits JSON to data/phase1d/.
+on:
+  push:
+    branches: ["feat/**"]
+    paths: [".github/workflows/phase1d-rerun-2037.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: phase1d-rerun-2037-${{ github.ref }}
+jobs:
+  direct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        window: ["2037"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e .
+      - run: python tools/phase1d_direct.py --window ${{ matrix.window }} --outdir out/${{ matrix.window }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: direct-${{ matrix.window }}
+          path: out/${{ matrix.window }}/*.json
+          if-no-files-found: ignore
+  dloops:
+    needs: direct
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        window: ["2037"]
+        loops:
+          - {n: 1, leads: "2:11:1"}
+          - {n: 2, leads: "4:26:1"}
+          - {n: 3, leads: "6:26:1"}
+          - {n: 4, leads: "8:26:1"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e .
+      - uses: actions/download-artifact@v4
+        with: {name: "direct-${{ matrix.window }}", path: "direct"}
+      - run: python tools/loop_chain.py loops --window ${{ matrix.window }} --source direct/direct_optimum_${{ matrix.window }}.json --n ${{ matrix.loops.n }} --leads ${{ matrix.loops.leads }} --name D${{ matrix.window }}n${{ matrix.loops.n }} --out out/D${{ matrix.window }}n${{ matrix.loops.n }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chain-D${{ matrix.window }}n${{ matrix.loops.n }}
+          path: out/*.json
+          if-no-files-found: ignore
+  collect:
+    needs: [direct, dloops]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: art}
+      - name: Commit results to the branch
+        run: |
+          for w in 2037; do
+            mkdir -p data/phase1d/$w
+            cp art/direct-$w/*.json data/phase1d/$w/ 2>/dev/null || true
+            cp art/chain-D${w}n*/*.json data/phase1d/$w/ 2>/dev/null || true
+          done
+          git config user.name "sarin-engine phase1d batch"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/phase1d
+          git commit -m "Phase 1d 2037 rerun (direct and direct-with-loops) from Actions run ${{ github.run_id }} (commit ${{ github.sha }})" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep 10; done; exit 1
