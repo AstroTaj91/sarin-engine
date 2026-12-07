@@ -434,9 +434,9 @@ def explain_flyby_miss(sol: dict, case: dict, depart_state_file, alt_gmat_km: fl
         dist = lambda t: np.linalg.norm(sol_.sol(t)[:3] - B.m(t / DAY))
         ts = np.linspace((tf - 0.5) * DAY, (tf + 0.5) * DAY, 2001)
         k = int(np.argmin([dist(t) for t in ts]))
-        m = minimize_scalar(dist, bounds=(ts[max(k - 1, 0)], ts[min(k + 1, 2000)]), method="bounded",
-                            options={"xatol": 1e-4})
-        return m.fun - R_MOON_ENGINE, m.x / DAY
+        t_ref = ts[k]                   # offset in seconds: the bounded search's tolerance scales with |x|
+        m = minimize_scalar(lambda u: dist(t_ref + u), bounds=(-43.3, 43.3), method="bounded", options={"xatol": 1e-5})
+        return m.fun - R_MOON_ENGINE, (t_ref + m.x) / DAY
 
     alt_nom, tf_nom = flyby_alt(te, ye)
     yg_post = np.concatenate([yg[:3], yg[3:] + dv])
