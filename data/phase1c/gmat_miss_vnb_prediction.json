@@ -1,0 +1,44 @@
+{
+ "1L_06-16": {
+  "gmat_flown_km": 125.142,
+  "replay_fixed_burn_km": 125.215,
+  "replay_local_vnb_burn_km": 126.673,
+  "engine_km": 123.691,
+  "perigee_rotation_deg": 0.0178
+ },
+ "2L_06-12": {
+  "gmat_flown_km": 125.302,
+  "replay_fixed_burn_km": 125.374,
+  "replay_local_vnb_burn_km": 126.931,
+  "engine_km": 123.691,
+  "perigee_rotation_deg": 0.0179
+ },
+ "2L_05-31": {
+  "gmat_flown_km": 132.856,
+  "replay_fixed_burn_km": 132.928,
+  "replay_local_vnb_burn_km": 142.095,
+  "engine_km": 123.691,
+  "perigee_rotation_deg": 0.1141
+ },
+ "3L_05-30": {
+  "gmat_flown_km": 128.701,
+  "replay_fixed_burn_km": 128.773,
+  "replay_local_vnb_burn_km": 133.475,
+  "engine_km": 123.691,
+  "perigee_rotation_deg": 0.056
+ },
+ "4L_05-31": {
+  "gmat_flown_km": 127.659,
+  "replay_fixed_burn_km": 127.732,
+  "replay_local_vnb_burn_km": 131.492,
+  "engine_km": 123.691,
+  "perigee_rotation_deg": 0.0425
+ },
+ "5L_06-01": {
+  "gmat_flown_km": 127.651,
+  "replay_fixed_burn_km": 127.723,
+  "replay_local_vnb_burn_km": 131.396,
+  "engine_km": 123.691,
+  "perigee_rotation_deg": 0.0392
+ }
+}

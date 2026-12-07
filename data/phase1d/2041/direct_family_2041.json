@@ -1,0 +1,274 @@
+{
+ "window": "2041",
+ "trust_level": "T2",
+ "optimum": {
+  "tli_epoch_tdb": "2041-10-21T00:10:03.320",
+  "state_eme2000_km_kms": [
+   5476.672717832903,
+   -3427.8169848024813,
+   -1236.1282503095615,
+   6.237919628271977,
+   8.136997560597134,
+   5.073021993559234
+  ],
+  "departure_dv_kms": 3.655053035855696,
+  "residual_correction_kms": 1.5559967407522774e-05,
+  "total_dv_kms": 3.6550685958231033,
+  "mars_arrival_tdb": "2042-09-01T21:31:53.929",
+  "parking_inclination_deg": 28.792752293280397,
+  "arrival_vinf_kms": 2.4856836331819623
+ },
+ "rows": [
+  {
+   "launch_date": "2041-09-27",
+   "offset_days": -24,
+   "total_dv_ms": 3831.66,
+   "departure_dv_ms": 3831.59,
+   "correction_ms": 0.061,
+   "inclination_deg": 29.369,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-09-29",
+   "offset_days": -22,
+   "total_dv_ms": 3803.34,
+   "departure_dv_ms": 3803.3,
+   "correction_ms": 0.04,
+   "inclination_deg": 28.5,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-10-01",
+   "offset_days": -20,
+   "total_dv_ms": 3778.97,
+   "departure_dv_ms": 3778.92,
+   "correction_ms": 0.052,
+   "inclination_deg": 28.753,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-10-03",
+   "offset_days": -18,
+   "total_dv_ms": 3757.15,
+   "departure_dv_ms": 3757.11,
+   "correction_ms": 0.038,
+   "inclination_deg": 28.5,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-10-05",
+   "offset_days": -16,
+   "total_dv_ms": 3738.27,
+   "departure_dv_ms": 3738.25,
+   "correction_ms": 0.022,
+   "inclination_deg": 28.501,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-10-07",
+   "offset_days": -14,
+   "total_dv_ms": 3721.79,
+   "departure_dv_ms": 3721.76,
+   "correction_ms": 0.021,
+   "inclination_deg": 28.501,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-10-09",
+   "offset_days": -12,
+   "total_dv_ms": 3707.14,
+   "departure_dv_ms": 3707.12,
+   "correction_ms": 0.027,
+   "inclination_deg": 28.501,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-10-11",
+   "offset_days": -10,
+   "total_dv_ms": 3693.92,
+   "departure_dv_ms": 3693.92,
+   "correction_ms": 0.005,
+   "inclination_deg": 28.5,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-10-13",
+   "offset_days": -8,
+   "total_dv_ms": 3682.34,
+   "departure_dv_ms": 3682.32,
+   "correction_ms": 0.015,
+   "inclination_deg": 28.554,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-10-15",
+   "offset_days": -6,
+   "total_dv_ms": 3673.58,
+   "departure_dv_ms": 3673.57,
+   "correction_ms": 0.013,
+   "inclination_deg": 28.5,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-10-17",
+   "offset_days": -4,
+   "total_dv_ms": 3660.76,
+   "departure_dv_ms": 3660.76,
+   "correction_ms": 0.005,
+   "inclination_deg": 28.5,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-10-19",
+   "offset_days": -2,
+   "total_dv_ms": 3657.06,
+   "departure_dv_ms": 3657.05,
+   "correction_ms": 0.01,
+   "inclination_deg": 28.5,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-10-21",
+   "offset_days": 0,
+   "total_dv_ms": 3655.07,
+   "departure_dv_ms": 3655.05,
+   "correction_ms": 0.016,
+   "inclination_deg": 28.793,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-10-23",
+   "offset_days": 2,
+   "total_dv_ms": 3656.12,
+   "departure_dv_ms": 3656.11,
+   "correction_ms": 0.004,
+   "inclination_deg": 29.068,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-10-25",
+   "offset_days": 4,
+   "total_dv_ms": 3660.71,
+   "departure_dv_ms": 3660.71,
+   "correction_ms": 0.007,
+   "inclination_deg": 29.335,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-10-27",
+   "offset_days": 6,
+   "total_dv_ms": 3669.14,
+   "departure_dv_ms": 3669.14,
+   "correction_ms": 0.005,
+   "inclination_deg": 29.583,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-10-29",
+   "offset_days": 8,
+   "total_dv_ms": 3681.59,
+   "departure_dv_ms": 3681.59,
+   "correction_ms": 0.003,
+   "inclination_deg": 29.804,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-10-31",
+   "offset_days": 10,
+   "total_dv_ms": 3698.08,
+   "departure_dv_ms": 3698.07,
+   "correction_ms": 0.007,
+   "inclination_deg": 29.996,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-11-02",
+   "offset_days": 12,
+   "total_dv_ms": 3718.44,
+   "departure_dv_ms": 3718.43,
+   "correction_ms": 0.005,
+   "inclination_deg": 30.157,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-11-04",
+   "offset_days": 14,
+   "total_dv_ms": 3742.4,
+   "departure_dv_ms": 3742.39,
+   "correction_ms": 0.006,
+   "inclination_deg": 30.292,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-11-06",
+   "offset_days": 16,
+   "total_dv_ms": 3769.7,
+   "departure_dv_ms": 3769.7,
+   "correction_ms": 0.006,
+   "inclination_deg": 30.402,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-11-08",
+   "offset_days": 18,
+   "total_dv_ms": 3800.39,
+   "departure_dv_ms": 3800.39,
+   "correction_ms": 0.007,
+   "inclination_deg": 30.484,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-11-10",
+   "offset_days": 20,
+   "total_dv_ms": 3835.62,
+   "departure_dv_ms": 3835.61,
+   "correction_ms": 0.003,
+   "inclination_deg": 30.529,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-11-12",
+   "offset_days": 22,
+   "total_dv_ms": 3869.38,
+   "departure_dv_ms": 3869.38,
+   "correction_ms": 0.004,
+   "inclination_deg": 30.481,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  },
+  {
+   "launch_date": "2041-11-14",
+   "offset_days": 24,
+   "total_dv_ms": 3913.88,
+   "departure_dv_ms": 3913.87,
+   "correction_ms": 0.008,
+   "inclination_deg": 30.298,
+   "feasible": true,
+   "message": "Optimization terminated successfully"
+  }
+ ],
+ "step_days": 2
+}

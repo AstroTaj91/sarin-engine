@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sarin-engine"
-version = "0.4.0"
+version = "0.5.0"
 description = "Find, verify and report under-studied spacecraft trajectory opportunities. Bring your own keys."
 readme = "README.md"
 license = {text = "MIT"}

@@ -1,0 +1,71 @@
+{
+ "method": "engine Sun-Earth-Moon model from GMAT's state before the departure burn (loops-gmat run 47768127068); Newton on the burn's in-plane components (along-track V, radial-ish B) to restore the engine's flyby altitude and time",
+ "cases": {
+  "1L_06-16": {
+   "miss_before_alt_km": 1.519,
+   "miss_before_time_s": -0.01,
+   "retarget_dv_mps_V_B": [
+    0.0013,
+    -0.0726
+   ],
+   "retarget_dv_mps": 0.0726,
+   "after_alt_km": 0.0,
+   "after_time_s": -0.0
+  },
+  "2L_06-12": {
+   "miss_before_alt_km": 1.678,
+   "miss_before_time_s": 0.022,
+   "retarget_dv_mps_V_B": [
+    0.0018,
+    -0.08
+   ],
+   "retarget_dv_mps": 0.08,
+   "after_alt_km": 0.0,
+   "after_time_s": -0.0
+  },
+  "2L_05-31": {
+   "miss_before_alt_km": 9.233,
+   "miss_before_time_s": 0.547,
+   "retarget_dv_mps_V_B": [
+    0.0136,
+    -0.4327
+   ],
+   "retarget_dv_mps": 0.4329,
+   "after_alt_km": 3e-05,
+   "after_time_s": 0.0
+  },
+  "3L_05-30": {
+   "miss_before_alt_km": 5.078,
+   "miss_before_time_s": 0.237,
+   "retarget_dv_mps_V_B": [
+    0.007,
+    -0.2398
+   ],
+   "retarget_dv_mps": 0.2399,
+   "after_alt_km": 0.0,
+   "after_time_s": 0.0
+  },
+  "4L_05-31": {
+   "miss_before_alt_km": 4.037,
+   "miss_before_time_s": 0.047,
+   "retarget_dv_mps_V_B": [
+    0.0042,
+    -0.1918
+   ],
+   "retarget_dv_mps": 0.1918,
+   "after_alt_km": 0.0,
+   "after_time_s": 0.0
+  },
+  "5L_06-01": {
+   "miss_before_alt_km": 4.028,
+   "miss_before_time_s": 0.114,
+   "retarget_dv_mps_V_B": [
+    0.0049,
+    -0.191
+   ],
+   "retarget_dv_mps": 0.191,
+   "after_alt_km": 0.0,
+   "after_time_s": -0.0
+  }
+ }
+}

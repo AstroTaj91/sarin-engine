@@ -8,13 +8,15 @@ authors:
     affiliation: Tempus Innovation Corp.
 license: MIT
 repository-code: "https://github.com/AstroTaj91/sarin-engine"
-version: 0.4.0
-date-released: 2026-12-03
+version: 0.5.0
+date-released: 2026-12-07
 keywords:
   - astrodynamics
   - trajectory design
   - lunar gravity assist
   - GMAT
+  - launch period
+  - phasing loops
   - reproducibility
 references:
   - type: article
@@ -31,3 +33,44 @@ references:
         given-names: Taj
     year: 2026
     doi: 10.5281/zenodo.24658263
+  - type: conference-paper
+    title: "Using Lunar Swingbys and Libration-Point Orbits to Extend Human Exploration to Interplanetary Destinations"
+    authors:
+      - family-names: Dunham
+        given-names: David W.
+      - family-names: Farquhar
+        given-names: Robert W.
+      - family-names: Eismont
+        given-names: Natan
+      - family-names: Chumachenko
+        given-names: Eugene
+      - family-names: Aksenov
+        given-names: Sergey
+      - family-names: Genova
+        given-names: Anthony
+      - family-names: Horsewood
+        given-names: Jerry
+      - family-names: Furfaro
+        given-names: Roberto
+      - family-names: Kidd
+        given-names: John N.
+        name-suffix: Jr.
+      - family-names: Fedorenko
+        given-names: Yuri
+    collection-title: "Proceedings of the 64th International Astronautical Congress"
+    conference:
+      name: "64th International Astronautical Congress (IAC 2013)"
+      city: Beijing
+      country: CN
+      date-start: 2013-09-23
+      date-end: 2013-09-27
+    publisher:
+      name: International Astronautical Federation
+    number: "IAC-13,A5,4-D2.8,8,x18603"
+    volume: 3
+    start: 1932
+    end: 1941
+    isbn: "978-1-62993-909-4"
+    issn: "0074-1795"
+    year: 2013
+    url: "https://iafastro.directory/iac/archive/browse/IAC-13/A5/4-D2.8/18603/"

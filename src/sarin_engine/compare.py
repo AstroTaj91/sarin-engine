@@ -83,7 +83,14 @@ def direct_family(window: str, outdir, half_width=20, step=2, progress=print) ->
         for k in range(1, half_width // step + 1):
             tf = t_opt + direction * k * step
             t0 = time.time()
-            z, s, okk, m = dp.solve(z, t_fixed=tf)
+            try:
+                z, s, okk, m = dp.solve(z, t_fixed=tf)
+            except Exception as e:      # a solve that wanders off the ephemeris counts as a failed date
+                rows.append({"launch_date": _iso(tf)[:10], "offset_days": direction * k * step, "total_dv_ms": None,
+                             "departure_dv_ms": None, "correction_ms": None, "inclination_deg": None, "feasible": False,
+                             "message": f"{type(e).__name__}: {str(e)[:120]}"})
+                progress(f"  direct {_iso(tf)[:10]} ({direction*k*step:+d} d): FAILED ({type(e).__name__})")
+                continue
             rows.append({"launch_date": s["tli_epoch_tdb"][:10], "offset_days": direction * k * step,
                          "total_dv_ms": round(s["total_dv_kms"] * 1000, 2), "departure_dv_ms": round(s["departure_dv_kms"] * 1000, 2),
                          "correction_ms": round(s["residual_correction_kms"] * 1000, 3),
@@ -192,7 +199,11 @@ def direct_scan(window: str, dates_days, z_start=None, progress=print, dp=None):
     z = z_start if z_start is not None else dp.solve()[0]
     rows = []
     for td in dates_days:
-        z, s, ok, m = dp.solve(z, t_fixed=float(td))
+        try:
+            z, s, ok, m = dp.solve(z, t_fixed=float(td))
+        except Exception as e:          # off the ephemeris: a failed date, keep the previous warm start
+            progress(f"  direct fixed {_iso(float(td))[:16]}: FAILED ({type(e).__name__})")
+            continue
         rows.append({"launch_epoch_tdb": s["tli_epoch_tdb"], "total_dv_ms": round(s["total_dv_kms"] * 1000, 3),
                      "inclination_deg": round(s["parking_inclination_deg"], 3), "mars_arrival_tdb": s["mars_arrival_tdb"][:10],
                      "feasible": ok, "solution": s})

@@ -330,6 +330,16 @@ TOL_LOOP_PERIGEE_TIME_S = 60.0     # GMAT's arrival at the departure perigee vs 
 TOL_LOOP_PERIGEE_RADIUS_KM = 1.0
 
 
+def _burn_true_anomaly_deg(sol: dict, case: dict, mu: float = 398600.4415) -> float:
+    """True anomaly (deg) of the engine's pre-burn state on the loop orbit; negative before perigee."""
+    import numpy as np
+    y = np.array(sol["state_eme2000_km_kms"], float)
+    r, v = y[:3], y[3:] - np.array(case["depart_dv_eme2000_kms"], float)
+    h = np.cross(r, v); e = np.cross(v, h) / mu - r / np.linalg.norm(r)
+    ta = float(np.degrees(np.arccos(np.clip(e @ r / (np.linalg.norm(e) * np.linalg.norm(r)), -1.0, 1.0))))
+    return ta if r @ v >= 0 else -ta
+
+
 def write_loop_script(sol: dict, case: dict, path: str | Path, target_alt_km: float = 300.0) -> Path:
     """GMAT script for a phasing-loop case from `sarin loops`: start at the launch perigee (after the
     launch burn), fly every loop with its apogee trim, apply the engine's departure burn (as a fixed
@@ -355,6 +365,8 @@ def write_loop_script(sol: dict, case: dict, path: str | Path, target_alt_km: fl
     burns.append(f"Create ImpulsiveBurn Depart;\nDepart.CoordinateSystem = EarthMJ2000Eq;\nDepart.Element1 = {dvx!r};\n"
                  f"Depart.Element2 = {dvy!r};\nDepart.Element3 = {dvz!r};\nDepart.DecrementMass = false;\n")
     burns.append("Create ReportFile LoopResults;\nLoopResults.Filename = 'loops.txt';\nLoopResults.WriteHeaders = false;\n")
+    burns.append("Create ReportFile DepartState;\nDepartState.Filename = 'depart_state.txt';\nDepartState.WriteHeaders = false;\n"
+                 "DepartState.Precision = 16;\n")
     text = text.replace("Create Variable vCirc dvBurn tcmSize;", "\n".join(burns) + "\nCreate Variable vCirc dvBurn tcmSize;")
     seq = ["Report LoopResults Sat.TDBGregorian Sat.Earth.RMAG Sat.EarthMJ2000Eq.INC Sat.EarthMJ2000Eq.VMAG;"]
     for i in range(1, n + 1):
@@ -363,7 +375,16 @@ def write_loop_script(sol: dict, case: dict, path: str | Path, target_alt_km: fl
                 f"Maneuver Trim{i}(Sat);",
                 "Propagate NearEarthProp(Sat) {Sat.Earth.Periapsis};",
                 "Report LoopResults Sat.TDBGregorian Sat.Earth.RMAG Sat.EarthMJ2000Eq.INC Sat.EarthMJ2000Eq.VMAG;"]
-    seq += ["Maneuver Depart(Sat);", ""]
+    # The engine's departure burn is at its stored departure state, which can sit a little past the loop orbit's
+    # perigee (0.02 to 0.11 deg of true anomaly in the Phase 1 to 1d cases). Burning at the perigee itself put the
+    # burn 2 to 13 km early and moved the lunar flyby by kilometres (Fable 5.2 Phase 1d check). So coast on to the
+    # engine's burn point, located by the true anomaly of its pre-burn state on the loop orbit.
+    ta = _burn_true_anomaly_deg(sol, case)
+    if ta > 1e-4:
+        seq += [f"Propagate NearEarthProp(Sat) {{Sat.Earth.TA = {ta!r}}};"]
+    seq += ["Report DepartState Sat.TDBGregorian Sat.EarthMJ2000Eq.X Sat.EarthMJ2000Eq.Y Sat.EarthMJ2000Eq.Z "
+            "Sat.EarthMJ2000Eq.VX Sat.EarthMJ2000Eq.VY Sat.EarthMJ2000Eq.VZ;",
+            "Maneuver Depart(Sat);", ""]
     text = text.replace("BeginMissionSequence;\n", "BeginMissionSequence;\n\n" + "\n".join(seq), 1)
     text = text.replace("% Sarin Engine verification script", f"% Sarin Engine phasing-loop verification ({n} loop(s), launch {case['launch_date']}).\n% Sarin Engine verification script", 1)
     Path(path).write_text(text)
@@ -383,11 +404,80 @@ def check_loops(sol: dict, case: dict, report: str | Path, loop_report: str | Pa
              "loop_perigee_radius": abs(r_peri - r_eng) <= TOL_LOOP_PERIGEE_RADIUS_KM}
     v_minus_engine = math.sqrt(sum((a - b) ** 2 for a, b in zip(sol["state_eme2000_km_kms"][3:], case["depart_dv_eme2000_kms"])))
     speed_diff_mms = (rows[-1][1][2] - v_minus_engine) * 1e6     # GMAT vs engine speed at the departure perigee, before the burn
+    explain = {}
+    ds = Path(loop_report).parent / "depart_state.txt"
+    if ds.exists() and sol.get("flyby_epoch_tdb"):
+        try:
+            explain = explain_flyby_miss(sol, case, ds, c.flyby_alt_gmat_km)
+        except Exception as e:            # the explanation is a diagnostic, never a gate
+            explain = {"error": f"{type(e).__name__}: {e}"}
     return {**asdict(c), "gates": gates, "passed": all(gates.values()), "n_loops": case["n_loops"],
+            "flyby_miss_explanation": explain,
             "loop_perigee_speed_diff_mms": round(speed_diff_mms, 3),
             "launch_date": case["launch_date"], "loop_perigee_time_diff_s": round(dt, 3),
             "loop_perigee_radius_diff_km": round(r_peri - r_eng, 4),
             "apsis_rows": [[t.isoformat(), v] for t, v in rows]}
+
+
+def explain_flyby_miss(sol: dict, case: dict, depart_state_file, alt_gmat_km: float) -> dict:
+    """Diagnostic for a loop case's flyby-altitude gate (Phase 1d): GMAT's full state just before the departure
+    burn is compared with the engine's, and the engine re-flies its own Sun-Earth-Moon model to the lunar flyby
+    from GMAT's state (GMAT's epoch, the same burn). If that replay lands near GMAT's flyby altitude, the miss
+    is the flyby's amplification of the small state differences built up over the loops, not a disagreement
+    about the flyby leg. Also returns the along-track tweak of the departure burn (from GMAT's state) that
+    restores the engine's flyby altitude."""
+    import numpy as np
+    from scipy.integrate import solve_ivp
+    from scipy.optimize import brentq, minimize_scalar
+    from .core import DAY
+    from .fullmodel import Bodies, geo_rhs
+    from .loops import _days
+    tok = Path(depart_state_file).read_text().split()
+    t_g = datetime.strptime(" ".join(tok[:4]), "%d %b %Y %H:%M:%S.%f")
+    yg = np.array([float(v) for v in tok[4:10]])
+    dv = np.array(case["depart_dv_eme2000_kms"])
+    ye = np.array(sol["state_eme2000_km_kms"], float)
+    re_, ve_pre = ye[:3], ye[3:] - dv
+    te = _days(sol["tli_epoch_tdb"])
+    tg = _days(t_g.isoformat())
+    V = ve_pre / np.linalg.norm(ve_pre); N = np.cross(re_, ve_pre); N /= np.linalg.norm(N); Bv = np.cross(V, N)
+    dr, dvv = yg[:3] - re_, yg[3:] - ve_pre
+    tf = _days(sol["flyby_epoch_tdb"])
+    B = Bodies(min(te, tg) - 0.5, tf + 1.5)
+    f = geo_rhs(B)
+
+    def flyby_alt(t0_days, y0):
+        sol_ = solve_ivp(f, (t0_days * DAY, (tf + 1.0) * DAY), y0, method="DOP853", rtol=1e-12, atol=1e-9, dense_output=True)
+        dist = lambda t: np.linalg.norm(sol_.sol(t)[:3] - B.m(t / DAY))
+        ts = np.linspace((tf - 0.5) * DAY, (tf + 0.5) * DAY, 2001)
+        k = int(np.argmin([dist(t) for t in ts]))
+        t_ref = ts[k]                   # offset in seconds: the bounded search's tolerance scales with |x|
+        m = minimize_scalar(lambda u: dist(t_ref + u), bounds=(-43.3, 43.3), method="bounded", options={"xatol": 1e-5})
+        return m.fun - R_MOON_ENGINE, (t_ref + m.x) / DAY
+
+    alt_nom, tf_nom = flyby_alt(te, ye)
+    yg_post = np.concatenate([yg[:3], yg[3:] + dv])
+    alt_rep, tf_rep = flyby_alt(tg, yg_post)
+
+    def miss(dvt_mms):
+        return flyby_alt(tg, np.concatenate([yg[:3], yg[3:] + dv + dvt_mms * 1e-6 * V]))[0] - alt_nom
+    tweak = None
+    try:
+        a, b = -50.0, 50.0
+        if miss(a) * miss(b) < 0:
+            tweak = round(brentq(miss, a, b, xtol=1e-3), 3)
+    except Exception:
+        pass
+    return {"gmat_minus_engine_at_departure": {
+                "time_s": round((tg - te) * DAY, 4),
+                "position_vnb_m": [round(float(dr @ e) * 1000, 2) for e in (V, N, Bv)],
+                "velocity_vnb_mms": [round(float(dvv @ e) * 1e6, 3) for e in (V, N, Bv)]},
+            "engine_flyby_alt_km": round(alt_nom, 3),
+            "engine_replay_from_gmat_state_flyby_alt_km": round(alt_rep, 3),
+            "gmat_flyby_alt_km": round(alt_gmat_km, 3),
+            "share_of_miss_reproduced": (round((alt_rep - alt_nom) / (alt_gmat_km - alt_nom), 3)
+                                         if abs(alt_gmat_km - alt_nom) > 1e-3 else None),
+            "along_track_tweak_to_restore_flyby_mms": tweak}
 
 
 def _parse_loop(report):
@@ -427,5 +517,7 @@ def verify_loops(cases_file: str | Path, outdir: str | Path, window: str | None 
                  f"departure dv {res['departure_dv_ms_gmat']:.2f} vs {res['departure_dv_ms_engine']:.2f} m/s, "
                  f"flyby alt {res['flyby_alt_gmat_km']:.2f} vs {res['flyby_alt_engine_km']:.2f} km, "
                  f"flyby dt {res['flyby_time_diff_s']:+.3f} s, correction {res['correction_ms']:.2f} m/s" if 'gates' in res else res.get("error", "")))
+        if res.get("flyby_miss_explanation"):
+            print(f"{name}: EXPLAIN {json.dumps(res['flyby_miss_explanation'])}")
     (Path(outdir) / "summary.json").write_text(json.dumps(results, indent=2, default=str))
     return results

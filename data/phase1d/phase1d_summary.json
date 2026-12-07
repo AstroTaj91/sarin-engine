@@ -1,0 +1,1036 @@
+{
+ "counting": "as Phase 1c (compare.launch_window); failed or flagged (> 60 m/s) dates break windows; early edges are lower bounds where solves stop at the evaluation limit",
+ "windows": {
+  "2037": {
+   "flyby_total_ms": 3804.76,
+   "flyby_departure_tdb": "2037-09-01T03:34:40.289",
+   "flyby_parking_inclination_deg": 28.5,
+   "direct_optimum_ms": 3872.53,
+   "direct_optimum_tdb": "2037-09-08T12:00:37.050",
+   "direct_parking_inclination_deg": 29.42,
+   "saving_ms": 67.77,
+   "ascent_penalty_difference_ms": -3.8,
+   "budgets": {
+    "B1_flyby_plus_50": 3854.76,
+    "B2_direct_opt": 3872.53,
+    "B3_direct_opt_plus_50": 3922.53
+   },
+   "chains": {
+    "D2037n1": {
+     "counted": 6,
+     "done": 8,
+     "end": "stop rule: extra above 80 m/s",
+     "earliest_counted_lead": 7.0
+    },
+    "D2037n3": {
+     "counted": 12,
+     "done": 14,
+     "end": "stop rule: two failures in a row",
+     "earliest_counted_lead": 17.0
+    },
+    "F2037n1": {
+     "counted": 10,
+     "done": 10,
+     "end": "all planned leads done",
+     "earliest_counted_lead": 11.0
+    },
+    "F2037n2": {
+     "counted": 21,
+     "done": 23,
+     "end": "all planned leads done",
+     "earliest_counted_lead": 25.0
+    },
+    "F2037n3": {
+     "counted": 19,
+     "done": 21,
+     "end": "all planned leads done",
+     "earliest_counted_lead": 24.0
+    },
+    "F2037n4": {
+     "counted": 17,
+     "done": 18,
+     "end": "cut off (cancelled or job time limit)",
+     "earliest_counted_lead": 24.0
+    }
+   },
+   "by_budget": {
+    "B1_flyby_plus_50": {
+     "direct_no_loops": {
+      "span_days": 0,
+      "earliest": null,
+      "latest": null,
+      "sampled_days": 0,
+      "bridged": [],
+      "labels": {}
+     },
+     "direct_with_loops": {
+      "span_days": 0,
+      "earliest": null,
+      "latest": null,
+      "sampled_days": 0,
+      "bridged": [],
+      "labels": {}
+     },
+     "direct_with_loops_up_to_3": {
+      "span_days": 0,
+      "earliest": null,
+      "latest": null,
+      "sampled_days": 0,
+      "bridged": [],
+      "labels": {}
+     },
+     "flyby_with_loops": {
+      "span_days": 23,
+      "earliest": "2037-08-08",
+      "latest": "2037-08-30",
+      "sampled_days": 23,
+      "bridged": [],
+      "labels": {
+       "flyby, 4 loop(s)": 17,
+       "flyby, 3 loop(s)": 2,
+       "flyby, 2 loop(s)": 2,
+       "flyby, 1 loop(s)": 2
+      },
+      "cheapest": {
+       "date": "2037-08-29",
+       "total_ms": 3804.78
+      }
+     },
+     "flyby_with_loops_up_to_3": {
+      "span_days": 23,
+      "earliest": "2037-08-08",
+      "latest": "2037-08-30",
+      "sampled_days": 23,
+      "bridged": [],
+      "labels": {
+       "flyby, 3 loop(s)": 19,
+       "flyby, 2 loop(s)": 2,
+       "flyby, 1 loop(s)": 2
+      },
+      "cheapest": {
+       "date": "2037-08-29",
+       "total_ms": 3804.78
+      }
+     },
+     "either_route": {
+      "span_days": 23,
+      "earliest": "2037-08-08",
+      "latest": "2037-08-30",
+      "sampled_days": 23,
+      "bridged": [],
+      "labels": {
+       "flyby, 4 loop(s)": 17,
+       "flyby, 3 loop(s)": 2,
+       "flyby, 2 loop(s)": 2,
+       "flyby, 1 loop(s)": 2
+      },
+      "cheapest": {
+       "date": "2037-08-29",
+       "total_ms": 3804.78
+      }
+     }
+    },
+    "B2_direct_opt": {
+     "direct_no_loops": {
+      "span_days": 1,
+      "earliest": "2037-09-08",
+      "latest": "2037-09-08",
+      "sampled_days": 1,
+      "bridged": [],
+      "labels": {
+       "direct, no loops": 1
+      },
+      "cheapest": {
+       "date": "2037-09-08",
+       "total_ms": 3872.53
+      }
+     },
+     "direct_with_loops": {
+      "span_days": 1,
+      "earliest": "2037-09-08",
+      "latest": "2037-09-08",
+      "sampled_days": 1,
+      "bridged": [],
+      "labels": {
+       "direct, no loops": 1
+      },
+      "cheapest": {
+       "date": "2037-09-08",
+       "total_ms": 3872.53
+      }
+     },
+     "direct_with_loops_up_to_3": {
+      "span_days": 1,
+      "earliest": "2037-09-08",
+      "latest": "2037-09-08",
+      "sampled_days": 1,
+      "bridged": [],
+      "labels": {
+       "direct, no loops": 1
+      },
+      "cheapest": {
+       "date": "2037-09-08",
+       "total_ms": 3872.53
+      }
+     },
+     "flyby_with_loops": {
+      "span_days": 24,
+      "earliest": "2037-08-07",
+      "latest": "2037-08-30",
+      "sampled_days": 24,
+      "bridged": [],
+      "labels": {
+       "flyby, 2 loop(s)": 3,
+       "flyby, 4 loop(s)": 17,
+       "flyby, 3 loop(s)": 2,
+       "flyby, 1 loop(s)": 2
+      },
+      "cheapest": {
+       "date": "2037-08-29",
+       "total_ms": 3804.78
+      }
+     },
+     "flyby_with_loops_up_to_3": {
+      "span_days": 24,
+      "earliest": "2037-08-07",
+      "latest": "2037-08-30",
+      "sampled_days": 24,
+      "bridged": [],
+      "labels": {
+       "flyby, 2 loop(s)": 3,
+       "flyby, 3 loop(s)": 19,
+       "flyby, 1 loop(s)": 2
+      },
+      "cheapest": {
+       "date": "2037-08-29",
+       "total_ms": 3804.78
+      }
+     },
+     "either_route": {
+      "span_days": 24,
+      "earliest": "2037-08-07",
+      "latest": "2037-08-30",
+      "sampled_days": 24,
+      "bridged": [],
+      "labels": {
+       "flyby, 2 loop(s)": 3,
+       "flyby, 4 loop(s)": 17,
+       "flyby, 3 loop(s)": 2,
+       "flyby, 1 loop(s)": 2
+      },
+      "cheapest": {
+       "date": "2037-08-29",
+       "total_ms": 3804.78
+      }
+     }
+    },
+    "B3_direct_opt_plus_50": {
+     "direct_no_loops": {
+      "span_days": 15,
+      "earliest": "2037-09-06",
+      "latest": "2037-09-20",
+      "sampled_days": 10,
+      "bridged": [
+       "2037-09-11",
+       "2037-09-13",
+       "2037-09-15",
+       "2037-09-17",
+       "2037-09-19"
+      ],
+      "labels": {
+       "direct, no loops": 10
+      },
+      "cheapest": {
+       "date": "2037-09-08",
+       "total_ms": 3872.53
+      }
+     },
+     "direct_with_loops": {
+      "span_days": 30,
+      "earliest": "2037-08-22",
+      "latest": "2037-09-20",
+      "sampled_days": 25,
+      "bridged": [
+       "2037-09-11",
+       "2037-09-13",
+       "2037-09-15",
+       "2037-09-17",
+       "2037-09-19"
+      ],
+      "labels": {
+       "direct, 3 loop(s)": 12,
+       "direct, 1 loop(s)": 3,
+       "direct, no loops": 10
+      },
+      "cheapest": {
+       "date": "2037-09-08",
+       "total_ms": 3872.53
+      }
+     },
+     "direct_with_loops_up_to_3": {
+      "span_days": 30,
+      "earliest": "2037-08-22",
+      "latest": "2037-09-20",
+      "sampled_days": 25,
+      "bridged": [
+       "2037-09-11",
+       "2037-09-13",
+       "2037-09-15",
+       "2037-09-17",
+       "2037-09-19"
+      ],
+      "labels": {
+       "direct, 3 loop(s)": 12,
+       "direct, 1 loop(s)": 3,
+       "direct, no loops": 10
+      },
+      "cheapest": {
+       "date": "2037-09-08",
+       "total_ms": 3872.53
+      }
+     },
+     "flyby_with_loops": {
+      "span_days": 24,
+      "earliest": "2037-08-07",
+      "latest": "2037-08-30",
+      "sampled_days": 24,
+      "bridged": [],
+      "labels": {
+       "flyby, 2 loop(s)": 3,
+       "flyby, 4 loop(s)": 17,
+       "flyby, 3 loop(s)": 2,
+       "flyby, 1 loop(s)": 2
+      },
+      "cheapest": {
+       "date": "2037-08-29",
+       "total_ms": 3804.78
+      }
+     },
+     "flyby_with_loops_up_to_3": {
+      "span_days": 24,
+      "earliest": "2037-08-07",
+      "latest": "2037-08-30",
+      "sampled_days": 24,
+      "bridged": [],
+      "labels": {
+       "flyby, 2 loop(s)": 3,
+       "flyby, 3 loop(s)": 19,
+       "flyby, 1 loop(s)": 2
+      },
+      "cheapest": {
+       "date": "2037-08-29",
+       "total_ms": 3804.78
+      }
+     },
+     "either_route": {
+      "span_days": 45,
+      "earliest": "2037-08-07",
+      "latest": "2037-09-20",
+      "sampled_days": 40,
+      "bridged": [
+       "2037-09-11",
+       "2037-09-13",
+       "2037-09-15",
+       "2037-09-17",
+       "2037-09-19"
+      ],
+      "labels": {
+       "flyby, 2 loop(s)": 3,
+       "flyby, 4 loop(s)": 17,
+       "flyby, 3 loop(s)": 2,
+       "flyby, 1 loop(s)": 2,
+       "direct, 3 loop(s)": 2,
+       "flyby, no loops": 1,
+       "direct, 1 loop(s)": 3,
+       "direct, no loops": 10
+      },
+      "cheapest": {
+       "date": "2037-09-01",
+       "total_ms": 3804.76
+      }
+     }
+    }
+   }
+  },
+  "2039": {
+   "flyby_total_ms": 3681.37,
+   "flyby_departure_tdb": "2039-10-07T04:22:13.269",
+   "flyby_parking_inclination_deg": 28.5,
+   "direct_optimum_ms": 3762.86,
+   "direct_optimum_tdb": "2039-09-26T00:04:33.119",
+   "direct_parking_inclination_deg": 29.38,
+   "saving_ms": 81.49,
+   "ascent_penalty_difference_ms": -3.6,
+   "budgets": {
+    "B1_flyby_plus_50": 3731.37,
+    "B2_direct_opt": 3762.86,
+    "B3_direct_opt_plus_50": 3812.86
+   },
+   "chains": {
+    "D2039n1": {
+     "counted": 10,
+     "done": 10,
+     "end": "all planned leads done",
+     "earliest_counted_lead": 11.0
+    },
+    "D2039n2": {
+     "counted": 12,
+     "done": 14,
+     "end": "stop rule: extra above 80 m/s",
+     "earliest_counted_lead": 16.0
+    },
+    "D2039n3": {
+     "counted": 16,
+     "done": 17,
+     "end": "stop rule: extra above 80 m/s",
+     "earliest_counted_lead": 21.0
+    },
+    "D2039n4": {
+     "counted": 17,
+     "done": 19,
+     "end": "all planned leads done",
+     "earliest_counted_lead": 24.0
+    },
+    "F2039n1": {
+     "counted": 10,
+     "done": 10,
+     "end": "all planned leads done",
+     "earliest_counted_lead": 11.0
+    },
+    "F2039n2": {
+     "counted": 22,
+     "done": 23,
+     "end": "all planned leads done",
+     "earliest_counted_lead": 25.0
+    },
+    "F2039n3": {
+     "counted": 19,
+     "done": 21,
+     "end": "all planned leads done",
+     "earliest_counted_lead": 24.0
+    },
+    "F2039n4": {
+     "counted": 5,
+     "done": 7,
+     "end": "cut off (cancelled or job time limit)",
+     "earliest_counted_lead": 13.0
+    }
+   },
+   "by_budget": {
+    "B1_flyby_plus_50": {
+     "direct_no_loops": {
+      "span_days": 0,
+      "earliest": null,
+      "latest": null,
+      "sampled_days": 0,
+      "bridged": [],
+      "labels": {}
+     },
+     "direct_with_loops": {
+      "span_days": 0,
+      "earliest": null,
+      "latest": null,
+      "sampled_days": 0,
+      "bridged": [],
+      "labels": {}
+     },
+     "direct_with_loops_up_to_3": {
+      "span_days": 0,
+      "earliest": null,
+      "latest": null,
+      "sampled_days": 0,
+      "bridged": [],
+      "labels": {}
+     },
+     "flyby_with_loops": {
+      "span_days": 23,
+      "earliest": "2039-09-13",
+      "latest": "2039-10-05",
+      "sampled_days": 23,
+      "bridged": [],
+      "labels": {
+       "flyby, 2 loop(s)": 4,
+       "flyby, 3 loop(s)": 12,
+       "flyby, 4 loop(s)": 5,
+       "flyby, 1 loop(s)": 2
+      },
+      "cheapest": {
+       "date": "2039-10-03",
+       "total_ms": 3682.04
+      }
+     },
+     "flyby_with_loops_up_to_3": {
+      "span_days": 23,
+      "earliest": "2039-09-13",
+      "latest": "2039-10-05",
+      "sampled_days": 23,
+      "bridged": [],
+      "labels": {
+       "flyby, 2 loop(s)": 4,
+       "flyby, 3 loop(s)": 17,
+       "flyby, 1 loop(s)": 2
+      },
+      "cheapest": {
+       "date": "2039-10-03",
+       "total_ms": 3682.04
+      }
+     },
+     "either_route": {
+      "span_days": 23,
+      "earliest": "2039-09-13",
+      "latest": "2039-10-05",
+      "sampled_days": 23,
+      "bridged": [],
+      "labels": {
+       "flyby, 2 loop(s)": 4,
+       "flyby, 3 loop(s)": 12,
+       "flyby, 4 loop(s)": 5,
+       "flyby, 1 loop(s)": 2
+      },
+      "cheapest": {
+       "date": "2039-10-03",
+       "total_ms": 3682.04
+      }
+     }
+    },
+    "B2_direct_opt": {
+     "direct_no_loops": {
+      "span_days": 1,
+      "earliest": "2039-09-26",
+      "latest": "2039-09-26",
+      "sampled_days": 1,
+      "bridged": [],
+      "labels": {
+       "direct, no loops": 1
+      },
+      "cheapest": {
+       "date": "2039-09-26",
+       "total_ms": 3762.86
+      }
+     },
+     "direct_with_loops": {
+      "span_days": 1,
+      "earliest": "2039-09-26",
+      "latest": "2039-09-26",
+      "sampled_days": 1,
+      "bridged": [],
+      "labels": {
+       "direct, no loops": 1
+      },
+      "cheapest": {
+       "date": "2039-09-26",
+       "total_ms": 3762.86
+      }
+     },
+     "direct_with_loops_up_to_3": {
+      "span_days": 1,
+      "earliest": "2039-09-26",
+      "latest": "2039-09-26",
+      "sampled_days": 1,
+      "bridged": [],
+      "labels": {
+       "direct, no loops": 1
+      },
+      "cheapest": {
+       "date": "2039-09-26",
+       "total_ms": 3762.86
+      }
+     },
+     "flyby_with_loops": {
+      "span_days": 24,
+      "earliest": "2039-09-12",
+      "latest": "2039-10-05",
+      "sampled_days": 24,
+      "bridged": [],
+      "labels": {
+       "flyby, 2 loop(s)": 5,
+       "flyby, 3 loop(s)": 12,
+       "flyby, 4 loop(s)": 5,
+       "flyby, 1 loop(s)": 2
+      },
+      "cheapest": {
+       "date": "2039-10-03",
+       "total_ms": 3682.04
+      }
+     },
+     "flyby_with_loops_up_to_3": {
+      "span_days": 24,
+      "earliest": "2039-09-12",
+      "latest": "2039-10-05",
+      "sampled_days": 24,
+      "bridged": [],
+      "labels": {
+       "flyby, 2 loop(s)": 5,
+       "flyby, 3 loop(s)": 17,
+       "flyby, 1 loop(s)": 2
+      },
+      "cheapest": {
+       "date": "2039-10-03",
+       "total_ms": 3682.04
+      }
+     },
+     "either_route": {
+      "span_days": 24,
+      "earliest": "2039-09-12",
+      "latest": "2039-10-05",
+      "sampled_days": 24,
+      "bridged": [],
+      "labels": {
+       "flyby, 2 loop(s)": 5,
+       "flyby, 3 loop(s)": 12,
+       "flyby, 4 loop(s)": 5,
+       "flyby, 1 loop(s)": 2
+      },
+      "cheapest": {
+       "date": "2039-10-03",
+       "total_ms": 3682.04
+      }
+     }
+    },
+    "B3_direct_opt_plus_50": {
+     "direct_no_loops": {
+      "span_days": 27,
+      "earliest": "2039-09-14",
+      "latest": "2039-10-10",
+      "sampled_days": 16,
+      "bridged": [
+       "2039-09-15",
+       "2039-09-17",
+       "2039-09-19",
+       "2039-09-21",
+       "2039-09-23",
+       "2039-09-29",
+       "2039-10-01",
+       "2039-10-03",
+       "2039-10-05",
+       "2039-10-07",
+       "2039-10-09"
+      ],
+      "labels": {
+       "direct, no loops": 16
+      },
+      "cheapest": {
+       "date": "2039-09-26",
+       "total_ms": 3762.86
+      }
+     },
+     "direct_with_loops": {
+      "span_days": 39,
+      "earliest": "2039-09-02",
+      "latest": "2039-10-10",
+      "sampled_days": 33,
+      "bridged": [
+       "2039-09-29",
+       "2039-10-01",
+       "2039-10-03",
+       "2039-10-05",
+       "2039-10-07",
+       "2039-10-09"
+      ],
+      "labels": {
+       "direct, 4 loop(s)": 13,
+       "direct, 3 loop(s)": 3,
+       "direct, 1 loop(s)": 3,
+       "direct, 2 loop(s)": 3,
+       "direct, no loops": 11
+      },
+      "cheapest": {
+       "date": "2039-09-26",
+       "total_ms": 3762.86
+      }
+     },
+     "direct_with_loops_up_to_3": {
+      "span_days": 35,
+      "earliest": "2039-09-06",
+      "latest": "2039-10-10",
+      "sampled_days": 29,
+      "bridged": [
+       "2039-09-29",
+       "2039-10-01",
+       "2039-10-03",
+       "2039-10-05",
+       "2039-10-07",
+       "2039-10-09"
+      ],
+      "labels": {
+       "direct, 3 loop(s)": 12,
+       "direct, 1 loop(s)": 3,
+       "direct, 2 loop(s)": 3,
+       "direct, no loops": 11
+      },
+      "cheapest": {
+       "date": "2039-09-26",
+       "total_ms": 3762.86
+      }
+     },
+     "flyby_with_loops": {
+      "span_days": 24,
+      "earliest": "2039-09-12",
+      "latest": "2039-10-05",
+      "sampled_days": 24,
+      "bridged": [],
+      "labels": {
+       "flyby, 2 loop(s)": 5,
+       "flyby, 3 loop(s)": 12,
+       "flyby, 4 loop(s)": 5,
+       "flyby, 1 loop(s)": 2
+      },
+      "cheapest": {
+       "date": "2039-10-03",
+       "total_ms": 3682.04
+      }
+     },
+     "flyby_with_loops_up_to_3": {
+      "span_days": 24,
+      "earliest": "2039-09-12",
+      "latest": "2039-10-05",
+      "sampled_days": 24,
+      "bridged": [],
+      "labels": {
+       "flyby, 2 loop(s)": 5,
+       "flyby, 3 loop(s)": 17,
+       "flyby, 1 loop(s)": 2
+      },
+      "cheapest": {
+       "date": "2039-10-03",
+       "total_ms": 3682.04
+      }
+     },
+     "either_route": {
+      "span_days": 39,
+      "earliest": "2039-09-02",
+      "latest": "2039-10-10",
+      "sampled_days": 38,
+      "bridged": [
+       "2039-10-09"
+      ],
+      "labels": {
+       "direct, 4 loop(s)": 10,
+       "flyby, 2 loop(s)": 5,
+       "flyby, 3 loop(s)": 12,
+       "flyby, 4 loop(s)": 5,
+       "flyby, 1 loop(s)": 2,
+       "direct, no loops": 3,
+       "flyby, no loops": 1
+      },
+      "cheapest": {
+       "date": "2039-10-07",
+       "total_ms": 3681.37
+      }
+     }
+    }
+   }
+  },
+  "2041": {
+   "flyby_total_ms": 3552.26,
+   "flyby_departure_tdb": "2041-10-14T10:41:47.979",
+   "flyby_parking_inclination_deg": 91.63,
+   "direct_optimum_ms": 3655.02,
+   "direct_optimum_tdb": "2041-10-21T12:10:03.320",
+   "direct_parking_inclination_deg": 28.86,
+   "saving_ms": 102.76,
+   "ascent_penalty_difference_ms": 441.6,
+   "budgets": {
+    "B1_flyby_plus_50": 3602.26,
+    "B2_direct_opt": 3655.02,
+    "B3_direct_opt_plus_50": 3705.02
+   },
+   "chains": {
+    "D2041n1": {
+     "counted": 10,
+     "done": 10,
+     "end": "all planned leads done",
+     "earliest_counted_lead": 11.0
+    },
+    "D2041n2": {
+     "counted": 11,
+     "done": 13,
+     "end": "stop rule: two failures in a row",
+     "earliest_counted_lead": 14.0
+    },
+    "D2041n3": {
+     "counted": 12,
+     "done": 14,
+     "end": "stop rule: two failures in a row",
+     "earliest_counted_lead": 17.0
+    },
+    "F2041n1": {
+     "counted": 10,
+     "done": 10,
+     "end": "all planned leads done",
+     "earliest_counted_lead": 11.0
+    },
+    "F2041n2": {
+     "counted": 22,
+     "done": 23,
+     "end": "all planned leads done",
+     "earliest_counted_lead": 25.0
+    },
+    "F2041n3": {
+     "counted": 21,
+     "done": 21,
+     "end": "all planned leads done",
+     "earliest_counted_lead": 26.0
+    },
+    "F2041n4": {
+     "counted": 19,
+     "done": 19,
+     "end": "all planned leads done",
+     "earliest_counted_lead": 26.0
+    }
+   },
+   "by_budget": {
+    "B1_flyby_plus_50": {
+     "direct_no_loops": {
+      "span_days": 0,
+      "earliest": null,
+      "latest": null,
+      "sampled_days": 0,
+      "bridged": [],
+      "labels": {}
+     },
+     "direct_with_loops": {
+      "span_days": 0,
+      "earliest": null,
+      "latest": null,
+      "sampled_days": 0,
+      "bridged": [],
+      "labels": {}
+     },
+     "direct_with_loops_up_to_3": {
+      "span_days": 0,
+      "earliest": null,
+      "latest": null,
+      "sampled_days": 0,
+      "bridged": [],
+      "labels": {}
+     },
+     "flyby_with_loops": {
+      "span_days": 25,
+      "earliest": "2041-09-18",
+      "latest": "2041-10-12",
+      "sampled_days": 25,
+      "bridged": [],
+      "labels": {
+       "flyby, 3 loop(s)": 3,
+       "flyby, 2 loop(s)": 10,
+       "flyby, 4 loop(s)": 7,
+       "flyby, 1 loop(s)": 5
+      },
+      "cheapest": {
+       "date": "2041-10-12",
+       "total_ms": 3553.81
+      }
+     },
+     "flyby_with_loops_up_to_3": {
+      "span_days": 25,
+      "earliest": "2041-09-18",
+      "latest": "2041-10-12",
+      "sampled_days": 25,
+      "bridged": [],
+      "labels": {
+       "flyby, 3 loop(s)": 6,
+       "flyby, 2 loop(s)": 14,
+       "flyby, 1 loop(s)": 5
+      },
+      "cheapest": {
+       "date": "2041-10-12",
+       "total_ms": 3553.81
+      }
+     },
+     "either_route": {
+      "span_days": null,
+      "note": "not stated: the two routes leave from different parking orbits"
+     }
+    },
+    "B2_direct_opt": {
+     "direct_no_loops": {
+      "span_days": 1,
+      "earliest": "2041-10-21",
+      "latest": "2041-10-21",
+      "sampled_days": 1,
+      "bridged": [],
+      "labels": {
+       "direct, no loops": 1
+      },
+      "cheapest": {
+       "date": "2041-10-21",
+       "total_ms": 3655.02
+      }
+     },
+     "direct_with_loops": {
+      "span_days": 1,
+      "earliest": "2041-10-21",
+      "latest": "2041-10-21",
+      "sampled_days": 1,
+      "bridged": [],
+      "labels": {
+       "direct, no loops": 1
+      },
+      "cheapest": {
+       "date": "2041-10-21",
+       "total_ms": 3655.02
+      }
+     },
+     "direct_with_loops_up_to_3": {
+      "span_days": 1,
+      "earliest": "2041-10-21",
+      "latest": "2041-10-21",
+      "sampled_days": 1,
+      "bridged": [],
+      "labels": {
+       "direct, no loops": 1
+      },
+      "cheapest": {
+       "date": "2041-10-21",
+       "total_ms": 3655.02
+      }
+     },
+     "flyby_with_loops": {
+      "span_days": 25,
+      "earliest": "2041-09-18",
+      "latest": "2041-10-12",
+      "sampled_days": 25,
+      "bridged": [],
+      "labels": {
+       "flyby, 3 loop(s)": 3,
+       "flyby, 2 loop(s)": 10,
+       "flyby, 4 loop(s)": 7,
+       "flyby, 1 loop(s)": 5
+      },
+      "cheapest": {
+       "date": "2041-10-12",
+       "total_ms": 3553.81
+      }
+     },
+     "flyby_with_loops_up_to_3": {
+      "span_days": 25,
+      "earliest": "2041-09-18",
+      "latest": "2041-10-12",
+      "sampled_days": 25,
+      "bridged": [],
+      "labels": {
+       "flyby, 3 loop(s)": 6,
+       "flyby, 2 loop(s)": 14,
+       "flyby, 1 loop(s)": 5
+      },
+      "cheapest": {
+       "date": "2041-10-12",
+       "total_ms": 3553.81
+      }
+     },
+     "either_route": {
+      "span_days": null,
+      "note": "not stated: the two routes leave from different parking orbits"
+     }
+    },
+    "B3_direct_opt_plus_50": {
+     "direct_no_loops": {
+      "span_days": 21,
+      "earliest": "2041-10-11",
+      "latest": "2041-10-31",
+      "sampled_days": 13,
+      "bridged": [
+       "2041-10-12",
+       "2041-10-14",
+       "2041-10-16",
+       "2041-10-18",
+       "2041-10-24",
+       "2041-10-26",
+       "2041-10-28",
+       "2041-10-30"
+      ],
+      "labels": {
+       "direct, no loops": 13
+      },
+      "cheapest": {
+       "date": "2041-10-21",
+       "total_ms": 3655.02
+      }
+     },
+     "direct_with_loops": {
+      "span_days": 28,
+      "earliest": "2041-10-04",
+      "latest": "2041-10-31",
+      "sampled_days": 24,
+      "bridged": [
+       "2041-10-24",
+       "2041-10-26",
+       "2041-10-28",
+       "2041-10-30"
+      ],
+      "labels": {
+       "direct, 3 loop(s)": 10,
+       "direct, 2 loop(s)": 4,
+       "direct, 1 loop(s)": 1,
+       "direct, no loops": 9
+      },
+      "cheapest": {
+       "date": "2041-10-21",
+       "total_ms": 3655.02
+      }
+     },
+     "direct_with_loops_up_to_3": {
+      "span_days": 28,
+      "earliest": "2041-10-04",
+      "latest": "2041-10-31",
+      "sampled_days": 24,
+      "bridged": [
+       "2041-10-24",
+       "2041-10-26",
+       "2041-10-28",
+       "2041-10-30"
+      ],
+      "labels": {
+       "direct, 3 loop(s)": 10,
+       "direct, 2 loop(s)": 4,
+       "direct, 1 loop(s)": 1,
+       "direct, no loops": 9
+      },
+      "cheapest": {
+       "date": "2041-10-21",
+       "total_ms": 3655.02
+      }
+     },
+     "flyby_with_loops": {
+      "span_days": 25,
+      "earliest": "2041-09-18",
+      "latest": "2041-10-12",
+      "sampled_days": 25,
+      "bridged": [],
+      "labels": {
+       "flyby, 3 loop(s)": 3,
+       "flyby, 2 loop(s)": 10,
+       "flyby, 4 loop(s)": 7,
+       "flyby, 1 loop(s)": 5
+      },
+      "cheapest": {
+       "date": "2041-10-12",
+       "total_ms": 3553.81
+      }
+     },
+     "flyby_with_loops_up_to_3": {
+      "span_days": 25,
+      "earliest": "2041-09-18",
+      "latest": "2041-10-12",
+      "sampled_days": 25,
+      "bridged": [],
+      "labels": {
+       "flyby, 3 loop(s)": 6,
+       "flyby, 2 loop(s)": 14,
+       "flyby, 1 loop(s)": 5
+      },
+      "cheapest": {
+       "date": "2041-10-12",
+       "total_ms": 3553.81
+      }
+     },
+     "either_route": {
+      "span_days": null,
+      "note": "not stated: the two routes leave from different parking orbits"
+     }
+    }
+   }
+  }
+ }
+}
