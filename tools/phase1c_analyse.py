@@ -108,7 +108,7 @@ def main():
     out["best_direct_anchor_B3"] = best[0]
     # tilt limit
     tl = j("phase1c/tilt_sensitivity_2035.json")["cases"]
-    t24 = D / "phase1c/actions/T24.json"
+    t24 = D / "phase1c/tilt_direct_lead24_local.json"     # run locally: the Actions job had no seed for it
     if t24.exists():
         tl = tl + [json.load(open(t24))]
     tilt = []
