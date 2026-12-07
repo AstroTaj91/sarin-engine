@@ -152,9 +152,10 @@ def main():
         inb = [p[1] for p in pts if p[1] <= B3 + 0.005]
         out["per_anchor_B3"][a] = {**w, "solved_dates": len({p[0] for p in mine}),
                                    "median_total_ms": round(float(np.median(inb)), 2) if inb else None}
-    best = max(out["per_anchor_B3"].items(), key=lambda kv: (kv[1]["sampled_days"], -(kv[1]["median_total_ms"] or 1e9)))
+    best = max(out["per_anchor_B3"].items(), key=lambda kv: (kv[1]["span_days"], -(kv[1]["median_total_ms"] or 1e9)))
     out["best_direct_anchor_B3"] = best[0]
-    out["best_direct_anchor_rule"] = "most sampled launch dates in one window at B3; ties to the lower median total"
+    out["best_direct_anchor_rule"] = ("widest calendar span of one window at B3 (anchors are solved on 1- or 2-day grids, so "
+                                      "sampled-day counts would favour the daily one); ties to the lower median total")
     # tilt limit: merge every saved case by (family, lead)
     cases = {}
     files = [D / "phase1c/tilt_sensitivity_2035.json"] + sorted(D.glob("phase1c/tilt_direct_*.json"))

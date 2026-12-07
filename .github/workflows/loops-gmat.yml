@@ -25,6 +25,15 @@ jobs:
       - name: Direct launch with phasing loops for 2035 (Phase 1b)
         if: always()
         run: sarin loops 2035 --gmat data/compare/loops_2035_direct_cases.json --gmat-outdir gmat_loops_direct
+      - name: Phase 1c - earliest Moon-flyby launches with 3, 4 and 5 loops
+        if: always()
+        run: sarin loops 2035 --gmat data/phase1c/gmat_cases_flyby_phase1c.json --gmat-outdir gmat_p1c_flyby
+      - name: Phase 1c - earliest direct launches with loops (06-22 departure)
+        if: always()
+        run: sarin loops 2035 --gmat data/phase1c/gmat_cases_direct0622_phase1c.json --gmat-outdir gmat_p1c_direct0622
+      - name: Phase 1c - earliest direct launch with loops (06-18 departure)
+        if: always()
+        run: sarin loops 2035 --gmat data/phase1c/gmat_cases_direct0618_phase1c.json --gmat-outdir gmat_p1c_direct0618
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -33,3 +42,6 @@ jobs:
             gmat_runs
             gmat_loops
             gmat_loops_direct
+            gmat_p1c_flyby
+            gmat_p1c_direct0622
+            gmat_p1c_direct0618
