@@ -49,6 +49,12 @@ jobs:
       - name: Phase 1d - 2039 Moon-route case with the departure burn re-aimed from GMAT's own state
         if: always()
         run: sarin loops 2039 --gmat data/phase1d/gmat_cases_flyby_2039_retargeted.json --gmat-outdir gmat_p1d_flyby_2039_retargeted
+      - name: Phase 1d - 2037 earliest Moon-route-with-loops date
+        if: always()
+        run: sarin loops 2037 --gmat data/phase1d/gmat_cases_flyby_2037.json --gmat-outdir gmat_p1d_flyby_2037
+      - name: Phase 1d - 2037 earliest direct-with-loops date
+        if: always()
+        run: sarin loops 2037 --gmat data/phase1d/gmat_cases_direct_2037.json --gmat-outdir gmat_p1d_direct_2037
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -65,3 +71,5 @@ jobs:
             gmat_p1d_direct_2039
             gmat_p1d_direct_2041
             gmat_p1d_flyby_2039_retargeted
+            gmat_p1d_flyby_2037
+            gmat_p1d_direct_2037
