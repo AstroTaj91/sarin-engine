@@ -1,0 +1,7 @@
+GMAT R2026a, loops-gmat run 47769389490 (commit 732e5c0): Moon-route loop cases with the departure burn re-aimed from GMAT's own state
+2035_1L_2035-06-16: PASS perigee dt -0.07 s, dr +0.000 km, dv(speed) +1.3 mm/s, departure dv 3570.53 vs 3570.53 m/s, flyby alt 123.62 vs 123.69 km, flyby dt +0.006 s, correction 2.60 m/s
+2035_2L_2035-06-12: PASS perigee dt -0.03 s, dr -0.000 km, dv(speed) +2.0 mm/s, departure dv 3570.53 vs 3570.53 m/s, flyby alt 123.62 vs 123.69 km, flyby dt +0.003 s, correction 2.58 m/s
+2035_2L_2035-05-31: PASS perigee dt -0.86 s, dr -0.005 km, dv(speed) +18.1 mm/s, departure dv 3570.53 vs 3570.53 m/s, flyby alt 123.62 vs 123.69 km, flyby dt -0.001 s, correction 2.50 m/s
+2035_3L_2035-05-30: PASS perigee dt -0.14 s, dr -0.000 km, dv(speed) +7.3 mm/s, departure dv 3570.53 vs 3570.53 m/s, flyby alt 123.62 vs 123.69 km, flyby dt +0.003 s, correction 2.50 m/s
+2035_4L_2035-05-31: PASS perigee dt -0.17 s, dr -0.000 km, dv(speed) +4.5 mm/s, departure dv 3570.53 vs 3570.53 m/s, flyby alt 123.62 vs 123.69 km, flyby dt +0.004 s, correction 2.51 m/s
+2035_5L_2035-06-01: PASS perigee dt -0.05 s, dr -0.001 km, dv(speed) +5.6 mm/s, departure dv 3570.53 vs 3570.53 m/s, flyby alt 123.62 vs 123.69 km, flyby dt -0.001 s, correction 2.50 m/s
