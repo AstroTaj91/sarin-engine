@@ -34,6 +34,9 @@ jobs:
       - name: Phase 1c - earliest direct launch with loops (06-18 departure)
         if: always()
         run: sarin loops 2035 --gmat data/phase1c/gmat_cases_direct0618_phase1c.json --gmat-outdir gmat_p1c_direct0618
+      - name: Moon-route loop cases with the departure burn re-aimed from GMAT's own state
+        if: always()
+        run: sarin loops 2035 --gmat data/phase1c/gmat_cases_flyby_retargeted.json --gmat-outdir gmat_retargeted
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -45,3 +48,4 @@ jobs:
             gmat_p1c_flyby
             gmat_p1c_direct0622
             gmat_p1c_direct0618
+            gmat_retargeted
