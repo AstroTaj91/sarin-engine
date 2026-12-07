@@ -74,6 +74,67 @@ At the largest budget only 4 days are reachable solely through the Moon (05-31 t
 - The GMAT check itself found a trim-frame bug, now fixed. See the protocol's change log.
 - A results red team led to these caveats.
 
+### Phase 1c: direct launches with loops, 3 to 6 loops, tilt limit (2035, T2; edge cases T3)
+
+Pre-declared in `docs/protocols/phase1c_direct_window_3loops_tilt.md`, with a change log of seven items. Long solves ran as 20 continuation chains on GitHub Actions (`.github/workflows/phase1c-batch*.yml`, `tools/phase1c_chain.py`), and each chain's JSON is in `data/phase1c/actions/`. The summary is `data/phase1c/phase1c_summary.json` (`tools/phase1c_analyse.py`) and the figure is `docs/figures/phase1c_launch_windows_2035.png`. The final wording follows the Fable 5.2 check in `docs/protocols/phase1c_final_check_fable.md`.
+
+**Counting is stricter than Phase 1b.** A window is an unbroken run of in-budget launch dates, and a date whose only solve failed, or cost more than 60 m/s extra, breaks it. Early edges are lower bounds, because many solves near them stopped at the solver's evaluation limit.
+
+**Unbroken launch days by rocket budget:**
+
+| Rocket budget | Direct | Direct with loops | Moon flyby with loops | Either route |
+|---|---|---|---|---|
+| Sized for the Moon route (3620.5 m/s) | 0 | 0 | at least 25 (30 May to 23 Jun) | 25 |
+| Best direct launch (3676.9 m/s) | 1 (the optimum, 27 Jun) | 1 | at least 25 | 25 |
+| Best direct + 50 m/s (3726.9 m/s) | 30 (8 Jun to 7 Jul) | at least 36 (2 Jun to 7 Jul) | at least 25 | 40 (29 May to 7 Jul); 39 with up to 3 loops |
+
+Notes on the table:
+
+- **30 May.** The Moon route's 30 May comes from a half-day step (launch at 20:01, 25.5 days early, 35.0 m/s extra). On the daily grid the window is 24 days.
+- **1 June is unresolved, not shown to be infeasible.** At best direct + 50 m/s, direct-with-loops solutions exist every other day back to 27 May, and on 25 May. Only the 27.5 June departure was tried on 1 June, and its solves stopped at the evaluation limit, near feasible.
+- **Larger budgets are not reported,** because the data runs out there (audit finding 2).
+
+**Loop count.** 4 and 5 loops widen neither route's combined window. They do add 29 May to the either-route window and 6 days to the 22 June departure's own window (17 days with up to 3 loops, 23 with 4 and 5). Against 3 loops they save under 2 m/s. At 20 to 23 days early on the Moon route, the extra is 5.2 to 7.8 m/s with 4 loops, 6.2 to 8.4 with 3 and 14.9 to 16.3 with 2.
+
+The Moon route's last counted date for each loop count:
+
+- 3 loops: 25.5 days early
+- 4 loops: 25 days early
+- 5 loops: 24 days early; the 25-day solve stopped at the evaluation limit near feasible, so this limit is the solver's
+- 6 loops: two cold starts (28 and 29 days early), neither converged
+- The 4-loop "solution" 26 days early (9,700 m/s) is spurious and excluded.
+
+**Launches around 31 May to 3 June send the loops near the Moon.** For every departure and loop count, launches on these dates pass within about 240,000 km of the Moon, and the extra burn climbs to 25 to 50 m/s. It is a calendar effect, not a fixed lead time. It is not a hard limit either: the 18 June departure with 3 loops converges again on 29 and 27 May (41.5 and 30.3 m/s).
+
+**No single best direct departure.**
+
+- **22 June** (3679.8 m/s, 2.9 m/s above the optimum) covers 29 May to 20 June at best direct + 50 m/s, solved every other day. It needs 4 or 5 loops for its earliest dates.
+- **27/28 June.** The 27.5 June optimum and the 28 June departure are 12 hours and 1.1 m/s apart. Together they cover 3 to 26 June daily, with 1 to 4 loops.
+- Each gives 23 to 24 days. Which one ranks first depends on how the days are counted.
+
+**Tilt limit.** The net cost counts the lost Earth-rotation help: 1.05 × 465.1 m/s × (cos 28.5° − cos i).
+
+- **Moon route:** the 29.0° cap is within 0.84 m/s of the best tested cap on every sampled date.
+- **Direct with loops:** the best cap is 29.5° to 30.4°, 0.5 to 5.3 m/s better in net than the 31.2° used. At 24 days early, 29.5° is the lowest cap that converged.
+- **Caveats:** the in-space extra itself is higher at lower caps, and the budgets above are in-space. At half the exchange rate the net gain falls to 0.1 to 1.6 m/s. Whether a different cap would change any launch-day count was not tested.
+
+**GMAT R2026a (T3)** on the earliest new dates (`loops-gmat` run 47761294883, results in `data/phase1c/gmat_phase1c_results.txt`):
+
+- **Direct with loops:** all 3 cases pass every gate, with Mars corrections of 3.0 to 3.3 m/s. The cases are 29 May with 4 loops and 2 June with 5 (22 June departure), and 27 May with 3 loops (18 June departure).
+- **Moon route** (30 May with 3 loops, 31 May with 4, 1 June with 5): GMAT reproduces the loops to within 0.17 s and 1 m at the departure perigee. All three miss only the 1 km flyby-altitude gate, by 4.0 to 5.0 km, and need 3.6 to 3.9 m/s to reach Mars. This is the same pattern as the Phase 1 Moon cases.
+
+Not yet checked in GMAT:
+
+- the counted row closest to the Moon (128,000 km)
+- the counted rows that stopped at the evaluation limit
+- the isolated 25 May date
+- a trim-error case
+
+**Audits by Claude Fable 5.2:** `phase1c_audit_fable.md` found two blockers, both acted on: unequal loop counts, and budgets past where the data runs out. `phase1c_final_check_fable.md` led to the wording here. Still open:
+
+- the solver's evaluation-budget fallback, which now sets most early edges
+- the 27.5 and 28 June anchor split
+
 **Unchanged:** the published Sarin-window results. `sarin verify 2035` still passes every gate.
 
 ## 0.4.0 (3 December 2026)
