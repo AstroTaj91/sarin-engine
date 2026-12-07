@@ -44,7 +44,8 @@ def seed_from(file, date, n):
     for r in rows:
         if r["launch_date"] == date and r["n_loops"] == n and r["feasible"]:
             return r["x"]
-    raise SystemExit(f"no feasible {n}-loop row on {date} in {file}")
+    print(f"no feasible {n}-loop row on {date} in {file}: starting from the Kepler seed", flush=True)
+    return None
 
 
 def chain(args):
