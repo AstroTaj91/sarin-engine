@@ -131,3 +131,16 @@ def test_summarise_comparison_counts():
     assert b3["direct_with_loops"]["dates"] == 2
     assert b3["any_option_days"] == len(set(["2035-06-15", "2035-06-16", "2035-06-21", "2035-06-18", "2035-06-22"])
                                         | {"2035-06-20", "2035-06-21", "2035-06-22", "2035-06-23", "2035-06-24"})
+
+
+def test_launch_window_bridges_one_gap_and_stops_over_budget():
+    import sarin_engine.compare as C
+    pts = [("2035-06-01", 120.0), ("2035-06-03", 90.0, "a"), ("2035-06-05", 80.0, "a"), ("2035-06-06", 70.0, "b"),
+           ("2035-06-07", 60.0, "b"), ("2035-06-08", 95.0), ("2035-06-12", 50.0)]
+    # 06-12 is the cheapest date but stands alone behind a 3-day gap: the widest window is 06-03..06-08
+    w = C.launch_window(pts, 100.0)
+    assert (w["earliest"], w["span_days"]) == ("2035-06-03", 6)
+    w = C.launch_window(pts[:-1], 100.0)
+    assert (w["earliest"], w["latest"], w["span_days"], w["sampled_days"]) == ("2035-06-03", "2035-06-08", 6, 5)
+    assert w["bridged"] == ["2035-06-04"]
+    assert C.launch_window(pts[:-1], 50.0)["span_days"] == 0

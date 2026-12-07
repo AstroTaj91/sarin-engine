@@ -50,3 +50,14 @@ Committed on 7 December 2026, before any Phase 1c run. It closes three open item
 - Phase 1's feasibility tolerances. Extras above 60 m/s are flagged, not counted.
 - **Before any public claim:** a GMAT check of the new edge cases: the earliest direct-with-loops date at B3, and the earliest 3- or 4-loop flyby date, if any.
 - A Fable 5.2 audit of the code changes and results before merging.
+
+## Changes after the first run
+
+All dated 7 December 2026, before any Phase 1c result was read beyond the lines quoted here.
+
+1. **3 loops from the Kepler seed diverge.** The first 3-loop solve 26 days early ran 874 s and ended at 85° inclination with apogees above 470,000 km. The Phase 1b continuation had already shown the trend: the extra climbs from 8.4 m/s (23 days early) to 16.0 (24 days) and 27.6 (25 days) as the apogee nears 340,000 km and the closest Moon distance falls to 179,000 km. So 3 loops are now continued in half-day steps from the 25-day solution (to 30 days early). **4, 5 and 6 loops** are each continued day by day from a lead where the Kepler seed converges: 20, 24 and 28 days early. More loops keep the apogee lower, about 240,000 to 330,000 km.
+2. **Direct anchors are run as one chain per loop count**, continued in launch lead. On failure, a chain retries from half a step back, then from the Kepler seed. The cheapest feasible count per date is taken afterwards. Anchor 06-28 (the optimum) gains 2 loops past 24 days early and 3 loops from 12 days early. Phase 1b ran it with 1 and 2 loops only.
+3. **Compute moved to GitHub Actions** (`.github/workflows/phase1c-batch.yml`, one runner per chain, `tools/phase1c_chain.py`). On this workspace's 2 cores, solves near the Moon took over 20 minutes each. Results are committed to `data/phase1c/actions/` with the run id.
+4. **Local results kept:**
+    - The 06-18 anchor, 2 to 14 days early, all counts (`data/phase1c/direct_loops_anchor_0618_local.json`).
+    - The tilt sweep's seven finished cases (`data/phase1c/tilt_sensitivity_2035.json`). The eighth case (direct, 24 days early) runs on Actions as chain T24.

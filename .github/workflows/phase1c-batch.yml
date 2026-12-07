@@ -1,0 +1,71 @@
+name: phase1c-batch
+# Phase 1c solver chains (docs/protocols/phase1c_direct_window_3loops_tilt.md), one runner per chain.
+# T2 physics only (no GMAT, no keys). Every chain's JSON is committed back to the branch under
+# data/phase1c/actions/ by the collect job, with this run's id in the commit message.
+on:
+  push:
+    branches: ["feat/**"]
+    paths: ["tools/phase1c_chain.py", ".github/workflows/phase1c-batch.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include:
+          # Moon flyby (stored 2035-06-25 departure), 3 loops past 25 days early, then 4, 5 and 6 loops
+          - {name: F3half, args: "loops --source stored --n 3 --leads 25.5:30:0.5 --seed-file data/loops/loops_2035_3loops_continuation.json --seed-date 2035-05-31"}
+          - {name: F4, args: "loops --source stored --n 4 --leads 20:37:1"}
+          - {name: F5, args: "loops --source stored --n 5 --leads 24:37:1"}
+          - {name: F6, args: "loops --source stored --n 6 --leads 28:37:1"}
+          # direct anchors: loops in front of direct departures on 06-14, 06-18, 06-22 and the 06-28 optimum
+          - {name: D14n2, args: "loops --source data/compare/direct_anchor_0614.json --n 2 --leads 10:36:2"}
+          - {name: D14n3, args: "loops --source data/compare/direct_anchor_0614.json --n 3 --leads 12:36:2"}
+          - {name: D18n2, args: "loops --source data/phase1c/direct_anchor_0618.json --n 2 --leads 12:36:2"}
+          - {name: D18n3, args: "loops --source data/phase1c/direct_anchor_0618.json --n 3 --leads 12:36:2"}
+          - {name: D22n1, args: "loops --source data/phase1c/direct_anchor_0622.json --n 1 --leads 2:14:2"}
+          - {name: D22n2, args: "loops --source data/phase1c/direct_anchor_0622.json --n 2 --leads 4:36:2"}
+          - {name: D22n3, args: "loops --source data/phase1c/direct_anchor_0622.json --n 3 --leads 6:36:2"}
+          - {name: D28n2, args: "loops --source data/compare/direct_solution_2035_refined.json --n 2 --leads 24:36:2"}
+          - {name: D28n3, args: "loops --source data/compare/direct_solution_2035_refined.json --n 3 --leads 12:36:2"}
+          # tilt limit: the one direct sample left over from the local run
+          - {name: T24, args: "tilt --source data/compare/direct_solution_2035_refined.json --n 2 --lead 24 --caps 30.75,31.2,31.7,32.2,33.2 --seed-file data/compare/loops_2035_direct.json"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Chain ${{ matrix.name }}
+        run: python tools/phase1c_chain.py ${{ matrix.args }} --name ${{ matrix.name }} --out out/${{ matrix.name }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chain-${{ matrix.name }}
+          path: out/${{ matrix.name }}.json
+          if-no-files-found: ignore
+  collect:
+    needs: chain
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+          pattern: chain-*
+          merge-multiple: true
+      - name: Commit chain results to the branch
+        run: |
+          mkdir -p data/phase1c/actions
+          cp art/*.json data/phase1c/actions/ || true
+          git config user.name "sarin-engine phase1c batch"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/phase1c/actions
+          git commit -m "Phase 1c chain results from Actions run ${{ github.run_id }} (commit ${{ github.sha }})" || exit 0
+          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done

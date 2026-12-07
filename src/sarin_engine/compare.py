@@ -218,3 +218,46 @@ def refine_direct_optimum(window: str, center_days: float, half_width=3.5, step=
     best = min(feas, key=lambda r: r["total_dv_ms"])
     return {"window": str(window), "step_days": step, "rows": [{k: v for k, v in r.items() if k != "solution"} for r in rows],
             "best": best["solution"], "survey_seed_optimum_ms": round(s0["total_dv_kms"] * 1000, 3)}
+
+
+def launch_window(points, budget_ms, max_unsampled_gap_days=1):
+    """Launch window at a rocket budget from sampled (date, total m/s[, label]) points (Phase 1c).
+
+    The lowest cost on each calendar date is kept. A window is a run of dates within budget, broken by a
+    sampled date over budget or by a gap of more than `max_unsampled_gap_days` unsampled dates (a 2-day grid
+    leaves one). The widest window is returned (ties: the one with the cheaper best date). Returns the window's earliest and
+    latest dates, its calendar span, the sampled dates inside it and the unsampled dates it bridges.
+    """
+    best = {}
+    for p in points:
+        d, c = p[0][:10], p[1]
+        if c is not None and (d not in best or c < best[d][0]):
+            best[d] = (c, p[2] if len(p) > 2 else None)
+    if not best:
+        return {"span_days": 0, "earliest": None, "latest": None, "sampled_days": 0, "bridged": [], "labels": {}}
+    days = sorted(best)
+    t = {d: int((np.datetime64(d) - np.datetime64(days[0])) / np.timedelta64(1, "D")) for d in days}
+    ok = [d for d in days if best[d][0] <= budget_ms + 1e-9]
+    if not ok:
+        return {"span_days": 0, "earliest": None, "latest": None, "sampled_days": 0, "bridged": [], "labels": {}}
+    runs, cur = [], [ok[0]]          # runs of in-budget dates not broken by a sampled over-budget date or a long gap
+    for a, b in zip(ok[:-1], ok[1:]):
+        broken = days.index(b) != days.index(a) + 1 or t[b] - t[a] - 1 > max_unsampled_gap_days
+        if broken:
+            runs.append(cur); cur = [b]
+        else:
+            cur.append(b)
+    runs.append(cur)
+    # the widest window; a tie goes to the one with the cheaper best date
+    run = max(runs, key=lambda r: (t[r[-1]] - t[r[0]], -min(best[d][0] for d in r)))
+    lo, hi = days.index(run[0]), days.index(run[-1])
+    d0 = min(run, key=lambda d: best[d][0])
+    inside = days[lo:hi + 1]
+    span = t[days[hi]] - t[days[lo]] + 1
+    bridged = [str(np.datetime64(days[0]) + np.timedelta64(k, "D")) for k in range(t[days[lo]], t[days[hi]] + 1)
+               if str(np.datetime64(days[0]) + np.timedelta64(k, "D")) not in best]
+    labels = {}
+    for d in inside:
+        labels[best[d][1]] = labels.get(best[d][1], 0) + 1
+    return {"span_days": span, "earliest": days[lo], "latest": days[hi], "sampled_days": len(inside),
+            "bridged": bridged, "labels": labels, "cheapest": {"date": d0, "total_ms": round(best[d0][0], 2)}}
