@@ -121,7 +121,7 @@ The Moon route's last counted date for each loop count:
 **GMAT R2026a (T3)** on the earliest new dates (`loops-gmat` run 47761294883, results in `data/phase1c/gmat_phase1c_results.txt`):
 
 - **Direct with loops:** all 3 cases pass every gate, with Mars corrections of 3.0 to 3.3 m/s. The cases are 29 May with 4 loops and 2 June with 5 (22 June departure), and 27 May with 3 loops (18 June departure).
-- **Moon route** (30 May with 3 loops, 31 May with 4, 1 June with 5): GMAT reproduces the loops to within 0.17 s and 1 m at the departure perigee. All three miss only the 1 km flyby-altitude gate, by 4.0 to 5.0 km, and need 3.6 to 3.9 m/s to reach Mars. This is the same pattern as the Phase 1 Moon cases.
+- **Moon route** (30 May with 3 loops, 31 May with 4, 1 June with 5): GMAT reproduces the loops to within 0.17 s and 1 m at the departure perigee. All three missed only the 1 km flyby-altitude gate, by 4.0 to 5.0 km. Phase 1d traced this to the GMAT check script, which applied the burn 2 to 13 km early; with that fixed, all of them pass.
 
 Not yet checked in GMAT:
 
@@ -134,6 +134,41 @@ Not yet checked in GMAT:
 
 - the solver's evaluation-budget fallback, which now sets most early edges
 - the 27.5 and 28 June anchor split
+
+### Phase 1d: 2037, 2039 and 2041 (T2; edge cases T3)
+
+Pre-declared in `docs/protocols/phase1d_windows_2037_2041.md`. The runs used GitHub Actions (`phase1d-batch.yml`, `tools/loop_chain.py`, `tools/phase1d_direct.py`), the analysis is `tools/phase1d_analyse.py` (writing `data/phase1d/phase1d_summary.json`), and the counting is the same as Phase 1c. Failed direct dates break windows. The flyby totals include their own correction burn. Final check: `docs/protocols/phase1d_final_check_fable.md` (Claude Fable 5.2).
+
+**Unbroken launch days by window:**
+
+| Window | Budget | Direct | Direct + loops | Moon + loops | Either |
+|---|---|---|---|---|---|
+| 2037 (saving 67.8 m/s) | Moon-route size (3854.8) | 0 | 0 | 23 | 23 |
+| | Best direct (3872.5) | 1 | 1 | 24 | 24 |
+| | Best direct + 50 (3922.5) | 15 | at least 30 | 24 | 45 |
+| 2039 (saving 81.5 m/s) | Moon-route size (3731.4) | 0 | 0 | 23 | 23 |
+| | Best direct (3762.9) | 1 | 1 | 24 | 24 |
+| | Best direct + 50 (3812.9) | 27 | 39 (35 with up to 3 loops) | 24 | 39 |
+| 2041 | see the inclination note below | | | | |
+
+Notes on the table:
+
+- **What the direct numbers mean.** The 2037 direct count is 15 because a failed solve on 4 September breaks the window. The 2037 direct-with-loops figure uses only the 1- and 3-loop chains.
+- **What was cut off.** Two 2037 direct chains (2 and 4 loops) and the 2041 direct 4-loop chain were force-cancelled with no data. Two 4-loop Moon-route chains (2037, 2039) were cut off. Early edges are lower bounds.
+- **What holds from 2035.** On a rocket sized for the Moon route, which is below the best direct launch, only the Moon route with loops flies, for 23 days in a row. With 50 m/s spare over direct, direct with loops gives at least 30 days (2037) and 35 to 39 (2039), against the Moon route's 24.
+
+**2041 is withdrawn as a Moon-route result.** The stored 2041 Sarin-window solution leaves from a 91.6° parking orbit. The direct optimum uses 28.9°. Its in-orbit saving (102.8 m/s) ignores the cost of reaching that orbit from a 28.5° launch site: about 442 m/s more (1.05 × 465.1 m/s × (cos 28.5° − cos i)). Counting that, the 2041 flyby is about 340 m/s worse than direct.
+
+The published preprint's 2041 check only required an inclination of at least 28.5°, so 91.6° passed. Whether a 2041 saving exists near 28.5° is not known until the flyby is re-optimised with an upper inclination limit. The 2041 direct results (22 or 21 days direct, 28 with loops at best direct + 50 m/s) stand.
+
+**GMAT: all 18 loop cases pass with the engine's own burns** (run 47818814035, `data/gmat_loops_all_cases_results.txt`). These cover 2035, 2037, 2039 and 2041, the Moon route and direct, with 1 to 5 loops.
+
+**Correction to Phase 1c.** The Moon-route flyby-altitude misses reported in Phase 1c, and found again in 2037 and 2039, came from the GMAT check script. It applied the departure burn at the last perigee, 0.02° to 0.11° of true anomaly (2 to 13 km) before the engine's burn point. They were not a model difference, and they were not the sensitivity Martin Ozimek warned about. The script now coasts to the engine's burn point (`docs/protocols/gmat_moon_route_gate_miss.md`). An earlier version of that note blamed turned apsides and used a re-aimed burn computed by the engine; both are withdrawn.
+
+**Fixes:**
+
+- A direct fixed-date solve that runs off the ephemeris now counts as a failed date instead of stopping the scan.
+- The lunar flyby time is found to well under a second in the GMAT diagnostics.
 
 **Unchanged:** the published Sarin-window results. `sarin verify 2035` still passes every gate.
 
