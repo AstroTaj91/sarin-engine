@@ -34,9 +34,6 @@ jobs:
       - name: Phase 1c - earliest direct launch with loops (06-18 departure)
         if: always()
         run: sarin loops 2035 --gmat data/phase1c/gmat_cases_direct0618_phase1c.json --gmat-outdir gmat_p1c_direct0618
-      - name: Moon-route loop cases with the departure burn re-aimed from GMAT's own state
-        if: always()
-        run: sarin loops 2035 --gmat data/phase1c/gmat_cases_flyby_retargeted.json --gmat-outdir gmat_retargeted
       - name: Phase 1d - 2039 earliest Moon-route-with-loops date
         if: always()
         run: sarin loops 2039 --gmat data/phase1d/gmat_cases_flyby_2039.json --gmat-outdir gmat_p1d_flyby_2039
@@ -46,9 +43,6 @@ jobs:
       - name: Phase 1d - 2041 earliest direct-with-loops date
         if: always()
         run: sarin loops 2041 --gmat data/phase1d/gmat_cases_direct_2041.json --gmat-outdir gmat_p1d_direct_2041
-      - name: Phase 1d - 2039 Moon-route case with the departure burn re-aimed from GMAT's own state
-        if: always()
-        run: sarin loops 2039 --gmat data/phase1d/gmat_cases_flyby_2039_retargeted.json --gmat-outdir gmat_p1d_flyby_2039_retargeted
       - name: Phase 1d - 2037 earliest Moon-route-with-loops date
         if: always()
         run: sarin loops 2037 --gmat data/phase1d/gmat_cases_flyby_2037.json --gmat-outdir gmat_p1d_flyby_2037
@@ -66,10 +60,8 @@ jobs:
             gmat_p1c_flyby
             gmat_p1c_direct0622
             gmat_p1c_direct0618
-            gmat_retargeted
             gmat_p1d_flyby_2039
             gmat_p1d_direct_2039
             gmat_p1d_direct_2041
-            gmat_p1d_flyby_2039_retargeted
             gmat_p1d_flyby_2037
             gmat_p1d_direct_2037

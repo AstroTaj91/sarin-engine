@@ -330,6 +330,16 @@ TOL_LOOP_PERIGEE_TIME_S = 60.0     # GMAT's arrival at the departure perigee vs 
 TOL_LOOP_PERIGEE_RADIUS_KM = 1.0
 
 
+def _burn_true_anomaly_deg(sol: dict, case: dict, mu: float = 398600.4415) -> float:
+    """True anomaly (deg) of the engine's pre-burn state on the loop orbit; negative before perigee."""
+    import numpy as np
+    y = np.array(sol["state_eme2000_km_kms"], float)
+    r, v = y[:3], y[3:] - np.array(case["depart_dv_eme2000_kms"], float)
+    h = np.cross(r, v); e = np.cross(v, h) / mu - r / np.linalg.norm(r)
+    ta = float(np.degrees(np.arccos(np.clip(e @ r / (np.linalg.norm(e) * np.linalg.norm(r)), -1.0, 1.0))))
+    return ta if r @ v >= 0 else -ta
+
+
 def write_loop_script(sol: dict, case: dict, path: str | Path, target_alt_km: float = 300.0) -> Path:
     """GMAT script for a phasing-loop case from `sarin loops`: start at the launch perigee (after the
     launch burn), fly every loop with its apogee trim, apply the engine's departure burn (as a fixed
@@ -365,6 +375,13 @@ def write_loop_script(sol: dict, case: dict, path: str | Path, target_alt_km: fl
                 f"Maneuver Trim{i}(Sat);",
                 "Propagate NearEarthProp(Sat) {Sat.Earth.Periapsis};",
                 "Report LoopResults Sat.TDBGregorian Sat.Earth.RMAG Sat.EarthMJ2000Eq.INC Sat.EarthMJ2000Eq.VMAG;"]
+    # The engine's departure burn is at its stored departure state, which can sit a little past the loop orbit's
+    # perigee (0.02 to 0.11 deg of true anomaly in the Phase 1 to 1d cases). Burning at the perigee itself put the
+    # burn 2 to 13 km early and moved the lunar flyby by kilometres (Fable 5.2 Phase 1d check). So coast on to the
+    # engine's burn point, located by the true anomaly of its pre-burn state on the loop orbit.
+    ta = _burn_true_anomaly_deg(sol, case)
+    if ta > 1e-4:
+        seq += [f"Propagate NearEarthProp(Sat) {{Sat.Earth.TA = {ta!r}}};"]
     seq += ["Report DepartState Sat.TDBGregorian Sat.EarthMJ2000Eq.X Sat.EarthMJ2000Eq.Y Sat.EarthMJ2000Eq.Z "
             "Sat.EarthMJ2000Eq.VX Sat.EarthMJ2000Eq.VY Sat.EarthMJ2000Eq.VZ;",
             "Maneuver Depart(Sat);", ""]
