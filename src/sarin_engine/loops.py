@@ -115,7 +115,8 @@ def apogee_for_period(r_peri_km: float, period_days: float) -> float:
 class LoopProblem:
     """Backward shooting from the departure perigee through N phasing loops to the launch perigee."""
 
-    def __init__(self, sol: dict, n_loops: int, t_launch_days: float, B: Bodies | None = None):
+    def __init__(self, sol: dict, n_loops: int, t_launch_days: float, B: Bodies | None = None,
+                 inc_max: float | None = None):
         self.sol = sol
         self.N = int(n_loops)
         y = np.asarray(sol["state_eme2000_km_kms"], float)
@@ -139,7 +140,9 @@ class LoopProblem:
         self.nvar = 3 + 2 * self.N
         h0 = np.cross(self.rN, self.vN)
         inc_src = float(np.degrees(np.arccos(h0[2] / np.linalg.norm(h0))))
-        self.inc_max = max(INC_MAX_DEG, round(inc_src + INC_MAX_ABOVE_SOURCE_DEG, 1))
+        self.inc_src = inc_src
+        self.inc_max = (max(INC_MAX_DEG, round(inc_src + INC_MAX_ABOVE_SOURCE_DEG, 1)) if inc_max is None
+                        else float(inc_max))   # explicit cap: the Phase 1c tilt-limit sensitivity run
 
     # x = [10 m/s units of speed change, tilt in-plane (mrad), tilt out-of-plane (mrad),
     #      N along-track apogee trims, N orbit-normal apogee trims (10 m/s units)]
@@ -285,8 +288,8 @@ class LoopProblem:
         return res, o, feasible
 
 
-def solve_one(sol, n_loops, t_launch_days, x0=None, B=None):
-    pr = LoopProblem(sol, n_loops, t_launch_days, B)
+def solve_one(sol, n_loops, t_launch_days, x0=None, B=None, inc_max=None):
+    pr = LoopProblem(sol, n_loops, t_launch_days, B, inc_max=inc_max)
     res, o, feasible = pr.solve(x0)
     if not feasible:               # one restart from the end point
         res2, o2, f2 = pr.solve(res.x)
@@ -308,6 +311,7 @@ def solve_one(sol, n_loops, t_launch_days, x0=None, B=None):
             "perigee_alts_km": [round(p - RE, 2) for p in o["perigees"]],
             "launch_epoch_tdb": _iso(o["t_launch"]),
             "inclination_deg": round(o["inc"], 3),
+            "inclination_cap_deg": pr.inc_max,
             "moon_min_km": round(o["moon_min"]),
             "launch_state_eme2000_km_kms": o["state_launch"],
             # for the GMAT check, in forward-time order (first loop first)
