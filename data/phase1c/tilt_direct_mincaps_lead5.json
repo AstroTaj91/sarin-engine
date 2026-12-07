@@ -1,0 +1,38 @@
+{
+ "chain": "TM5",
+ "family": "direct",
+ "lead_days": 5.0,
+ "launch_date": "2035-06-22",
+ "n_loops": 1,
+ "source_inclination_deg": 30.738,
+ "by_cap": [
+  {
+   "cap_deg": 28.51,
+   "feasible": true,
+   "extra_dv_ms": 16.55,
+   "inclination_deg": 28.51,
+   "ascent_penalty_vs_source_ms": -9.38,
+   "net_ms": 7.17,
+   "trims_ms": [
+    [
+     -2.62,
+     16.06
+    ]
+   ]
+  },
+  {
+   "cap_deg": 29.0,
+   "feasible": true,
+   "extra_dv_ms": 12.95,
+   "inclination_deg": 29.0,
+   "ascent_penalty_vs_source_ms": -7.38,
+   "net_ms": 5.57,
+   "trims_ms": [
+    [
+     -2.45,
+     12.43
+    ]
+   ]
+  }
+ ]
+}

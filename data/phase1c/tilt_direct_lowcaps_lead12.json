@@ -1,0 +1,64 @@
+{
+ "chain": "TL12",
+ "family": "direct",
+ "lead_days": 12.0,
+ "launch_date": "2035-06-15",
+ "n_loops": 2,
+ "source_inclination_deg": 30.738,
+ "by_cap": [
+  {
+   "cap_deg": 29.5,
+   "feasible": true,
+   "extra_dv_ms": 17.24,
+   "inclination_deg": 29.5,
+   "ascent_penalty_vs_source_ms": -5.29,
+   "net_ms": 11.95,
+   "trims_ms": [
+    [
+     -5.58,
+     4.24
+    ],
+    [
+     -8.08,
+     6.24
+    ]
+   ]
+  },
+  {
+   "cap_deg": 30.0,
+   "feasible": true,
+   "extra_dv_ms": 15.48,
+   "inclination_deg": 30.0,
+   "ascent_penalty_vs_source_ms": -3.18,
+   "net_ms": 12.3,
+   "trims_ms": [
+    [
+     -5.08,
+     2.77
+    ],
+    [
+     -8.5,
+     4.66
+    ]
+   ]
+  },
+  {
+   "cap_deg": 30.4,
+   "feasible": true,
+   "extra_dv_ms": 14.4,
+   "inclination_deg": 30.4,
+   "ascent_penalty_vs_source_ms": -1.46,
+   "net_ms": 12.94,
+   "trims_ms": [
+    [
+     -0.03,
+     0.01
+    ],
+    [
+     -13.5,
+     4.94
+    ]
+   ]
+  }
+ ]
+}

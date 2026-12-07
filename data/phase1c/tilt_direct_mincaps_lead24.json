@@ -1,0 +1,46 @@
+{
+ "chain": "TM24",
+ "family": "direct",
+ "lead_days": 24.0,
+ "launch_date": "2035-06-03",
+ "n_loops": 2,
+ "source_inclination_deg": 30.738,
+ "by_cap": [
+  {
+   "cap_deg": 28.51,
+   "feasible": false,
+   "extra_dv_ms": -152.09,
+   "inclination_deg": 156.162,
+   "ascent_penalty_vs_source_ms": 866.44,
+   "net_ms": 714.35,
+   "trims_ms": [
+    [
+     424.55,
+     -206.57
+    ],
+    [
+     -473.06,
+     187.65
+    ]
+   ]
+  },
+  {
+   "cap_deg": 29.0,
+   "feasible": false,
+   "extra_dv_ms": -739.32,
+   "inclination_deg": 41.433,
+   "ascent_penalty_vs_source_ms": 53.62,
+   "net_ms": -685.7,
+   "trims_ms": [
+    [
+     476.98,
+     -231.07
+    ],
+    [
+     -462.7,
+     199.06
+    ]
+   ]
+  }
+ ]
+}

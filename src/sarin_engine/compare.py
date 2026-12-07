@@ -225,7 +225,9 @@ def launch_window(points, budget_ms, max_unsampled_gap_days=1):
 
     The lowest cost on each calendar date is kept. A window is a run of dates within budget, broken by a
     sampled date over budget or by a gap of more than `max_unsampled_gap_days` unsampled dates (a 2-day grid
-    leaves one). The widest window is returned (ties: the one with the cheaper best date). Returns the window's earliest and
+    leaves one). The widest window is returned (ties: the one with the cheaper best date). A cost of inf marks a
+    date that was solved and failed or was flagged: it is sampled and over any budget, so no window bridges it.
+    Costs are compared with the budget to 0.005 m/s, the rounding of the saved totals. Returns the window's earliest and
     latest dates, its calendar span, the sampled dates inside it and the unsampled dates it bridges.
     """
     best = {}
@@ -237,7 +239,7 @@ def launch_window(points, budget_ms, max_unsampled_gap_days=1):
         return {"span_days": 0, "earliest": None, "latest": None, "sampled_days": 0, "bridged": [], "labels": {}}
     days = sorted(best)
     t = {d: int((np.datetime64(d) - np.datetime64(days[0])) / np.timedelta64(1, "D")) for d in days}
-    ok = [d for d in days if best[d][0] <= budget_ms + 1e-9]
+    ok = [d for d in days if best[d][0] <= budget_ms + 0.005]
     if not ok:
         return {"span_days": 0, "earliest": None, "latest": None, "sampled_days": 0, "bridged": [], "labels": {}}
     runs, cur = [], [ok[0]]          # runs of in-budget dates not broken by a sampled over-budget date or a long gap
