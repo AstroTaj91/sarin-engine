@@ -1,36 +1,51 @@
-# Why the Moon-route loop cases missed GMAT's flyby-altitude gate, and the fix
+# The Moon-route GMAT flyby-altitude misses: cause and fix
 
-7 December 2026. These are diagnostics, not gates; the gates were not changed.
+7 December 2026. This replaces an earlier version of this note, which gave the wrong cause.
 
 ## Symptom
 
-Every Moon-route loop case except one passed every GMAT gate except the 1 km flyby-altitude gate, which they missed by 1.5 to 9.2 km. The Mars correction stayed at 3.0 to 5.1 m/s. Direct launches with loops passed every gate.
+Moon-route loop cases passed every GMAT gate except the 1 km flyby-altitude gate, which they missed by:
 
-## What GMAT and the engine disagree on
+- 1.5 to 9.2 km in 2035 (Phases 1 and 1c)
+- 26 km in 2039
+- 26 km in 2037, where the Mars correction also came out above 10 m/s
 
-GMAT now reports its full state just before the departure burn (`loops-gmat` run 47768127068). Against the engine, in the engine's local frame:
+Direct launches with loops passed.
 
-| Case | Time at last perigee | Along-track position | Out-of-plane position | Flight-path velocity component | Rotation of the perigee |
-|---|---|---|---|---|---|
-| 1 loop, 16 Jun | −0.08 s | −2.0 km | 0.00 km | +1.7 m/s | 0.018° |
-| 2 loops, 12 Jun | −0.03 s | −2.1 km | 0.00 km | +1.7 m/s | 0.018° |
-| 2 loops, 31 May | −0.86 s | −13.1 km | −0.01 km | +11.0 m/s | 0.114° |
-| 3 loops, 30 May | −0.14 s | −6.4 km | 0.00 km | +5.4 m/s | 0.056° |
-| 4 loops, 31 May | −0.18 s | −4.9 km | 0.00 km | +4.1 m/s | 0.043° |
-| 5 loops, 1 Jun | −0.05 s | −4.5 km | 0.00 km | +3.8 m/s | 0.039° |
+## Cause: the GMAT check script burned too early
 
-Radius and speed agree to metres and mm/s. So both programs reach the same orbit at the same time, but GMAT's line of apsides has turned by 0.02° to 0.11° over the weeks of loops. The engine and GMAT model the Earth-orbit loops with the same bodies (Sun, Earth, Moon point masses), so the small difference comes from model details such as constants or ephemeris handling. Which detail it is has not been isolated.
+The engine's departure burn is applied at the stored departure state of the Sarin-window solution. On the loop orbit, that state sits slightly past perigee:
 
-## Why that misses the gate
+- 0.018° to 0.114° of true anomaly (2 to 13 km)
+- 0.0935° in 2039 and 0.0872° in 2037
 
-The engine's departure burn is a fixed vector in the EME2000 frame. Applied at a perigee that has turned slightly, it sends the spacecraft to the Moon by a slightly different path. The engine re-flew its own model from GMAT's departure state with the same burn. It reproduced GMAT's flyby altitude to within 0.07 km in every case, which is 100% to 105% of the miss. So the flyby leg agrees between the two programs, and the miss is entirely the turned perigee. Pointing the same burn along GMAT's local velocity makes the miss larger (`data/phase1c/gmat_miss_vnb_prediction.json`).
+There the spacecraft still has a little radial velocity. `write_loop_script` stopped the last loop at `Sat.Earth.Periapsis` and applied the fixed EME2000 burn there, a few seconds early.
 
-## The fix, as operations would do it
+Claude Fable 5.2 found this in its Phase 1d check (`phase1d_final_check_fable.md`). Its replay from GMAT's saved 2039 state showed:
 
-In operations, the departure burn is re-targeted from the tracked state. From GMAT's departure state, the engine found the change to the burn that restores its flyby altitude and time exactly (`data/phase1c/gmat_miss_retarget.json`): 0.07 to 0.43 m/s, almost all in the in-plane direction perpendicular to the velocity.
+- GMAT's loop orbit matches the engine's: semi-major axis to 11 m, apsides to 10⁻⁶ degrees.
+- Applying the unmodified burn at the engine's burn point lands within the gate.
 
-GMAT then flew these re-aimed burns (`loops-gmat` run 47769389490; `data/phase1c/gmat_retargeted_results.txt`). **All 6 cases pass every gate:** flyby altitude 123.62 against 123.69 km (the same agreement as the no-loop check), flyby time within 0.006 s and Mars correction 2.50 to 2.60 m/s.
+## What was wrong in the earlier note
 
-## What this means for the claims
+The earlier version said GMAT's line of apsides had turned over the loops because of model details, and fixed the miss by re-aiming the burn from GMAT's state using the engine. Both parts were wrong:
 
-The Moon-route-with-loops cases are reproduced in GMAT once the departure burn is re-targeted from GMAT's own state. The re-target costs 0.07 to 0.43 m/s, which is negligible next to the 10 m/s correction allowance and the 50 m/s budget margins. The flyby is sensitive in exactly the way Martin Ozimek warned. A flight would re-target the departure burn after the loops, as STEREO and TESS did.
+- The "turn" was the engine's own burn point.
+- The re-aim compensated for the script's early burn, which makes that check partly circular: the engine computed the fix and GMAT then flew it.
+
+The re-aimed case files are kept for the record (`data/phase1c/gmat_cases_flyby_retargeted.json`, `data/phase1d/gmat_cases_flyby_2039_retargeted.json`) but no longer count as checks. `tools/gmat_retarget.py` has been removed.
+
+## Fix and result
+
+`write_loop_script` now coasts from the last perigee to the true anomaly of the engine's burn point (`Sat.Earth.TA`), and only then applies the burn (`_burn_true_anomaly_deg`).
+
+`loops-gmat` run 47818814035 (`data/gmat_loops_all_cases_results.txt`) flies every loop case, with the engine's departure burns unchanged. **All 18 cases pass every applicable gate:**
+
+| Case | Result |
+|---|---|
+| 2035 Moon route, 1 to 5 loops (8 cases) | flyby altitude within 0.33 km of the engine's; Mars correction 2.5 to 2.6 m/s |
+| 2037 Moon route, 4 loops (8 Aug) | 190.17 km against 189.98 km; Mars correction 0.94 m/s |
+| 2039 Moon route, 2 loops (13 Sep) | 142.35 km against 142.07 km; Mars correction 1.37 m/s |
+| Direct with loops (2035 ×5, 2037, 2039, 2041) | Mars correction 1.2 to 3.3 m/s |
+
+The diagnostic that reports GMAT's full pre-burn state and replays the engine's flyby from it (`explain_flyby_miss`) stays in the check, as a diagnostic only.

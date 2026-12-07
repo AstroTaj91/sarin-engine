@@ -35,24 +35,22 @@ def nloops(label):
 def window(w):
     d = D / w
     flyby = L.load_solution(w)
-    fly_tot = flyby["departure_dv_kms"] * 1000
+    fly_tot = (flyby["departure_dv_kms"] + flyby.get("residual_correction_kms", 0.0)) * 1000   # like direct totals: burn + correction
     fam = json.load(open(d / f"direct_family_{w}.json"))
     ref = json.load(open(d / f"direct_refine_{w}.json"))
     opt = json.load(open(d / f"direct_optimum_{w}.json"))
     dopt = opt["total_dv_kms"] * 1000
-    curve = {}
+    # direct with no loops: solved fixed dates only (2-day family grid, 0.5-day refine scan); a failed solve is a
+    # sampled date over budget, so it breaks a window (Fable 5.2 Phase 1d check, item 1); one unsampled day is bridged
+    pts = {}
     for r in fam["rows"]:
-        if r["feasible"]:
-            curve[r["launch_date"]] = min(r["total_dv_ms"], curve.get(r["launch_date"], np.inf))
+        c = r["total_dv_ms"] if r["feasible"] else np.inf
+        pts[r["launch_date"]] = min(c, pts.get(r["launch_date"], np.inf))
     for r in ref["rows"]:
-        if r["feasible"]:
-            k = r["launch_epoch_tdb"][:10]
-            curve[k] = min(r["total_dv_ms"], curve.get(k, np.inf))
-    curve[opt["tli_epoch_tdb"][:10]] = min(dopt, curve.get(opt["tli_epoch_tdb"][:10], np.inf))
-    ks = sorted(curve)
-    x0 = np.datetime64(ks[0])
-    xs = np.array([(np.datetime64(k) - x0).astype(int) for k in ks]); ys = np.array([curve[k] for k in ks])
-    dn = [(str(x0 + np.timedelta64(int(k), "D")), float(np.interp(k, xs, ys)), "direct, no loops") for k in range(xs.min(), xs.max() + 1)]
+        k = r["launch_epoch_tdb"][:10]
+        pts[k] = min(r["total_dv_ms"] if r["feasible"] else np.inf, pts.get(k, np.inf))
+    k = opt["tli_epoch_tdb"][:10]; pts[k] = min(dopt, pts.get(k, np.inf))
+    dn = [(d, c, "direct, no loops") for d, c in sorted(pts.items())]
     fl = [(flyby["tli_epoch_tdb"][:10], fly_tot, "flyby, no loops")]
     dl, chains = [], {}
     for f in sorted(d.glob("[FD]*n*.json")):
@@ -83,7 +81,8 @@ def window(w):
             "direct_with_loops_up_to_3": C.launch_window(dn + [p for p in dl if nloops(p[2]) <= 3], B),
             "flyby_with_loops": C.launch_window(fl, B, max_unsampled_gap_days=0),
             "flyby_with_loops_up_to_3": C.launch_window([p for p in fl if nloops(p[2]) <= 3], B, max_unsampled_gap_days=0),
-            "either_route": C.launch_window(dn + dl + fl, B)}
+            "either_route": (C.launch_window(dn + dl + fl, B) if abs(flyby["parking_inclination_deg"] - opt["parking_inclination_deg"]) < 5
+                             else {"span_days": None, "note": "not stated: the two routes leave from different parking orbits"})}
     return res
 
 
@@ -99,8 +98,8 @@ def main():
               f"saving {r['saving_ms']} m/s, ascent-penalty difference {r['ascent_penalty_difference_ms']} m/s")
         for b, v in r["by_budget"].items():
             print(f"  {b} ({r['budgets'][b]}): " + "; ".join(
-                f"{k} {v[k]['span_days']} ({v[k]['earliest']}..{v[k]['latest']})" for k in
-                ("direct_no_loops", "direct_with_loops", "flyby_with_loops", "either_route")))
+                f"{k} {v[k]['span_days']} ({v[k].get('earliest')}..{v[k].get('latest')}, sampled {v[k].get('sampled_days')})" for k in
+                ("direct_no_loops", "direct_with_loops", "direct_with_loops_up_to_3", "flyby_with_loops", "either_route")))
         for n, c in r["chains"].items():
             print(f"    chain {n}: {c['counted']}/{c['done']} counted, earliest lead {c['earliest_counted_lead']}, {c['end']}")
     (D / "phase1d_summary.json").write_text(json.dumps(out, indent=1, default=float))

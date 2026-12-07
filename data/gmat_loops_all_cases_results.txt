@@ -1,0 +1,19 @@
+GMAT R2026a, loops-gmat run 47818814035 (commit 55ea217): every loop case with the engine's own departure burn, applied at the engine's burn point (true anomaly past the last perigee)
+2035: PASS  flyby dt +0.002s  flyby alt 123.62 vs 123.69 km  correction 2.62 m/s  Mars alt 308 km
+2035_1L_2035-06-23: PASS perigee dt +0.03 s, dr -0.000 km, dv(speed) +0.0 mm/s, departure dv 3570.53 vs 3570.53 m/s, flyby alt 123.37 vs 123.69 km, flyby dt +0.034 s, correction 2.54 m/s
+2035_1L_2035-06-16: PASS perigee dt -0.07 s, dr +0.000 km, dv(speed) -0.0 mm/s, departure dv 3570.53 vs 3570.53 m/s, flyby alt 123.72 vs 123.69 km, flyby dt +0.109 s, correction 2.61 m/s
+2035_2L_2035-06-12: PASS perigee dt -0.03 s, dr -0.000 km, dv(speed) +0.1 mm/s, departure dv 3570.53 vs 3570.53 m/s, flyby alt 123.76 vs 123.69 km, flyby dt +0.151 s, correction 2.61 m/s
+2035_2L_2035-05-31: PASS perigee dt -0.86 s, dr -0.005 km, dv(speed) +4.1 mm/s, departure dv 3570.53 vs 3570.53 m/s, flyby alt 123.92 vs 123.69 km, flyby dt +0.326 s, correction 2.60 m/s
+2035_1L_2035-06-23: PASS perigee dt +0.02 s, dr +0.000 km, dv(speed) -0.0 mm/s, departure dv 3678.04 vs 3678.04 m/s, flyby alt 198552.47 vs nan km, flyby dt +0.000 s, correction 2.71 m/s
+2035_2L_2035-06-04: PASS perigee dt -0.33 s, dr -0.000 km, dv(speed) +0.4 mm/s, departure dv 3678.04 vs 3678.04 m/s, flyby alt 198552.47 vs nan km, flyby dt +0.000 s, correction 2.71 m/s
+2035_3L_2035-05-30: PASS perigee dt -0.14 s, dr -0.000 km, dv(speed) +0.2 mm/s, departure dv 3570.53 vs 3570.53 m/s, flyby alt 124.02 vs 123.69 km, flyby dt +0.431 s, correction 2.59 m/s
+2035_4L_2035-05-31: PASS perigee dt -0.17 s, dr -0.000 km, dv(speed) +0.2 mm/s, departure dv 3570.53 vs 3570.53 m/s, flyby alt 123.87 vs 123.69 km, flyby dt +0.264 s, correction 2.60 m/s
+2035_5L_2035-06-01: PASS perigee dt -0.05 s, dr -0.001 km, dv(speed) +0.7 mm/s, departure dv 3570.53 vs 3570.53 m/s, flyby alt 123.93 vs 123.69 km, flyby dt +0.344 s, correction 2.60 m/s
+2035_4L_2035-05-29: PASS perigee dt +0.55 s, dr -0.000 km, dv(speed) +0.2 mm/s, departure dv 3679.79 vs 3679.79 m/s, flyby alt 457510.92 vs nan km, flyby dt +0.000 s, correction 3.04 m/s
+2035_5L_2035-06-02: PASS perigee dt +0.27 s, dr -0.001 km, dv(speed) +0.8 mm/s, departure dv 3679.79 vs 3679.79 m/s, flyby alt 457512.53 vs nan km, flyby dt +0.000 s, correction 3.05 m/s
+2035_3L_2035-05-27: PASS perigee dt +0.20 s, dr -0.000 km, dv(speed) +0.4 mm/s, departure dv 3685.61 vs 3685.61 m/s, flyby alt 739821.74 vs nan km, flyby dt +0.000 s, correction 3.27 m/s
+2039_2L_2039-09-13: PASS perigee dt -0.65 s, dr -0.002 km, dv(speed) +2.0 mm/s, departure dv 3681.02 vs 3681.02 m/s, flyby alt 142.35 vs 142.07 km, flyby dt +0.330 s, correction 1.37 m/s
+2039_4L_2039-09-02: PASS perigee dt -0.59 s, dr -0.003 km, dv(speed) +2.8 mm/s, departure dv 3762.80 vs 3762.80 m/s, flyby alt 866192.48 vs nan km, flyby dt +0.000 s, correction 2.41 m/s
+2041_3L_2041-10-04: PASS perigee dt +0.51 s, dr -0.000 km, dv(speed) +0.1 mm/s, departure dv 3655.01 vs 3655.01 m/s, flyby alt 536616.48 vs nan km, flyby dt +0.000 s, correction 2.19 m/s
+2037_4L_2037-08-08: PASS perigee dt -0.72 s, dr -0.003 km, dv(speed) +2.7 mm/s, departure dv 3803.21 vs 3803.21 m/s, flyby alt 190.17 vs 189.98 km, flyby dt +0.195 s, correction 0.94 m/s
+2037_3L_2037-08-22: PASS perigee dt +0.70 s, dr -0.000 km, dv(speed) +0.1 mm/s, departure dv 3872.36 vs 3872.36 m/s, flyby alt 708438.83 vs nan km, flyby dt +0.000 s, correction 1.17 m/s
