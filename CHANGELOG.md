@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased: scope and prior-work credit (docs only)
+
+- Paper version 5: credits the Juice lunar-Earth gravity assist and related work, and adds a Scope and limits section stating that the engine covers Mars only. No software, results or numbers changed.
+- New `docs/other_planets.md`: what a Venus or Jupiter version would need. Nothing implemented.
+- `publish-kit` prior-work list now credits Lidov and Teslenko, Juice's lunar-Earth gravity assist and Graham et al.
+
 ## Unreleased: launch period and phasing loops (branch feat/launch-period-and-phasing-loops)
 
 **New: `sarin window-width <year>`** (Phase 0, trust level T1). The launch period is the number of launch days whose departure burn fits a rocket budget (the window's best direct burn plus 0, 25, 50 or 100 m/s), for the best direct launch and the best single lunar flyby. Interpolated lengths are reported beside the grid counts. Days within 50 m/s of each family's own best, from `data/launch_period/`:

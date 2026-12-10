@@ -110,6 +110,8 @@ Every campaign must also reproduce the NASA handbook's direct-launch minima (NAS
 
 Survey: patched conics, zero-revolution Lambert transfers of 90 to 450 days, lunar flyby at least 100 km, Mars arrival v∞ at most 5.65 km/s. Full model: Sun, Earth, Moon and Mars point masses with JPL DE442 ephemerides; impulsive burn from a 200 km circular parking orbit; inclination at least 28.5°; SLSQP optimisation; cruise beyond 40 days as a two-body arc with the mismatch carried as a correction burn. Not modelled: finite burns, Earth oblateness, solar radiation pressure. Each run finds one local optimum.
 
+**Other planets.** The engine covers Mars only. Whether a lunar flyby helps for Venus or Jupiter has not been tested. ESA's Juice used the Moon and then Earth (a lunar-Earth gravity assist, August 2024) on its way to Jupiter, which is a different problem from the single outbound flyby treated here; see `docs/other_planets.md` for the credit and for what a Venus or Jupiter version would need.
+
 ## Planetary ephemeris (SPICE)
 
 Every stage reads planet, Moon and Sun positions from **JPL's DE442 planetary ephemeris as a SPICE SPK kernel**, the format NASA's Navigation and Ancillary Information Facility (NAIF) distributes and mission navigators use. The T3 check runs GMAT in SPICE mode on the same file, so all three trust levels fly through identical planet positions.

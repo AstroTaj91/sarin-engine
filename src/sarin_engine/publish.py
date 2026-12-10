@@ -27,6 +27,10 @@ PRIOR_WORK = [
     f"Sarin, T. (2026). Lunar Gravity Assist Access to High-Energy Mars Launch Opportunities, 2035 to 2041. "
     f"Zenodo. doi:{SARIN_WINDOW_DOI}",
     "Burke, Falck and McGuire (2010), NASA/TM-2010-216764: direct-launch Mars baselines used for the engine's baseline gate.",
+    "Lidov and Teslenko (1994, 1995): lunar gravity assists on flights to near-Earth asteroids and comets.",
+    "ESA's Juice, 19 to 20 August 2024: the first lunar-Earth gravity assist (Moon, then Earth, on the way to Venus and Jupiter). "
+    "Schoenmaekers et al. (2014), IAC-14-C1.9.12; Dietz, Boutonnet and Budnik (2026), Ann. Geophys. 44, 1131, doi:10.5194/angeo-44-1131-2026.",
+    "Graham, Englander, Rattenbury and Cater (2020), AAS 20-436: low-thrust escape from lunar gravity assists, then a transfer to Venus.",
 ]
 
 
